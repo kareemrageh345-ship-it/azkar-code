@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>برنامج الأذكار</title>
+<meta name="description" content="أذكار الصباح والمساء وبعد الصلاة وقبل النوم والمناسبات، مع مواقيت الصلاة والمسبحة والإحصائيات">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header>
+  <h1>🌿 برنامج الأذكار</h1>
+  <div class="toolbar">
+    <button id="darkBtn">🌙 الوضع الليلي</button>
+    <button id="fontUp" title="تكبير الخط">A+</button>
+    <button id="fontDown" title="تصغير الخط">A-</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main>
+  <!-- الإحصائيات -->
+  <div class="stats">
+    <div class="card"><b id="streak">0</b>يوم متتالٍ 🔥</div>
+    <div class="card"><b id="todayPct">0%</b><span id="todayCount">إنجاز اليوم</span></div>
+  </div>
+
+  <!-- القسم الرئيسي -->
+  <section id="view-main" class="show">
+    <div class="card">
+      <h2 id="sectionTitle" style="text-align:center;margin-top:0"></h2>
+      <div class="zikr" id="zikrText"></div>
+      <button class="counter" id="counterBtn">0</button>
+      <div class="progress"><div id="bar" style="width:0%"></div></div>
+      <p class="muted" id="zikrPos"></p>
+      <div class="row">
+        <button id="prevBtn">السابق</button>
+        <button id="resetBtn">تصفير</button>
+        <button id="nextBtn">التالي</button>
+      </div>
+      <div class="row">
+        <button id="speakBtn">🔊 اقرأ لي</button>
+        <button id="favBtn">☆ المفضلة</button>
+        <button id="shareBtn">💬 شارك واتساب</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">أذكار هذا القسم</h3>
+      <ul class="list" id="zikrList"></ul>
+    </div>
+  </section>
+
+  <!-- المسبحة الحرة -->
+  <section id="view-tasbeeh">
+    <div class="card">
+      <h2 style="text-align:center;margin-top:0">📿 المسبحة الحرة</h2>
+      <label>الذكر</label>
+      <input id="tbText" type="text" placeholder="اكتب أي ذكر">
+      <label>العدد المستهدف</label>
+      <input id="tbTarget" type="number" min="1" value="100">
+      <button class="counter" id="tbBtn">0</button>
+      <div class="progress"><div id="tbBar" style="width:0%"></div></div>
+      <div class="row"><button id="tbReset">تصفير المسبحة</button></div>
+    </div>
+  </section>
+
+  <!-- المزيد: مواقيت، تذكيرات، مفضلة -->
+  <section id="view-more">
+    <div class="card">
+      <h3 style="margin-top:0">🕌 مواقيت الصلاة</h3>
+      <p class="muted" id="prayerInfo">اضغط «حسب موقعي» أو أدخل مدينتك.</p>
+      <div class="prayer-grid" id="prayerTimes"></div>
+      <div class="row">
+        <button id="locBtn">📍 حسب موقعي</button>
+        <button id="afterPrayerBtn">أذكار بعد الصلاة</button>
+      </div>
+      <label>المدينة (يفضل بالإنجليزية، مثال: Abu Dhabi)</label>
+      <input id="cityInput" type="text" placeholder="Abu Dhabi">
+      <label>الدولة (مثال: UAE)</label>
+      <input id="countryInput" type="text" placeholder="UAE">
+      <div class="row"><button id="cityBtn">جلب المواقيت بالمدينة</button></div>
+      <p class="muted">المواقيت من خدمة Aladhan المجانية، طريقة الحساب: أم القرى. تحقق دائمًا من مسجدك المحلي.</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">⏰ تذكيرات الأذكار</h3>
+      <div id="remindersBox"></div>
+      <p class="muted">الإشعارات تعمل والصفحة مفتوحة في المتصفح؛ المتصفح لا يرسل تنبيهًا والهاتف مقفل تمامًا مثل التطبيقات الأصلية.</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">⭐ المفضلة</h3>
+      <ul class="list" id="favList"></ul>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/prayer.js"></script>
+<script src="js/reminders.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
