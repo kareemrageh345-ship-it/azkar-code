@@ -141,11 +141,16 @@ window.Prayer = (function () {
     return null;
   }
 
+  var lastRenderSig = "";
   function render() {
     var box = $("prayerTimes");
     if (!box || !state.timings) return;
     var now = Date.now();
     var next = nextPrayer(now);
+    // لا إعادة بناء لشبكة المواقيت إلا إذا تغيّرت المواقيت أو الصلاة القادمة (أداء)
+    var sig = JSON.stringify(state.timings) + "|" + (next ? next.key : "none") + "|" + (state.label || "");
+    if (sig === lastRenderSig) { tickCountdown(); return; }
+    lastRenderSig = sig;
     box.textContent = "";
     prayerEpochs().forEach(function (r) {
       var cell = document.createElement("div");
@@ -177,13 +182,15 @@ window.Prayer = (function () {
     if (!state.timings) { el.textContent = ""; return; }
     var now = Date.now();
     var next = nextPrayer(now);
+    var text;
     if (next) {
-      el.textContent = "متبقي على " + NAMES[next.key] + ": " + fmtCountdown(next.epoch - now);
+      text = "متبقي على " + NAMES[next.key] + ": " + fmtCountdown(next.epoch - now);
     } else if (state.tomorrowFajrEpoch && state.tomorrowFajrEpoch > now) {
-      el.textContent = "متبقي على الفجر: " + fmtCountdown(state.tomorrowFajrEpoch - now);
+      text = "متبقي على الفجر: " + fmtCountdown(state.tomorrowFajrEpoch - now);
     } else {
-      el.textContent = "";
+      text = "";
     }
+    if (el.textContent !== text) el.textContent = text; // كتابة DOM عند التغيّر فقط
   }
 
   function fetchTimings(place, iso) {

@@ -1,196 +1,346 @@
-// منطق التطبيق الرئيسي: العداد، الأقسام، المفضلة، المشاركة، الصوت، الإحصائيات، الإعدادات، المسبحة الحرة
+// منطق التطبيق الرئيسي: العداد، الأقسام، المفضلة، المشاركة، الصوت الحقيقي، الإحصائيات، الإعدادات، المسبحة
+// أداء: عناصر مخزنة، تحديث نصي فقط عند العد، قوائم تُبنى عند تغيّر القسم/الإنجاز فقط،
+// حركات transform/opacity فقط، واستجابة لمس فورية على العداد.
 window.AzkarApp = (function () {
-  const DATA = window.AZKAR_DATA;
-  const LS = {
-    favs: "azkar_favs", stats: "azkar_stats", settings: "azkar_settings",
-    done: "azkar_done_today", tasbeeh: "azkar_tasbeeh"
-  };
-  let section = defaultSection();
-  let index = 0, count = 0;
-  let favs = load(LS.favs, []);
-  let settings = Object.assign({ dark: false, font: 1.6 }, load(LS.settings, {}));
+  "use strict";
+  var DATA = window.AZKAR_DATA;
+  var LS = { favs: "azkar_favs", stats: "azkar_stats", settings: "azkar_settings",
+             done: "azkar_done_today", tasbeeh: "azkar_tasbeeh" };
+  var section = defaultSection();
+  var view = "main";
+  var index = 0, count = 0;
+  var favs = load(LS.favs, []);
+  var settings = Object.assign({ dark: false, font: 1.6 }, load(LS.settings, {}));
+  var el = {};           // عناصر مخزنة
+  var listSignature = ""; // لتجنب إعادة بناء قائمة الأذكار بلا داعٍ
+  var toastTimer = null;
+  var rafPending = false;
 
-  function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function today() { return new Date().toISOString().slice(0, 10); }
-  function defaultSection() { const h = new Date().getHours(); return h >= 4 && h < 15 ? "morning" : h < 22 ? "evening" : "sleep"; }
+  function defaultSection() { var h = new Date().getHours(); return h >= 4 && h < 15 ? "morning" : h < 22 ? "evening" : "sleep"; }
   function items() { return DATA[section].items; }
   function key(sec, i) { return sec + ":" + i; }
 
   function toast(msg) {
-    const t = document.getElementById("toast");
-    t.innerHTML = "<span>" + msg + "</span>";
-    setTimeout(function () { t.innerHTML = ""; }, 2600);
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove("show"); }, 2400);
   }
 
   // ---------- الإحصائيات ----------
   function doneToday() {
-    const d = load(LS.done, { date: today(), keys: [] });
+    var d = load(LS.done, { date: today(), keys: [] });
     return d.date === today() ? d : { date: today(), keys: [] };
   }
   function markDone(sec, i) {
-    const d = doneToday();
-    if (!d.keys.includes(key(sec, i))) { d.keys.push(key(sec, i)); save(LS.done, d); }
+    var d = doneToday();
+    if (d.keys.indexOf(key(sec, i)) === -1) { d.keys.push(key(sec, i)); save(LS.done, d); }
     updateStats();
   }
-  function totalItems() { return Object.keys(DATA).reduce(function (s, k) { return s + DATA[k].items.length; }, 0); }
+  function totalItems() {
+    return Object.keys(DATA).reduce(function (s, k) { return s + DATA[k].items.length; }, 0);
+  }
   function updateStats() {
-    const d = doneToday();
-    const pct = Math.round((d.keys.length / totalItems()) * 100);
-    document.getElementById("todayPct").textContent = pct + "%";
-    document.getElementById("todayCount").textContent = d.keys.length + " / " + totalItems() + " ذكرًا اليوم";
-    // سلسلة الأيام: يوم يُحتسب عند إتمام ذكر واحد على الأقل
-    const stats = load(LS.stats, { days: [] });
-    if (d.keys.length > 0 && !stats.days.includes(today())) { stats.days.push(today()); save(LS.stats, stats); }
-    let streak = 0; const cur = new Date();
-    if (!stats.days.includes(today())) cur.setDate(cur.getDate() - 1);
-    while (stats.days.includes(cur.toISOString().slice(0, 10))) { streak++; cur.setDate(cur.getDate() - 1); }
-    document.getElementById("streak").textContent = streak;
+    var d = doneToday(), total = totalItems();
+    el.todayPct.textContent = Math.round((d.keys.length / total) * 100) + "%";
+    el.todayCount.textContent = d.keys.length + " / " + total + " ذكرًا اليوم";
+    var stats = load(LS.stats, { days: [] });
+    if (d.keys.length > 0 && stats.days.indexOf(today()) === -1) { stats.days.push(today()); save(LS.stats, stats); }
+    var streak = 0, cur = new Date();
+    if (stats.days.indexOf(today()) === -1) cur.setDate(cur.getDate() - 1);
+    while (stats.days.indexOf(cur.toISOString().slice(0, 10)) !== -1) { streak++; cur.setDate(cur.getDate() - 1); }
+    el.streak.textContent = streak;
   }
 
-  // ---------- العداد الرئيسي ----------
-  function renderTabs() {
-    const nav = document.getElementById("tabs");
-    nav.innerHTML = Object.keys(DATA).map(function (k) {
-      return '<button data-sec="' + k + '" class="' + (k === section ? "active" : "") + '">' + DATA[k].icon + " " + DATA[k].title + "</button>";
-    }).join("") + '<button data-view="tasbeeh">📿 المسبحة الحرة</button><button data-view="more">⚙️ المزيد</button>';
-    nav.querySelectorAll("[data-sec]").forEach(function (b) {
-      b.addEventListener("click", function () { section = b.getAttribute("data-sec"); index = 0; count = 0; show("main"); renderAll(); });
+  // ---------- التبويبات والعروض ----------
+  function buildTabs() {
+    var frag = document.createDocumentFragment();
+    Object.keys(DATA).forEach(function (k) {
+      var b = document.createElement("button");
+      b.textContent = DATA[k].icon + " " + DATA[k].title;
+      b.setAttribute("data-sec", k);
+      b.addEventListener("click", function () { goSection(k); });
+      frag.appendChild(b);
     });
-    nav.querySelectorAll("[data-view]").forEach(function (b) {
-      b.addEventListener("click", function () { show(b.getAttribute("data-view")); renderTabs(); });
+    [["quran", "📖 المصحف"], ["tasbeeh", "📿 المسبحة الحرة"], ["more", "⚙️ المزيد"]].forEach(function (pair) {
+      var b = document.createElement("button");
+      b.textContent = pair[1];
+      b.setAttribute("data-view", pair[0]);
+      b.addEventListener("click", function () { show(pair[0]); });
+      frag.appendChild(b);
+    });
+    el.tabs.appendChild(frag);
+  }
+  function paintTabs() {
+    el.tabs.querySelectorAll("button").forEach(function (b) {
+      var sec = b.getAttribute("data-sec"), v = b.getAttribute("data-view");
+      b.classList.toggle("active", view === "main" ? sec === section : v === view);
     });
   }
-  function show(view) {
-    ["main", "tasbeeh", "more"].forEach(function (v) {
-      document.getElementById("view-" + v).classList.toggle("show", v === view);
+  function show(v) {
+    if (v !== view) window.AzkarAudio.stop();
+    view = v;
+    ["main", "quran", "tasbeeh", "more"].forEach(function (x) {
+      var node = el["view-" + x];
+      var on = x === v;
+      if (on && !node.classList.contains("show")) {
+        node.classList.add("show");
+        // إعادة تشغيل حركة الدخول بسلاسة
+        node.classList.remove("enter"); void node.offsetWidth; node.classList.add("enter");
+      } else if (!on) node.classList.remove("show", "enter");
     });
+    paintTabs();
   }
-  function renderZikr() {
-    const it = items()[index];
-    document.getElementById("sectionTitle").textContent = DATA[section].icon + " " + DATA[section].title;
-    document.getElementById("zikrText").textContent = it.text;
-    document.getElementById("counterBtn").textContent = count + " / " + it.count;
-    document.getElementById("zikrPos").textContent = "الذكر " + (index + 1) + " من " + items().length;
-    document.getElementById("bar").style.width = Math.round((count / it.count) * 100) + "%";
-    const isFav = favs.includes(key(section, index));
-    document.getElementById("favBtn").textContent = isFav ? "⭐ في المفضلة" : "☆ المفضلة";
+  function goSection(k) {
+    window.AzkarAudio.stop();
+    section = k; index = 0; count = 0;
+    show("main"); renderZikr(true); paintTabs();
+  }
+
+  // ---------- عرض الذكر ----------
+  function renderCounter() {
+    var it = items()[index];
+    el.counterBtn.textContent = count + " / " + it.count;
+    el.bar.style.transform = "scaleX(" + (it.count ? count / it.count : 0) + ")";
+  }
+  function renderZikr(animate) {
+    var it = items()[index];
+    el.sectionTitle.textContent = DATA[section].icon + " " + DATA[section].title;
+    if (animate) {
+      el.zikrCard.classList.remove("swap"); void el.zikrCard.offsetWidth; el.zikrCard.classList.add("swap");
+    }
+    el.zikrText.textContent = it.text;
+    el.zikrSource.textContent = it.source ? "المصدر: " + it.source : "";
+    el.zikrPos.textContent = "الذكر " + (index + 1) + " من " + items().length;
+    el.favBtn.textContent = favs.indexOf(key(section, index)) !== -1 ? "⭐ في المفضلة" : "☆ المفضلة";
+    renderCounter();
+    updateSpeakBtn();
     renderList();
   }
   function renderList() {
-    const d = doneToday();
-    document.getElementById("zikrList").innerHTML = items().map(function (it, i) {
-      const done = d.keys.includes(key(section, i));
-      return '<li class="' + (done ? "done" : "") + '"><span>' + (done ? "✅ " : "") + it.text.slice(0, 60) + (it.text.length > 60 ? "…" : "") + '</span><button data-go="' + i + '">×' + it.count + "</button></li>";
-    }).join("");
-    document.querySelectorAll("[data-go]").forEach(function (b) {
-      b.addEventListener("click", function () { index = Number(b.getAttribute("data-go")); count = 0; renderZikr(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    var d = doneToday();
+    var sig = section + "|" + d.keys.join(",");
+    if (sig === listSignature) return; // لا إعادة بناء بلا تغيّر
+    listSignature = sig;
+    var frag = document.createDocumentFragment();
+    items().forEach(function (it, i) {
+      var done = d.keys.indexOf(key(section, i)) !== -1;
+      var li = document.createElement("li");
+      if (done) li.className = "done";
+      var span = document.createElement("span");
+      span.textContent = (done ? "✅ " : "") + it.text.slice(0, 60) + (it.text.length > 60 ? "…" : "");
+      var btn = document.createElement("button");
+      btn.textContent = "×" + it.count;
+      btn.addEventListener("click", function () {
+        window.AzkarAudio.stop();
+        index = i; count = 0; renderZikr(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      li.appendChild(span); li.appendChild(btn); frag.appendChild(li);
     });
+    el.zikrList.textContent = "";
+    el.zikrList.appendChild(frag);
+  }
+  function pulse(btn) {
+    btn.classList.remove("pulse"); void btn.offsetWidth; btn.classList.add("pulse");
   }
   function increment() {
-    const it = items()[index];
-    if (count < it.count) {
-      count++;
-      if (navigator.vibrate) navigator.vibrate(15);
-      if (count >= it.count) {
-        markDone(section, index);
-        toast("أتممت الذكر، تقبل الله منك 🌿");
-        if (index < items().length - 1) { index++; count = 0; }
+    var it = items()[index];
+    if (count >= it.count) return;
+    count++;
+    if (navigator.vibrate) navigator.vibrate(12);
+    pulse(el.counterBtn);
+    if (count >= it.count) {
+      markDone(section, index);
+      toast("أتممت الذكر، تقبل الله منك 🌿");
+      renderCounter();
+      if (index < items().length - 1) {
+        // انتقال انسيابي للذكر التالي بعد لحظة قصيرة يرى فيها الإتمام
+        setTimeout(function () {
+          window.AzkarAudio.stop();
+          index++; count = 0; renderZikr(true);
+        }, 420);
+        return;
       }
-      renderZikr();
     }
+    renderCounter();
   }
-  function renderAll() { renderTabs(); renderZikr(); updateStats(); renderFavs(); }
 
-  // ---------- المفضلة والمشاركة والصوت ----------
-  function toggleFav() {
-    const k = key(section, index);
-    favs = favs.includes(k) ? favs.filter(function (x) { return x !== k; }) : favs.concat(k);
-    save(LS.favs, favs); renderZikr(); renderFavs();
+  // ---------- الصوت ----------
+  function currentAudioKey() { return "zikr:" + section + ":" + index; }
+  function updateSpeakBtn() {
+    var it = items()[index];
+    var label = window.AzkarAudio.sourceLabel(it);
+    el.audioSource.textContent = label;
+    var mine = window.AzkarAudio.currentKey() === currentAudioKey();
+    el.speakBtn.textContent = mine && window.AzkarAudio.isPlaying() ? "⏸️ إيقاف مؤقت" :
+      mine ? "▶️ استئناف" : "🔊 استمع";
+    el.speakBtn.disabled = !it.audio;
   }
-  function renderFavs() {
-    const box = document.getElementById("favList");
-    if (!favs.length) { box.innerHTML = '<li class="muted">لا توجد أذكار مفضلة بعد، علّم على أي ذكر بزر ☆</li>'; return; }
-    box.innerHTML = favs.map(function (k) {
-      const p = k.split(":"); const it = DATA[p[0]].items[Number(p[1])];
-      return "<li><span>" + it.text.slice(0, 70) + (it.text.length > 70 ? "…" : "") + '</span><button data-fav="' + k + '">فتح</button></li>';
-    }).join("");
-    box.querySelectorAll("[data-fav]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        const p = b.getAttribute("data-fav").split(":");
-        section = p[0]; index = Number(p[1]); count = 0; show("main"); renderAll(); window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    });
-  }
-  function shareWhatsApp() {
-    const it = items()[index];
-    const text = it.text + "\n\n— من برنامج الأذكار";
-    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  function onAudioState(state, msg) {
+    if (state === "error" || state === "loading") { if (msg) el.audioStatus.textContent = msg; }
+    else el.audioStatus.textContent = "";
+    if (state === "ended") toast("انتهى الاستماع 🌿");
+    updateSpeakBtn();
   }
   function speak() {
-    if (!("speechSynthesis" in window)) { toast("المتصفح لا يدعم القراءة الصوتية"); return; }
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(items()[index].text);
-    u.lang = "ar-SA"; u.rate = 0.85;
-    const voice = speechSynthesis.getVoices().find(function (v) { return v.lang && v.lang.startsWith("ar"); });
-    if (voice) u.voice = voice;
-    speechSynthesis.speak(u);
+    var it = items()[index];
+    if (!window.AzkarAudio.playItem(it, currentAudioKey())) {
+      toast("لا يوجد تسجيل مؤكد لهذا الذكر بعد");
+    }
+    updateSpeakBtn();
+  }
+
+  // ---------- المفضلة والمشاركة ----------
+  function toggleFav() {
+    var k = key(section, index);
+    favs = favs.indexOf(k) !== -1 ? favs.filter(function (x) { return x !== k; }) : favs.concat(k);
+    save(LS.favs, favs); renderZikr(false); renderFavs();
+  }
+  function renderFavs() {
+    var box = el.favList;
+    box.textContent = "";
+    if (!favs.length) {
+      var li = document.createElement("li");
+      li.className = "muted"; li.textContent = "لا توجد أذكار مفضلة بعد، علّم على أي ذكر بزر ☆";
+      box.appendChild(li); return;
+    }
+    var frag = document.createDocumentFragment();
+    favs.forEach(function (k) {
+      var p = k.split(":"), it = DATA[p[0]].items[Number(p[1])];
+      if (!it) return;
+      var li = document.createElement("li");
+      var span = document.createElement("span");
+      span.textContent = it.text.slice(0, 70) + (it.text.length > 70 ? "…" : "");
+      var btn = document.createElement("button");
+      btn.textContent = "فتح";
+      btn.addEventListener("click", function () {
+        window.AzkarAudio.stop();
+        section = p[0]; index = Number(p[1]); count = 0;
+        show("main"); renderZikr(true); paintTabs();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      li.appendChild(span); li.appendChild(btn); frag.appendChild(li);
+    });
+    box.appendChild(frag);
+  }
+  function shareWhatsApp() {
+    var text = items()[index].text + "\n\n— من برنامج الأذكار";
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
   }
 
   // ---------- المسبحة الحرة ----------
-  let tb = Object.assign({ text: "سبحان الله", target: 100, count: 0 }, load(LS.tasbeeh, {}));
+  var tb = Object.assign({ text: "سبحان الله", target: 100, count: 0 }, load(LS.tasbeeh, {}));
   function renderTasbeeh() {
-    document.getElementById("tbText").value = tb.text;
-    document.getElementById("tbTarget").value = tb.target;
-    document.getElementById("tbBtn").textContent = tb.count + " / " + tb.target;
-    document.getElementById("tbBar").style.width = Math.min(100, Math.round((tb.count / tb.target) * 100)) + "%";
+    if (document.activeElement !== el.tbText) el.tbText.value = tb.text;
+    if (document.activeElement !== el.tbTarget) el.tbTarget.value = tb.target;
+    el.tbBtn.textContent = tb.count + " / " + tb.target;
+    el.tbBar.style.transform = "scaleX(" + Math.min(1, tb.count / tb.target) + ")";
     save(LS.tasbeeh, tb);
   }
   function initTasbeeh() {
-    document.getElementById("tbBtn").addEventListener("click", function () {
+    press(el.tbBtn, function () {
       if (tb.count < tb.target) {
-        tb.count++; if (navigator.vibrate) navigator.vibrate(15);
+        tb.count++; if (navigator.vibrate) navigator.vibrate(12);
+        pulse(el.tbBtn);
         if (tb.count >= tb.target) toast("أتممت المسبحة، تقبل الله منك 🌿");
         renderTasbeeh();
       }
     });
-    document.getElementById("tbReset").addEventListener("click", function () { tb.count = 0; renderTasbeeh(); });
-    document.getElementById("tbText").addEventListener("change", function (e) { tb.text = e.target.value; renderTasbeeh(); });
-    document.getElementById("tbTarget").addEventListener("change", function (e) {
+    el.tbReset.addEventListener("click", function () { tb.count = 0; renderTasbeeh(); });
+    el.tbText.addEventListener("change", function (e) { tb.text = e.target.value; renderTasbeeh(); });
+    el.tbTarget.addEventListener("change", function (e) {
       tb.target = Math.max(1, Number(e.target.value) || 100); tb.count = 0; renderTasbeeh();
     });
     renderTasbeeh();
   }
 
-  // ---------- الإعدادات ----------
+  // لمس فوري بدون تأخير النقر المزدوج، ومنع العد المكرر من click التالي
+  function press(node, fn) {
+    var last = 0;
+    node.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      last = Date.now(); fn();
+    }, { passive: false });
+    node.addEventListener("click", function (e) {
+      if (Date.now() - last < 700) { e.preventDefault(); return; }
+      fn(); // لوحة مفاتيح/إمكانية وصول
+    });
+  }
+
+  // ---------- الإعدادات والقارئ ----------
   function applySettings() {
     document.body.classList.toggle("dark", !!settings.dark);
     document.documentElement.style.setProperty("--zikr-size", settings.font + "rem");
-    document.getElementById("darkBtn").textContent = settings.dark ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
+    document.documentElement.style.setProperty("--quran-size", (settings.font + 0.25) + "rem");
+    el.darkBtn.textContent = settings.dark ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
     save(LS.settings, settings);
+  }
+  function buildReciterSelects() {
+    [el.reciterSelect, el.reciterSelectQuran].forEach(function (sel) {
+      if (!sel) return;
+      sel.textContent = "";
+      window.AzkarAudio.RECITERS.forEach(function (r) {
+        var o = document.createElement("option");
+        o.value = r.id; o.textContent = "الشيخ " + r.name;
+        sel.appendChild(o);
+      });
+      sel.value = window.AzkarAudio.reciter().id;
+      sel.addEventListener("change", function () {
+        window.AzkarAudio.setReciter(sel.value);
+        [el.reciterSelect, el.reciterSelectQuran].forEach(function (s) { if (s) s.value = sel.value; });
+        updateSpeakBtn();
+        toast("القارئ الآن: الشيخ " + window.AzkarAudio.reciter().name);
+      });
+    });
   }
 
   function init() {
-    document.getElementById("counterBtn").addEventListener("click", increment);
-    document.getElementById("nextBtn").addEventListener("click", function () { index = (index + 1) % items().length; count = 0; renderZikr(); });
-    document.getElementById("prevBtn").addEventListener("click", function () { index = (index - 1 + items().length) % items().length; count = 0; renderZikr(); });
-    document.getElementById("resetBtn").addEventListener("click", function () { count = 0; renderZikr(); });
-    document.getElementById("favBtn").addEventListener("click", toggleFav);
-    document.getElementById("shareBtn").addEventListener("click", shareWhatsApp);
-    document.getElementById("speakBtn").addEventListener("click", speak);
-    document.getElementById("afterPrayerBtn").addEventListener("click", function () {
-      section = "afterPrayer"; index = 0; count = 0; show("main"); renderAll(); window.scrollTo({ top: 0, behavior: "smooth" });
+    ["tabs", "streak", "todayPct", "todayCount", "sectionTitle", "zikrText", "zikrSource",
+     "counterBtn", "bar", "zikrPos", "prevBtn", "resetBtn", "nextBtn", "speakBtn", "favBtn",
+     "shareBtn", "zikrList", "zikrCard", "audioSource", "audioStatus", "reciterSelect",
+     "reciterSelectQuran", "tbText", "tbTarget", "tbBtn", "tbBar", "tbReset", "favList",
+     "darkBtn", "fontUp", "fontDown", "toast", "afterPrayerBtn",
+     "view-main", "view-quran", "view-tasbeeh", "view-more"].forEach(function (id) {
+      el[id] = document.getElementById(id);
     });
-    document.getElementById("darkBtn").addEventListener("click", function () { settings.dark = !settings.dark; applySettings(); });
-    document.getElementById("fontUp").addEventListener("click", function () { settings.font = Math.min(2.6, +(settings.font + 0.2).toFixed(1)); applySettings(); });
-    document.getElementById("fontDown").addEventListener("click", function () { settings.font = Math.max(1.1, +(settings.font - 0.2).toFixed(1)); applySettings(); });
+    buildTabs();
+    buildReciterSelects();
+    window.AzkarAudio.onState(onAudioState);
+    press(el.counterBtn, increment);
+    el.nextBtn.addEventListener("click", function () {
+      window.AzkarAudio.stop();
+      index = (index + 1) % items().length; count = 0; renderZikr(true);
+    });
+    el.prevBtn.addEventListener("click", function () {
+      window.AzkarAudio.stop();
+      index = (index - 1 + items().length) % items().length; count = 0; renderZikr(true);
+    });
+    el.resetBtn.addEventListener("click", function () { count = 0; renderCounter(); });
+    el.favBtn.addEventListener("click", toggleFav);
+    el.shareBtn.addEventListener("click", shareWhatsApp);
+    el.speakBtn.addEventListener("click", speak);
+    el.afterPrayerBtn.addEventListener("click", function () {
+      goSection("afterPrayer");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    el.darkBtn.addEventListener("click", function () { settings.dark = !settings.dark; applySettings(); });
+    el.fontUp.addEventListener("click", function () { settings.font = Math.min(2.6, +(settings.font + 0.2).toFixed(1)); applySettings(); });
+    el.fontDown.addEventListener("click", function () { settings.font = Math.max(1.1, +(settings.font - 0.2).toFixed(1)); applySettings(); });
     document.addEventListener("keydown", function (e) {
-      if (e.code === "Space" && document.getElementById("view-main").classList.contains("show") &&
-          !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); increment(); }
-    });
+      if (e.code === "Space" && view === "main" &&
+          !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); increment(); }
+    }, { passive: false });
     applySettings();
     initTasbeeh();
-    renderAll();
+    show("main");
+    renderZikr(false);
+    updateStats();
+    renderFavs();
+    if (window.Quran) window.Quran.init(toast);
     if (window.Prayer) window.Prayer.init();
     if (window.Reminders) window.Reminders.init();
   }
