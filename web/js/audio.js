@@ -30,6 +30,8 @@ window.AzkarAudio = (function () {
   var currentKey = null;     // مفتاح ما يُشغَّل الآن لتمييز الزر
   var onState = null;        // callback(state) لتحديث الواجهة
   var onTrack = null;        // callback(index) عند بدء كل مقطع (لتمييز الآية)
+  var pausedByExit = false;  // أوقفناه لأن المستخدم خرج من الواجهة
+  var EXIT_STATE_KEY = "azkar_audio_exit_state";
 
   function pad3(n) { return String(n).padStart(3, "0"); }
   function ayahUrl(surah, ayah) {
@@ -39,13 +41,50 @@ window.AzkarAudio = (function () {
 
   function emit(state, msg) { if (onState) onState(state, msg, currentKey); }
 
+  // نية كريم واضحة: الصوت يقف عند الخروج، ولا يعمل في الخلفية.
+  // نحفظ الموضع فقط ليعرف المستخدم أين توقف، ولا نشغّل شيئًا عند الرجوع إلا بضغطته.
+  function saveExitState() {
+    try {
+      localStorage.setItem(EXIT_STATE_KEY, JSON.stringify({
+        key: currentKey, index: qIndex,
+        time: audio ? Math.floor(audio.currentTime || 0) : 0,
+        savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function pauseForExit() {
+    if (!audio || !currentKey) return;
+    saveExitState();
+    pausedByExit = true;
+    playing = false;
+    try { audio.pause(); } catch (e) {}
+    // لا Media Session ولا تشغيل خلفية: نمسح حالة الوسائط إن وجدت من أي نسخة سابقة.
+    try {
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.playbackState = "none";
+        navigator.mediaSession.metadata = null;
+      }
+    } catch (e) {}
+    emit("paused", "توقف الصوت عند الخروج من الواجهة، اضغط استئناف عند الرجوع");
+  }
+  // الخروج قد يظهر كإخفاء صفحة أو إغلاق/تنقل أو فقدان تركيز النافذة.
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pauseForExit();
+  });
+  window.addEventListener("pagehide", pauseForExit);
+  window.addEventListener("freeze", pauseForExit);
+  window.addEventListener("blur", function () {
+    // مهلة قصيرة حتى لا نوقف الصوت عند فتح قائمة اختيار عابرة داخل الصفحة.
+    setTimeout(function () { if (!document.hasFocus()) pauseForExit(); }, 0);
+  });
+
   function ensureAudio() {
     if (audio) return audio;
     audio = new Audio();
     audio.preload = "auto";
     audio.addEventListener("ended", function () {
       if (qIndex < queue.length - 1) { qIndex++; playCurrent(); }
-      else { playing = false; emit("ended"); }
+      else { playing = false; pausedByExit = false; emit("ended"); }
     });
     audio.addEventListener("error", function () {
       playing = false;
@@ -53,12 +92,14 @@ window.AzkarAudio = (function () {
         "لا يوجد اتصال بالإنترنت، الصوت يحتاج اتصالًا");
     });
     audio.addEventListener("waiting", function () { emit("loading", "جارٍ تحميل الصوت…"); });
-    audio.addEventListener("playing", function () { playing = true; emit("playing"); });
+    audio.addEventListener("playing", function () { playing = true; pausedByExit = false; emit("playing"); });
     audio.addEventListener("pause", function () { if (playing) { playing = false; emit("paused"); } });
     return audio;
   }
 
   function playCurrent() {
+    // إن خرج المستخدم أثناء التحميل/بين آيتين، لا نبدأ المقطع التالي في الخلفية.
+    if (document.hidden) { pauseForExit(); return; }
     var a = ensureAudio();
     a.src = queue[qIndex];
     if (onTrack) onTrack(qIndex);
@@ -89,7 +130,8 @@ window.AzkarAudio = (function () {
 
   function stop() {
     if (audio) { try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch (e) {} }
-    queue = []; qIndex = 0; playing = false; currentKey = null; onTrack = null;
+    queue = []; qIndex = 0; playing = false; pausedByExit = false; currentKey = null; onTrack = null;
+    try { localStorage.removeItem(EXIT_STATE_KEY); } catch (e) {}
     emit("stopped");
   }
 
@@ -130,6 +172,8 @@ window.AzkarAudio = (function () {
     stop: stop,
     sourceLabel: sourceLabel,
     isPlaying: function () { return playing; },
+    pausedByExit: function () { return pausedByExit; },
+    pauseForExit: pauseForExit,
     currentKey: function () { return currentKey; },
     onState: function (cb) { onState = cb; }
   };

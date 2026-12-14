@@ -296,8 +296,10 @@ window.Adhan = (function () {
     refreshStatus();
     setInterval(tick, CHECK_MS);
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) tick();
+      if (document.hidden) stopAdhan(); // كريم يريد الصوت أن يقف عند الخروج
+      else tick();
     });
+    window.addEventListener("pagehide", stopAdhan);
     tick();
   }
 
