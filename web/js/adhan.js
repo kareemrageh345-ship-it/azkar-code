@@ -2,7 +2,8 @@
 // - الأصوات من مكتبة Aladhan الموثقة (cdn.aladhan.com/audio/adhans).
 // - يعتمد على window.PrayerSchedule() من prayer.js: [{key,name,epoch,time}] للصلوات الخمس.
 // - حدّ المتصفح بصراحة: التشغيل التلقائي للصوت قد يتطلب تفاعلًا أولًا مع الصفحة،
-//   ولا يعمل إلا والصفحة مفتوحة؛ ليس بديلًا عن تطبيق أذان أصلي والهاتف مقفل.
+//   والتصغير لا يوقفه من جهة الكود، لكن إغلاق الصفحة تمامًا يوقفه؛
+//   وليس بديلًا عن تطبيق أذان أصلي والهاتف مقفل.
 window.Adhan = (function () {
   "use strict";
 
@@ -28,7 +29,8 @@ window.Adhan = (function () {
   // لا يوجد رقم تسجيل حصن مسلم مؤكد لهذا الدعاء في بيانات المشروع، لذا يُعرض نصًا فقط.
 
   var HONEST_NOTE = "الأذان التلقائي مفعّل. تنبيه: التشغيل التلقائي للصوت قد يتطلب تفاعلًا " +
-    "أولًا مع الصفحة (لمس أي زر مثلًا)، ويعمل فقط والصفحة مفتوحة.";
+    "أولًا مع الصفحة (لمس أي زر مثلًا). تصغير التطبيق لا يوقف الصوت من جهة البرنامج، " +
+    "وإغلاق الواجهة تمامًا يوقفه؛ وإن أغلقت بيئة العرض الصفحة عند التصغير فقد يفصل رغم ذلك.";
 
   var settings = { enabled: false, sound: "a9", pre: 0 };
   var ownAudio = null;       // بديل عند غياب AzkarAudio
@@ -138,7 +140,22 @@ window.Adhan = (function () {
       if (window.AzkarAudio.playQueue([url], key)) return true;
     }
     try {
-      if (!ownAudio) { ownAudio = new Audio(); ownAudio.preload = "auto"; }
+      if (!ownAudio) {
+        ownAudio = new Audio(); ownAudio.preload = "auto";
+        // تحكم النظام أثناء التصغير حيث تسمح البيئة، من غير وعد باستمرار مضمون.
+        try {
+          if ("mediaSession" in navigator) {
+            if ("MediaMetadata" in window) {
+              navigator.mediaSession.metadata = new MediaMetadata({
+                title: "الأذان", artist: selectedVoice().label, album: "الأذكار والمصحف"
+              });
+            }
+            navigator.mediaSession.setActionHandler("pause", function () { ownAudio.pause(); });
+            navigator.mediaSession.setActionHandler("play", function () { ownAudio.play(); });
+            navigator.mediaSession.setActionHandler("stop", stopAdhan);
+          }
+        } catch (e) {}
+      }
       ownAudio.src = url;
       var p = ownAudio.play();
       if (p && p.catch) p.catch(function () {
@@ -212,7 +229,7 @@ window.Adhan = (function () {
 
   function refreshStatus() {
     if (settings.enabled) setStatus(HONEST_NOTE, "on");
-    else setStatus("الأذان التلقائي غير مفعّل. فعّله ليُشغَّل عند دخول وقت الصلاة والصفحة مفتوحة.", "off");
+    else setStatus("الأذان التلقائي غير مفعّل. فعّله ليُشغَّل عند دخول وقت الصلاة ما دامت الواجهة غير مغلقة تمامًا.", "off");
   }
 
   function init() {
@@ -295,11 +312,13 @@ window.Adhan = (function () {
     hideDua();
     refreshStatus();
     setInterval(tick, CHECK_MS);
+    // التصغير/الإخفاء: لا نوقف الأذان؛ نفحص المواعيد فقط عند الرجوع للواجهة.
     document.addEventListener("visibilitychange", function () {
-      if (document.hidden) stopAdhan(); // كريم يريد الصوت أن يقف عند الخروج
-      else tick();
+      if (!document.hidden) tick();
     });
+    // الإغلاق التام فقط يوقف صوت الأذان الاحتياطي أيضًا.
     window.addEventListener("pagehide", stopAdhan);
+    window.addEventListener("beforeunload", stopAdhan);
     tick();
   }
 

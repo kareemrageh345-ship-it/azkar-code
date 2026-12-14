@@ -30,8 +30,10 @@ window.AzkarAudio = (function () {
   var currentKey = null;     // مفتاح ما يُشغَّل الآن لتمييز الزر
   var onState = null;        // callback(state) لتحديث الواجهة
   var onTrack = null;        // callback(index) عند بدء كل مقطع (لتمييز الآية)
-  var pausedByExit = false;  // أوقفناه لأن المستخدم خرج من الواجهة
-  var EXIT_STATE_KEY = "azkar_audio_exit_state";
+  var pausedByClose = false; // أوقفناه لأن الواجهة أُغلقت تمامًا، لا لأنها صُغّرت
+  var pageClosing = false;   // يمنع بدء مقطع جديد أثناء إغلاق الصفحة
+  var currentTitle = "الأذكار والمصحف";
+  var CLOSE_STATE_KEY = "azkar_audio_close_state";
 
   function pad3(n) { return String(n).padStart(3, "0"); }
   function ayahUrl(surah, ayah) {
@@ -41,50 +43,83 @@ window.AzkarAudio = (function () {
 
   function emit(state, msg) { if (onState) onState(state, msg, currentKey); }
 
-  // نية كريم واضحة: الصوت يقف عند الخروج، ولا يعمل في الخلفية.
-  // نحفظ الموضع فقط ليعرف المستخدم أين توقف، ولا نشغّل شيئًا عند الرجوع إلا بضغطته.
-  function saveExitState() {
+  // نية كريم بعد التصحيح: التصغير/الإخفاء لا يوقف الصوت، والإغلاق التام فقط يوقفه.
+  // لذلك لا نستمع هنا إلى visibilitychange أو blur أو freeze بقصد الإيقاف.
+  function saveCloseState() {
     try {
-      localStorage.setItem(EXIT_STATE_KEY, JSON.stringify({
-        key: currentKey, index: qIndex,
+      localStorage.setItem(CLOSE_STATE_KEY, JSON.stringify({
+        key: currentKey, index: qIndex, title: currentTitle,
         time: audio ? Math.floor(audio.currentTime || 0) : 0,
         savedAt: Date.now()
       }));
     } catch (e) {}
   }
-  function pauseForExit() {
-    if (!audio || !currentKey) return;
-    saveExitState();
-    pausedByExit = true;
-    playing = false;
-    try { audio.pause(); } catch (e) {}
-    // لا Media Session ولا تشغيل خلفية: نمسح حالة الوسائط إن وجدت من أي نسخة سابقة.
+
+  // Media Session تساعد النظام على إبقاء الصوت والتحكم فيه أثناء التصغير،
+  // لكنها لا تضمن الخلفية إن أغلقت بيئة العرض الصفحة نفسها.
+  function updateMediaSession(state) {
     try {
-      if ("mediaSession" in navigator) {
+      if (!("mediaSession" in navigator)) return;
+      if (state === "none") {
         navigator.mediaSession.playbackState = "none";
         navigator.mediaSession.metadata = null;
+        return;
       }
+      if (typeof MediaMetadata !== "undefined") {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: currentTitle,
+          artist: String(currentKey || "").indexOf("adhan:") === 0 ? "الأذان" : "الشيخ " + reciter.name,
+          album: "الأذكار والمصحف"
+        });
+      }
+      navigator.mediaSession.playbackState = state;
     } catch (e) {}
-    emit("paused", "توقف الصوت عند الخروج من الواجهة، اضغط استئناف عند الرجوع");
   }
-  // الخروج قد يظهر كإخفاء صفحة أو إغلاق/تنقل أو فقدان تركيز النافذة.
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden) pauseForExit();
-  });
-  window.addEventListener("pagehide", pauseForExit);
-  window.addEventListener("freeze", pauseForExit);
-  window.addEventListener("blur", function () {
-    // مهلة قصيرة حتى لا نوقف الصوت عند فتح قائمة اختيار عابرة داخل الصفحة.
-    setTimeout(function () { if (!document.hasFocus()) pauseForExit(); }, 0);
-  });
+  function setMediaHandler(action, handler) {
+    try { navigator.mediaSession.setActionHandler(action, handler); } catch (e) {}
+  }
+  function installMediaHandlers() {
+    if (!("mediaSession" in navigator)) return;
+    setMediaHandler("play", function () {
+      if (!audio || !queue.length || pageClosing) return;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () { emit("error", "تعذر التشغيل"); });
+    });
+    setMediaHandler("pause", function () { if (audio) audio.pause(); });
+    setMediaHandler("stop", stop);
+    setMediaHandler("nexttrack", function () {
+      if (qIndex < queue.length - 1) { qIndex++; playCurrent(); }
+    });
+    setMediaHandler("previoustrack", function () {
+      if (qIndex > 0) { qIndex--; playCurrent(); }
+    });
+  }
+
+  // الإغلاق التام فقط: نحفظ الموضع ونوقف، ولا نشغّل تلقائيًا عند إعادة الفتح.
+  function pauseForClose() {
+    if (pageClosing) return;
+    pageClosing = true;
+    if (!audio || !currentKey) { updateMediaSession("none"); return; }
+    saveCloseState();
+    pausedByClose = true;
+    playing = false;
+    try { audio.pause(); } catch (e) {}
+    updateMediaSession("none");
+    emit("paused", "توقف الصوت عند إغلاق الواجهة، اضغط استئناف عند إعادة فتحها");
+  }
+  window.addEventListener("pagehide", pauseForClose);
+  window.addEventListener("beforeunload", pauseForClose);
+  // إن عادت الصفحة من ذاكرة المتصفح، نبقى متوقفين حتى يضغط المستخدم بنفسه.
+  window.addEventListener("pageshow", function () { pageClosing = false; });
 
   function ensureAudio() {
     if (audio) return audio;
     audio = new Audio();
     audio.preload = "auto";
+    installMediaHandlers();
     audio.addEventListener("ended", function () {
       if (qIndex < queue.length - 1) { qIndex++; playCurrent(); }
-      else { playing = false; pausedByExit = false; emit("ended"); }
+      else { playing = false; pausedByClose = false; updateMediaSession("none"); emit("ended"); }
     });
     audio.addEventListener("error", function () {
       playing = false;
@@ -92,14 +127,14 @@ window.AzkarAudio = (function () {
         "لا يوجد اتصال بالإنترنت، الصوت يحتاج اتصالًا");
     });
     audio.addEventListener("waiting", function () { emit("loading", "جارٍ تحميل الصوت…"); });
-    audio.addEventListener("playing", function () { playing = true; pausedByExit = false; emit("playing"); });
-    audio.addEventListener("pause", function () { if (playing) { playing = false; emit("paused"); } });
+    audio.addEventListener("playing", function () { playing = true; pausedByClose = false; updateMediaSession("playing"); emit("playing"); });
+    audio.addEventListener("pause", function () { playing = false; if (!pageClosing) updateMediaSession("paused"); emit("paused"); });
     return audio;
   }
 
   function playCurrent() {
-    // إن خرج المستخدم أثناء التحميل/بين آيتين، لا نبدأ المقطع التالي في الخلفية.
-    if (document.hidden) { pauseForExit(); return; }
+    // التصغير لا يمنع المقطع التالي؛ الإغلاق التام وحده يمنع بدء أي مقطع جديد.
+    if (pageClosing) return;
     var a = ensureAudio();
     a.src = queue[qIndex];
     if (onTrack) onTrack(qIndex);
@@ -112,8 +147,16 @@ window.AzkarAudio = (function () {
     });
   }
 
+  function defaultTitle(key) {
+    var parts = String(key || "").split(":");
+    if (parts[0] === "quran") return "سورة رقم " + (parts[1] || "") + " — المصحف الكريم";
+    if (parts[0] === "hifz") return "وضع الحفظ والتسميع";
+    if (parts[0] === "adhan") return "الأذان";
+    return "الأذكار والمصحف";
+  }
+
   // تشغيل قائمة روابط متسلسلة بمفتاح تعريف (لتمييز الزر/الموضع)
-  function playQueue(urls, key, trackCb) {
+  function playQueue(urls, key, trackCb, title) {
     if (!urls || !urls.length) return false;
     // نفس المحتوى أثناء التشغيل = إيقاف مؤقت/استئناف
     if (currentKey === key && audio && queue.length) {
@@ -123,15 +166,17 @@ window.AzkarAudio = (function () {
       return true;
     }
     stop();
+    pageClosing = false;
     queue = urls.slice(); qIndex = 0; currentKey = key; onTrack = trackCb || null;
+    currentTitle = title || defaultTitle(key);
     playCurrent();
     return true;
   }
 
   function stop() {
     if (audio) { try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch (e) {} }
-    queue = []; qIndex = 0; playing = false; pausedByExit = false; currentKey = null; onTrack = null;
-    try { localStorage.removeItem(EXIT_STATE_KEY); } catch (e) {}
+    queue = []; qIndex = 0; playing = false; pausedByClose = false; currentKey = null; onTrack = null; currentTitle = "الأذكار والمصحف"; updateMediaSession("none");
+    try { localStorage.removeItem(CLOSE_STATE_KEY); } catch (e) {}
     emit("stopped");
   }
 
@@ -172,8 +217,8 @@ window.AzkarAudio = (function () {
     stop: stop,
     sourceLabel: sourceLabel,
     isPlaying: function () { return playing; },
-    pausedByExit: function () { return pausedByExit; },
-    pauseForExit: pauseForExit,
+    pausedByClose: function () { return pausedByClose; },
+    pauseForClose: pauseForClose,
     currentKey: function () { return currentKey; },
     onState: function (cb) { onState = cb; }
   };
