@@ -3,7 +3,7 @@
 // حركات transform/opacity فقط، واستجابة لمس فورية على العداد.
 window.AzkarApp = (function () {
   "use strict";
-  var DATA = window.AZKAR_DATA;
+  var DATA = Object.assign({}, window.AZKAR_DATA, window.EXTRA_AZKAR || {});
   var LS = { favs: "azkar_favs", stats: "azkar_stats", settings: "azkar_settings",
              done: "azkar_done_today", tasbeeh: "azkar_tasbeeh" };
   var section = defaultSection();
@@ -65,7 +65,7 @@ window.AzkarApp = (function () {
       b.addEventListener("click", function () { goSection(k); });
       frag.appendChild(b);
     });
-    [["quran", "📖 المصحف"], ["tasbeeh", "📿 المسبحة الحرة"], ["more", "⚙️ المزيد"]].forEach(function (pair) {
+    [["quran", "📖 المصحف"], ["tasbeeh", "📿 المسبحة الحرة"], ["kids", "🧒 الأطفال"], ["more", "⚙️ المزيد"]].forEach(function (pair) {
       var b = document.createElement("button");
       b.textContent = pair[1];
       b.setAttribute("data-view", pair[0]);
@@ -83,7 +83,7 @@ window.AzkarApp = (function () {
   function show(v) {
     if (v !== view) window.AzkarAudio.stop();
     view = v;
-    ["main", "quran", "tasbeeh", "more"].forEach(function (x) {
+    ["main", "quran", "tasbeeh", "kids", "more"].forEach(function (x) {
       var node = el["view-" + x];
       var on = x === v;
       if (on && !node.classList.contains("show")) {
@@ -298,13 +298,16 @@ window.AzkarApp = (function () {
     });
   }
 
+  var initialized = false;
   function init() {
+    if (initialized) return; // تهيئة مرة واحدة فقط
+    initialized = true;
     ["tabs", "streak", "todayPct", "todayCount", "sectionTitle", "zikrText", "zikrSource",
      "counterBtn", "bar", "zikrPos", "prevBtn", "resetBtn", "nextBtn", "speakBtn", "favBtn",
      "shareBtn", "zikrList", "zikrCard", "audioSource", "audioStatus", "reciterSelect",
      "reciterSelectQuran", "tbText", "tbTarget", "tbBtn", "tbBar", "tbReset", "favList",
      "darkBtn", "fontUp", "fontDown", "toast", "afterPrayerBtn",
-     "view-main", "view-quran", "view-tasbeeh", "view-more"].forEach(function (id) {
+     "view-main", "view-quran", "view-tasbeeh", "view-kids", "view-more"].forEach(function (id) {
       el[id] = document.getElementById(id);
     });
     buildTabs();
@@ -343,6 +346,14 @@ window.AzkarApp = (function () {
     if (window.Quran) window.Quran.init(toast);
     if (window.Prayer) window.Prayer.init();
     if (window.Reminders) window.Reminders.init();
+    if (window.Adhan) window.Adhan.init();
+    if (window.Qibla) window.Qibla.init();
+    if (window.Hijri) window.Hijri.init();
+    if (window.Hifz) window.Hifz.init();
+    if (window.Tafsir) window.Tafsir.init();
+    if (window.Khatmah) window.Khatmah.init();
+    if (window.Kids) window.Kids.init();
+    if (window.ShareZikr) window.ShareZikr.init();
   }
   document.addEventListener("DOMContentLoaded", init);
   return { toast: toast };

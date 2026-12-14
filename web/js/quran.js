@@ -185,6 +185,30 @@ window.Quran = (function () {
     });
   }
 
-  return { init: init, openSurah: openSurah, highlight: highlight,
-           current: function () { return current; } };
+  // تشغيل نطاق آيات مع تكرار كل آية (لوضع الحفظ): trackCb(ayahNum, repeatIndex)
+  function playRange(start, end, repeat, trackCb) {
+    if (!current || !ayahs.length) return false;
+    var s = Math.max(1, Math.min(start || 1, ayahs.length));
+    var e = Math.max(s, Math.min(end || s, ayahs.length));
+    var rep = Math.max(1, repeat || 1);
+    var urls = [], meta = [];
+    for (var a = s; a <= e; a++) {
+      for (var r = 0; r < rep; r++) {
+        urls.push(window.AzkarAudio.ayahUrl(current, a));
+        meta.push({ ayah: a, repeat: r });
+      }
+    }
+    var surah = current;
+    return window.AzkarAudio.playQueue(urls, "hifz:" + surah + ":" + s + "-" + e + "x" + rep,
+      function (idx) {
+        highlight(meta[idx].ayah);
+        savePos(surah, meta[idx].ayah);
+        if (trackCb) trackCb(meta[idx].ayah, meta[idx].repeat);
+      });
+  }
+
+  return { init: init, openSurah: openSurah, highlight: highlight, playRange: playRange,
+           playFrom: playFrom,
+           current: function () { return current; },
+           ayahs: function () { return ayahs.slice(); } };
 })();

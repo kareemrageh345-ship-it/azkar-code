@@ -121,3 +121,40 @@ h2{margin-top:0}
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
   html{scroll-behavior:auto}
 }
+/* ذكر اليوم والمواسم */
+.daily-card{max-width:760px;margin:14px auto 0;background:linear-gradient(160deg,var(--accent-soft),var(--card) 70%)}
+.daily-card h2{text-align:center;margin-bottom:0}
+#seasonBox .season{background:var(--accent-soft);border-radius:16px;padding:12px 16px;margin:10px 0;text-align:center}
+.sub-panel{background:var(--accent-soft);border-radius:18px;padding:14px 16px;margin:12px 0;animation:viewIn .45s var(--ease) both}
+.sub-panel .zikr{font-size:1.25rem}
+/* الحفظ والتفسير */
+.hifz-word{cursor:pointer;border-radius:6px;transition:opacity .3s var(--ease),filter .3s var(--ease)}
+.hifz-hidden{opacity:.12;filter:blur(3px)}
+.hifz-hidden:hover,.hifz-hidden.revealed{opacity:1;filter:none}
+#tafsirBox .tafsir-ayah{font-weight:700;color:var(--accent)}
+/* القبلة */
+.qibla-wrap{display:flex;justify-content:center;margin:14px 0}
+.qibla-dial{
+  width:190px;height:190px;border-radius:50%;border:2px solid var(--border);
+  background:radial-gradient(circle at 50% 42%,var(--accent-soft),var(--card) 72%);
+  display:flex;align-items:center;justify-content:center;position:relative;
+  box-shadow:var(--shadow);
+}
+.qibla-dial::before{content:"شمال";position:absolute;top:8px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:.82rem}
+.qibla-needle{font-size:2.6rem;transition:transform .35s var(--ease);will-change:transform;line-height:1}
+/* الأطفال */
+.kids-card{background:linear-gradient(170deg,#fff7e0,var(--card) 65%)}
+body.dark .kids-card{background:linear-gradient(170deg,#2c2a1a,var(--card) 65%)}
+.kids-stars{font-size:1.35rem}
+.kids-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0}
+.kid-card{
+  border:none;border-radius:22px;padding:18px 12px;text-align:center;color:#233;
+  font-size:1.25rem;font-weight:700;box-shadow:var(--shadow);
+  transition:transform .25s var(--ease);
+}
+.kid-card:active{transform:scale(.94)}
+.kid-card small{display:block;font-weight:400;font-size:.95rem;margin-top:6px;color:#445}
+.kid-card.done{outline:3px solid var(--accent)}
+.kid-card.celebrate{animation:kidPop .6s var(--ease)}
+@keyframes kidPop{0%{transform:scale(1)}40%{transform:scale(1.09) rotate(-1.5deg)}100%{transform:scale(1)}}
+input[type="checkbox"]{width:auto;margin-inline-end:8px;transform:scale(1.25)}

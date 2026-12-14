@@ -18,6 +18,19 @@
 
 <nav id="tabs" aria-label="الأقسام"></nav>
 
+<section class="card daily-card" id="dailyZikrCard">
+  <h2>✨ ذكر اليوم</h2>
+  <p id="dailyZikrText" class="zikr"></p>
+  <p id="dailyZikrSource" class="source"></p>
+  <p id="hijriDate" class="muted center"></p>
+  <p id="ramadanCountdown" class="muted center"></p>
+  <div id="seasonBox"></div>
+  <div class="row">
+    <button id="dailyShareBtn">مشاركة واتساب</button>
+    <button id="dailyImageBtn">🖼️ صورة للذكر</button>
+  </div>
+</section>
+
 <section class="stats card">
   <div><b id="streak">0</b><span>أيام متتالية 🔥</span></div>
   <div><b id="todayPct">0%</b><span id="todayCount">0 / 0 ذكرًا اليوم</span></div>
@@ -42,6 +55,7 @@
         <button id="speakBtn">🔊 استمع</button>
         <button id="favBtn">☆ المفضلة</button>
         <button id="shareBtn">مشاركة واتساب</button>
+        <button id="shareImageBtn">🖼️ صورة للذكر</button>
       </div>
       <p id="audioSource" class="source"></p>
       <p id="audioStatus" class="muted" role="status"></p>
@@ -80,6 +94,37 @@
         <button id="playSurahBtn">▶️ تشغيل السورة كاملة</button>
         <button id="stopAudioBtn">⏹ إيقاف</button>
       </div>
+      <div class="row">
+        <button id="hifzToggle" aria-pressed="false">🧠 وضع الحفظ والتسميع</button>
+        <button id="tafsirToggle" aria-pressed="false">📚 التفسير الميسر</button>
+      </div>
+      <div id="hifzPanel" class="sub-panel" hidden>
+        <p class="muted small">اختر نطاق الآيات وعدد تكرار كل آية بصوت القارئ المختار، وأخفِ الكلمات تدريجيًا لاختبار حفظك؛ اضغط أي كلمة مخفية لكشفها.</p>
+        <div class="row">
+          <label>من آية <input id="hifzFrom" type="number" min="1" value="1"></label>
+          <label>إلى آية <input id="hifzTo" type="number" min="1" value="5"></label>
+          <label>تكرار كل آية
+            <select id="hifzRepeat">
+              <option value="1">مرة</option><option value="3">3 مرات</option>
+              <option value="5">5 مرات</option><option value="10">10 مرات</option>
+            </select>
+          </label>
+        </div>
+        <label>إخفاء الكلمات
+          <select id="hifzHideLevel">
+            <option value="0">بدون إخفاء</option>
+            <option value="1">إخفاء كلمات متناوبة</option>
+            <option value="2">إخفاء أغلب الكلمات</option>
+            <option value="3">إخفاء كامل (تسميع)</option>
+          </select>
+        </label>
+        <div class="row">
+          <button id="hifzPlayBtn">▶️ تشغيل التكرار</button>
+          <button id="hifzRevealBtn">👁️ إظهار الكل</button>
+        </div>
+        <p id="hifzStatus" class="muted small" role="status"></p>
+      </div>
+      <div id="tafsirBox" class="sub-panel" hidden></div>
       <p id="ayahs" class="ayahs"></p>
     </div>
   </section>
@@ -93,6 +138,17 @@
       <button id="tbBtn" class="counter" aria-label="اضغط للعد">0 / 100</button>
       <div class="progress"><div id="tbBar"></div></div>
       <div class="row"><button id="tbReset">↺ تصفير</button></div>
+    </div>
+  </section>
+
+  <!-- وضع الأطفال -->
+  <section id="view-kids" class="view">
+    <div class="card kids-card">
+      <h2>🧒 أذكار الأطفال</h2>
+      <p class="center kids-stars">نجومي: <b id="kidsStars">⭐ 0</b></p>
+      <p class="muted center">اضغط على الذكر وعدّ معنا، وكل ذكر تخلّصه تكسب نجمة ⭐</p>
+      <div id="kidsGrid" class="kids-grid"></div>
+      <div class="row"><button id="kidsResetStars">↺ تصفير النجوم</button></div>
     </div>
   </section>
 
@@ -132,6 +188,68 @@
     </div>
 
     <div class="card">
+      <h2>📣 الأذان</h2>
+      <label><input type="checkbox" id="adhanEnabled" style="width:auto"> تشغيل الأذان عند دخول كل صلاة</label>
+      <label class="reciter-label">صوت الأذان
+        <select id="adhanSelect" aria-label="اختر صوت الأذان"></select>
+      </label>
+      <label class="reciter-label">تنبيه قبل الصلاة
+        <select id="prePrayerSelect" aria-label="التنبيه قبل الصلاة">
+          <option value="0">بدون تنبيه</option>
+          <option value="5">قبلها بـ5 دقائق</option>
+          <option value="10">قبلها بـ10 دقائق</option>
+          <option value="15" selected>قبلها بربع ساعة</option>
+          <option value="30">قبلها بنصف ساعة</option>
+        </select>
+      </label>
+      <div class="row">
+        <button id="adhanPreviewBtn">▶️ معاينة الأذان</button>
+        <button id="adhanStopBtn">⏹ إيقاف</button>
+        <button id="duaAfterAdhanBtn">🤲 دعاء بعد الأذان</button>
+      </div>
+      <div id="duaAfterAdhan" class="sub-panel" hidden></div>
+      <p id="adhanStatus" class="muted small" role="status"></p>
+      <p class="muted small">أصوات الأذان من مكتبة Aladhan. التشغيل التلقائي في المتصفح قد يتطلب تفاعلًا أولًا مع الصفحة وأن تبقى مفتوحة، فهو ليس كتطبيق أصلي يعمل والهاتف مقفل.</p>
+    </div>
+
+    <div class="card">
+      <h2>🧭 اتجاه القبلة</h2>
+      <div class="qibla-wrap">
+        <div class="qibla-dial"><div id="qiblaNeedle" class="qibla-needle">🕋</div></div>
+      </div>
+      <p id="qiblaDeg" class="center countdown"></p>
+      <p id="qiblaDist" class="muted center"></p>
+      <div class="row"><button id="qiblaBtn">🧭 تفعيل البوصلة والموقع</button></div>
+      <p id="qiblaStatus" class="muted small" role="status"></p>
+      <p class="muted small">الاتجاه محسوب من موقعك إلى الكعبة المشرفة. دقة البوصلة تعتمد على جهازك؛ حرّك الهاتف على شكل 8 لمعايرتها، وابتعد عن المعادن والمغناطيس.</p>
+    </div>
+
+    <div class="card">
+      <h2>📖 خطة الختمة</h2>
+      <label class="reciter-label">مدة الختمة
+        <select id="khatmahDays" aria-label="مدة الختمة">
+          <option value="30">30 يومًا</option>
+          <option value="60">60 يومًا</option>
+          <option value="90">90 يومًا</option>
+          <option value="custom">مدة مخصصة</option>
+        </select>
+      </label>
+      <label>أيام مخصصة <input id="khatmahCustomDays" type="number" min="1" placeholder="مثال: 45"></label>
+      <div class="row"><button id="khatmahStartBtn">▶️ بدء الخطة</button></div>
+      <p id="khatmahInfo" class="muted"></p>
+      <div class="progress"><div id="khatmahProgressBar"></div></div>
+      <p id="khatmahPct" class="center countdown"></p>
+      <label>صفحات أُنجزت حتى الآن (من 604) <input id="khatmahPagesDone" type="number" min="0" max="604"></label>
+      <div class="row">
+        <button id="khatmahDoneTodayBtn">✅ أتممت ورد اليوم</button>
+        <button id="khatmahResetBtn">↺ إعادة الخطة</button>
+      </div>
+      <label>تذكير يومي بالورد <input type="time" id="khatmahReminderTime" value="20:00"></label>
+      <div class="row"><button id="khatmahReminderToggle" aria-pressed="false">تفعيل تذكير الورد</button></div>
+      <p class="muted small">التذكير يعمل والصفحة مفتوحة في المتصفح.</p>
+    </div>
+
+    <div class="card">
       <h2>⏰ التذكيرات</h2>
       <div id="remindersBox"></div>
       <p class="muted small">التذكيرات تعمل والصفحة مفتوحة في المتصفح.</p>
@@ -149,8 +267,9 @@
         تلاوة القرآن والأذكار القرآنية بأصوات القراء الحقيقية من
         <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a> (استخدام غير تجاري).
         تسجيلات الأدعية من <a href="https://www.hisnmuslim.com" target="_blank" rel="noopener">hisnmuslim.com</a>.
-        نص المصحف العثماني من <a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a>،
-        ومواقيت الصلاة من <a href="https://aladhan.com" target="_blank" rel="noopener">Aladhan</a>.
+        نص المصحف العثماني والتفسير الميسر من <a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a>،
+        ومواقيت الصلاة وأصوات الأذان والتقويم الهجري من <a href="https://aladhan.com" target="_blank" rel="noopener">Aladhan</a>.
+        اتجاه القبلة محسوب من إحداثيات موقعك إلى الكعبة المشرفة.
       </p>
     </div>
   </section>
@@ -159,11 +278,20 @@
 <div id="toast" role="status"></div>
 
 <script src="js/data.js"></script>
+<script src="js/extra-data.js"></script>
 <script src="js/surahs.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/prayer.js"></script>
 <script src="js/reminders.js"></script>
 <script src="js/quran.js"></script>
+<script src="js/adhan.js"></script>
+<script src="js/qibla.js"></script>
+<script src="js/hijri.js"></script>
+<script src="js/hifz.js"></script>
+<script src="js/tafsir.js"></script>
+<script src="js/khatmah.js"></script>
+<script src="js/kids.js"></script>
+<script src="js/share.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -412,5 +412,18 @@ window.Prayer = (function () {
     watchLocation();
   }
 
-  return { init: init, loadByLocation: loadByLocation, loadByCity: loadByCity, refresh: refresh };
+  // واجهة للأذان/القبلة: صلوات اليوم الخمس بمواعيد epoch، والمكان الحالي
+  function schedule() {
+    return prayerEpochs().filter(function (r) { return r.key !== "Sunrise"; })
+      .map(function (r) { return { key: r.key, name: NAMES[r.key], epoch: r.epoch, time: r.time, dateISO: state.dateISO }; });
+  }
+  function place() {
+    return state.place && state.place.type === "coords" ?
+      { lat: state.place.lat, lon: state.place.lon } : null;
+  }
+  window.PrayerSchedule = schedule;
+  window.PrayerPlace = place;
+
+  return { init: init, loadByLocation: loadByLocation, loadByCity: loadByCity, refresh: refresh,
+           schedule: schedule, place: place };
 })();
