@@ -34,3 +34,5 @@ section.show{display:block}
 .toast{position:fixed;bottom:20px;inset-inline:0;text-align:center;pointer-events:none}
 .toast span{background:var(--accent2);color:#fff;padding:10px 18px;border-radius:99px}
 @media(max-width:480px){.counter{width:150px;height:150px}}
+.countdown{text-align:center;font-size:1.25rem;font-weight:700;color:var(--accent2);margin:6px 0 12px;min-height:1.5em;font-variant-numeric:tabular-nums}
+#prayerStatus{font-size:.85rem}

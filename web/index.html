@@ -69,18 +69,34 @@
   <section id="view-more">
     <div class="card">
       <h3 style="margin-top:0">🕌 مواقيت الصلاة</h3>
-      <p class="muted" id="prayerInfo">اضغط «حسب موقعي» أو أدخل مدينتك.</p>
+      <p class="muted" id="prayerInfo">جارٍ جلب المواقيت حسب موقعك…</p>
+      <p class="countdown" id="prayerCountdown"></p>
       <div class="prayer-grid" id="prayerTimes"></div>
+      <p class="muted" id="prayerStatus"></p>
       <div class="row">
         <button id="locBtn">📍 حسب موقعي</button>
+        <button id="refreshBtn">🔄 تحديث الآن</button>
         <button id="afterPrayerBtn">أذكار بعد الصلاة</button>
       </div>
+      <label>طريقة الحساب</label>
+      <select id="methodSelect">
+        <option value="auto">تلقائي حسب البلد (موصى به)</option>
+        <option value="16">دبي (الإمارات)</option>
+        <option value="5">الهيئة المصرية العامة للمساحة</option>
+        <option value="4">أم القرى (السعودية)</option>
+        <option value="8">الخليج</option>
+        <option value="3">رابطة العالم الإسلامي</option>
+        <option value="2">أمريكا الشمالية ISNA</option>
+        <option value="1">كراتشي</option>
+        <option value="11">سنغافورة</option>
+        <option value="13">تركيا</option>
+      </select>
       <label>المدينة (يفضل بالإنجليزية، مثال: Abu Dhabi)</label>
       <input id="cityInput" type="text" placeholder="Abu Dhabi">
       <label>الدولة (مثال: UAE)</label>
       <input id="countryInput" type="text" placeholder="UAE">
       <div class="row"><button id="cityBtn">جلب المواقيت بالمدينة</button></div>
-      <p class="muted">المواقيت من خدمة Aladhan المجانية، طريقة الحساب: أم القرى. تحقق دائمًا من مسجدك المحلي.</p>
+      <p class="muted">المواقيت من خدمة Aladhan العالمية المجانية، وتتحدث تلقائيًا عند فتح الصفحة وعودة الإنترنت وتغيّر اليوم. تحقق دائمًا من مسجدك المحلي.</p>
     </div>
 
     <div class="card">
