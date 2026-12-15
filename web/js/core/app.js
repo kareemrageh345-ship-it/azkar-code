@@ -58,12 +58,32 @@ window.AzkarApp = (function () {
 
   // ---------- شريط الأيقونات الصغيرة العلوي ----------
   // كل أقسام البرنامج هنا بأيقونة صغيرة واسم قصير، بلا بطاقات كبيرة في الرئيسية.
-  function goTo(v, hostId) {
-    show(v);
-    if (hostId) setTimeout(function () {
-      var host = document.getElementById(hostId);
-      if (host) host.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 60);
+  var VIEW_TITLES = { home: "الرئيسية", quran: "المصحف", hadith: "الأحاديث", tasbeeh: "المسبحة",
+    worship: "العبادة والمتابعة", tools: "الأدوات الإسلامية", library: "المكتبة والبحث",
+    kids: "الأطفال", more: "المزيد" };
+  // صفحة مستقلة لخيار واحد: تظهر بطاقته فقط وتختفي بقية بطاقات العرض.
+  function filterPage(v, hostId) {
+    var viewNode = el["view-" + v];
+    if (!viewNode) return;
+    var host = hostId ? document.getElementById(hostId) : null;
+    var card = host ? (host.closest(".card") || host) : null;
+    viewNode.querySelectorAll(":scope > .card, :scope > .theme-picker, :scope > .glass-hero, :scope > .home-place")
+      .forEach(function (node) {
+        node.classList.toggle("page-filtered", !!card && node !== card);
+      });
+    if (v === "home" && hostId === "themePicker") {
+      // صفحة الثيمات: منتقي الثيمات فقط، بلا بطاقة توقيت
+      viewNode.querySelectorAll(".glass-hero,.home-place").forEach(function (n) { n.classList.add("page-filtered"); });
+    }
+  }
+  function goTo(v, hostId, title) {
+    initLazy(v);
+    window.AzkarAudio.stop();
+    window.PageRouter.navigate(v + ":" + hostId, title || VIEW_TITLES[v] || "", function () {
+      window.ScrollMemory.switchTo(v + ":" + hostId, function () {
+        view = v; paintView(v); filterPage(v, hostId); paintTabs();
+      });
+    });
   }
   function buildTabs() {
     // [الأيقونة، الاسم، الفعل، سمة التفعيل]
@@ -75,21 +95,21 @@ window.AzkarApp = (function () {
       ["📖", "المصحف", function () { show("quran"); }, "data-view", "quran"],
       ["📚", "الأحاديث", function () { show("hadith"); }, "data-view", "hadith"],
       ["📿", "المسبحة", function () { show("tasbeeh"); }, "data-view", "tasbeeh"],
-      ["✨", "أسماء الله الحسنى", function () { goTo("tools", "names99Host"); }],
-      ["💰", "حاسبة الزكاة", function () { goTo("tools", "zakatHost"); }],
-      ["🕌", "أقرب مسجد", function () { goTo("tools", "mosquesBox"); }],
-      ["🖼️", "بطاقة آية أو حديث", function () { goTo("tools", "shareCardBox"); }],
-      ["🔎", "البحث في القرآن الكريم", function () { goTo("library", "quranSearchBox"); }],
-      ["🤲", "أدعية مصنفة", function () { goTo("library", "topicDuasHost"); }],
-      ["📚", "قصص الأنبياء والسيرة", function () { goTo("library", "storiesBox"); }],
-      ["✅", "متتبع الصلوات", function () { goTo("worship", "prayerTrackerBox"); }],
-      ["🌙", "إمساكية رمضان", function () { goTo("worship", "ramadanBox"); }],
-      ["📅", "التقويم الهجري", function () { goTo("worship", "hijriCalendarBox"); }],
-      ["🔔", "التنبيهات الذكية", function () { goTo("worship", "smartAlertsBox"); }],
+      ["✨", "أسماء الله الحسنى", function () { goTo("tools", "names99Host", "أسماء الله الحسنى"); }],
+      ["💰", "حاسبة الزكاة", function () { goTo("tools", "zakatHost", "حاسبة الزكاة"); }],
+      ["🕌", "أقرب مسجد", function () { goTo("tools", "mosquesBox", "أقرب مسجد"); }],
+      ["🖼️", "بطاقة آية أو حديث", function () { goTo("tools", "shareCardBox", "بطاقة آية أو حديث"); }],
+      ["🔎", "البحث في القرآن الكريم", function () { goTo("library", "quranSearchBox", "البحث في القرآن الكريم"); }],
+      ["🤲", "أدعية مصنفة", function () { goTo("library", "topicDuasHost", "أدعية مصنفة"); }],
+      ["📚", "قصص الأنبياء والسيرة", function () { goTo("library", "storiesBox", "قصص الأنبياء والسيرة"); }],
+      ["✅", "متتبع الصلوات", function () { goTo("worship", "prayerTrackerBox", "متتبع الصلوات"); }],
+      ["🌙", "إمساكية رمضان", function () { goTo("worship", "ramadanBox", "إمساكية رمضان"); }],
+      ["📅", "التقويم الهجري", function () { goTo("worship", "hijriCalendarBox", "التقويم الهجري"); }],
+      ["🔔", "التنبيهات الذكية", function () { goTo("worship", "smartAlertsBox", "التنبيهات الذكية"); }],
       ["🧒", "الأطفال", function () { show("kids"); }, "data-view", "kids"],
-      ["🧭", "القبلة", function () { goTo("more", "qiblaBtn"); }],
-      ["🎨", "الثيمات", function () { goTo("home", "themePicker"); }],
-      ["🌐", "لغة الواجهة", function () { goTo("more", "langHost"); }],
+      ["🧭", "القبلة", function () { goTo("more", "qiblaBtn", "القبلة"); }],
+      ["🎨", "الثيمات", function () { goTo("home", "themePicker", "الثيمات"); }],
+      ["🌐", "لغة الواجهة", function () { goTo("more", "langHost", "لغة الواجهة"); }],
       ["⚙️", "المزيد", function () { show("more"); }, "data-view", "more"]
     ].forEach(function (e) { entries.push(e); });
     var frag = document.createDocumentFragment();
@@ -145,22 +165,35 @@ window.AzkarApp = (function () {
     }
     if (window.I18n) window.I18n.applyAll();
   }
-  function show(v) {
+  // عرض صفحة بلا دفع جديد في المكدس (يستخدمه الرجوع أيضًا)
+  function applyShow(v) {
     initLazy(v);
-    if (v !== view) window.AzkarAudio.stop();
-    // كل عرض له علامة تمريره؛ أول زيارة تبقى عند موضع الضغطة.
     window.ScrollMemory.switchTo(v === "main" ? "main:" + section : v, function () {
       view = v;
       paintView(v);
+      filterPage(v, null);
       paintTabs();
     });
   }
+  function show(v) {
+    if (v === "home") {
+      // الرئيسية قاعدة المكدس: الرجوع إليها يفرّغ الصفحات فوقها خطوة خطوة بالتاريخ
+      if (window.PageRouter.depth() > 1) { window.PageRouter.back(); return; }
+      applyShow("home");
+      return;
+    }
+    if (v !== view) window.AzkarAudio.stop();
+    window.PageRouter.navigate(v, VIEW_TITLES[v] || v, function () { applyShow(v); });
+  }
   function goSection(k) {
     window.AzkarAudio.stop();
-    // كل قسم أذكار (صباح/مساء/رقية...) يحفظ موضعه مستقلًا عن بقية الأقسام.
-    window.ScrollMemory.switchTo("main:" + k, function () {
-      section = k; index = 0; count = 0; view = "main";
-      paintView("main"); renderZikr(true); paintTabs();
+    // كل قسم أذكار صفحة مستقلة تحفظ موضعها وحالتها عند الرجوع إليها.
+    window.PageRouter.navigate("main:" + k, DATA[k].title, function () {
+      window.ScrollMemory.switchTo("main:" + k, function () {
+        if (section !== k) { section = k; index = 0; count = 0; }
+        view = "main";
+        paintView("main"); renderZikr(true); paintTabs();
+      });
     });
   }
 
@@ -410,7 +443,8 @@ window.AzkarApp = (function () {
     }, { passive: false });
     applySettings();
     if (window.Tasbih) window.Tasbih.init(toast);
-    show("home"); // الواجهة الزجاجية أول ما يفتح البرنامج
+    window.PageRouter.init(function () { applyShow("home"); });
+    applyShow("home"); // الواجهة الزجاجية أول ما يفتح البرنامج
     renderZikr(false);
     updateStats();
     renderFavs();

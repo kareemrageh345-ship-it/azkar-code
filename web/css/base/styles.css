@@ -234,3 +234,15 @@ html[dir="ltr"] .list button,html[dir="ltr"] .tb-item,html[dir="ltr"] .hadith-so
 .prayer-rect .home-next-name{text-align:start;font-size:2.4rem;margin:2px 0}
 .prayer-rect .home-next-time{text-align:end;font-size:2rem;margin:0;font-variant-numeric:tabular-nums}
 .prayer-rect .home-countdown{text-align:start;margin:4px 0 12px}
+
+/* صفحات مستقلة لكل خيار: شريط رجوع واضح، وذكر اليوم والإحصائيات في الرئيسية فقط */
+.page-backbar{position:sticky;top:57px;z-index:19;display:flex;align-items:center;gap:10px;
+  max-width:760px;margin:8px auto 0;padding:8px 14px}
+.page-backbar[hidden]{display:none}
+.page-back-btn{border-radius:999px;padding:8px 18px;font-weight:700;background:var(--accent-soft);
+  color:var(--accent);border-color:transparent;box-shadow:var(--shadow)}
+.page-back-title{font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.on-page .daily-card,body.on-page .stats{display:none}
+main{will-change:transform}
+.page-filtered{display:none!important}
+@media (prefers-reduced-motion:reduce){main{transition:none!important}}

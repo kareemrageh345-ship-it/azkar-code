@@ -162,6 +162,16 @@ window.AzkarHadith = (function () {
 
   function openSource(src) {
     var yAtPress = window.ScrollMemory ? window.ScrollMemory.currentY() : 0;
+    // المصدر صفحة متداخلة: الرجوع منه خطوة لقائمة المصادر بكل طرق الرجوع
+    if (window.PageRouter) window.PageRouter.pushNested("hadith:source:" + src.id, src.title,
+      function () {
+        el.hadithBrowser.hidden = false;
+        var card = el.hadithSources.closest(".card"); if (card) card.hidden = true;
+      },
+      function () {
+        el.hadithBrowser.hidden = true;
+        var card = el.hadithSources.closest(".card"); if (card) card.hidden = false;
+      });
     el.hadithStatus.textContent = "⏳ جارٍ تحميل " + src.title + "… أول مرة قد تأخذ لحظات حسب اتصالك.";
     el.hadithBrowser.hidden = true;
     return loadSource(src).then(function (data) {
@@ -173,6 +183,7 @@ window.AzkarHadith = (function () {
       buildBookFilter(data);
       el.hadithSearch.value = "";
       el.hadithBrowser.hidden = false;
+      var srcCard = el.hadithSources.closest(".card"); if (srcCard) srcCard.hidden = true;
       applyFilter();
       buildSourceGridCounts();
       if (window.ScrollMemory) window.ScrollMemory.restoreCurrent(yAtPress);

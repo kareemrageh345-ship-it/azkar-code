@@ -74,6 +74,13 @@ window.Quran = (function () {
     var yAtPress = window.ScrollMemory ? window.ScrollMemory.currentY() : 0;
     current = n;
     var meta = surahMeta(n);
+    // السورة صفحة متداخلة: الرجوع منها خطوة لقائمة السور، بزر الرجوع أو سحب الحافة أو زر الهاتف
+    if (window.PageRouter) window.PageRouter.pushNested("quran:surah:" + n, "سورة " + meta.name,
+      function () { $("surahListWrap").hidden = true; $("surahView").hidden = false; },
+      function () {
+        window.AzkarAudio.stop(); highlight(null);
+        $("surahView").hidden = true; $("surahListWrap").hidden = false; renderResume();
+      });
     $("surahListWrap").hidden = true;
     $("surahView").hidden = false;
     $("surahTitle").textContent = "سورة " + meta.name;
@@ -172,12 +179,11 @@ window.Quran = (function () {
     var search = $("surahSearch");
     if (search) search.addEventListener("input", function () { renderList(search.value); }, { passive: true });
     $("surahBack").addEventListener("click", function () {
-      window.ScrollMemory.stay(function () {
+      if (window.PageRouter && window.PageRouter.depth() > 1) window.PageRouter.back();
+      else {
         window.AzkarAudio.stop(); highlight(null);
-        $("surahView").hidden = true;
-        $("surahListWrap").hidden = false;
-        renderResume();
-      });
+        $("surahView").hidden = true; $("surahListWrap").hidden = false; renderResume();
+      }
     });
     $("playSurahBtn").addEventListener("click", function () { playFrom(1); });
     $("stopAudioBtn").addEventListener("click", function () {
