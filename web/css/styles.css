@@ -212,3 +212,17 @@ input[type="checkbox"]{width:auto;margin-inline-end:8px;transform:scale(1.25)}
 .zikr,.ayahs,.hadith-text,.source,#zikrList,#tbList,#kidsGrid,#favList,#hadithList,#hadithFavs,#duaAfterAdhan,#tafsirBox,#surahList{direction:rtl}
 html[dir="ltr"] .progress>div{transform-origin:left}
 html[dir="ltr"] .list button,html[dir="ltr"] .tb-item,html[dir="ltr"] .hadith-source{text-align:left}
+
+/* بطاقة الصلاة المستطيلة (مرجع كريم): عريضة، تاريخ هجري أعلى، خيارات تحتها */
+.home-place{margin:10px 4px 0;font-weight:600}
+.prayer-rect{border-radius:28px;text-align:start;padding:20px}
+.home-hijri{margin:0 0 6px;color:var(--muted);font-weight:600}
+.prayer-rect .glass-kicker{text-align:start}
+.home-next-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.prayer-rect .home-next-name{text-align:start;font-size:2.4rem;margin:2px 0}
+.prayer-rect .home-next-time{text-align:end;font-size:2rem;margin:0;font-variant-numeric:tabular-nums}
+.prayer-rect .home-countdown{text-align:start;margin:4px 0 12px}
+.home-more-prayers{display:block;width:100%;border:none;background:transparent;color:var(--accent);
+  font-weight:700;padding:10px;border-top:1px solid var(--border);border-radius:0 0 18px 18px}
+.home-more-prayers:active{transform:none;opacity:.7}
+#view-home .home-grid{margin:4px 0 14px}

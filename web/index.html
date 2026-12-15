@@ -45,18 +45,22 @@
       <h3>🎨 الثيمات</h3>
       <div class="theme-row" id="themeRow" aria-label="اختر ثيم البرنامج"></div>
     </div>
-    <div class="glass-hero">
+    <!-- الموقع أعلى الشاشة كما في مرجع كريم -->
+    <p id="homePlace" class="home-place muted small"></p>
+    <!-- بطاقة الصلاة التالية: مستطيلة عريضة بزوايا مستديرة -->
+    <div class="glass-hero prayer-rect">
+      <p id="homeHijri" class="home-hijri"></p>
       <p class="glass-kicker">🕌 الصلاة التالية</p>
-      <h2 id="homeNextName" class="home-next-name">جارٍ جلب المواقيت…</h2>
-      <p id="homeNextTime" class="home-next-time"></p>
+      <div class="home-next-row">
+        <h2 id="homeNextName" class="home-next-name">جارٍ جلب المواقيت…</h2>
+        <p id="homeNextTime" class="home-next-time"></p>
+      </div>
       <p id="homeCountdown" class="home-countdown" role="status"></p>
-      <p id="homePlace" class="muted small center"></p>
-      <div id="homePrayers" class="home-prayers" aria-label="مواقيت الصلوات اليوم"></div>
+      <button id="homeMorePrayers" class="home-more-prayers" aria-expanded="false" aria-controls="homePrayers">المزيد من مواقيت الصلاة ⌄</button>
+      <div id="homePrayers" class="home-prayers" aria-label="مواقيت الصلوات اليوم" hidden></div>
     </div>
-    <div class="glass-panel">
-      <h3 class="center">كل خيارات البرنامج</h3>
-      <div class="home-grid" id="homeGrid"></div>
-    </div>
+    <!-- الخيارات تحت البطاقة مباشرة بأيقونات وأسماء -->
+    <div class="home-grid" id="homeGrid" aria-label="كل خيارات البرنامج"></div>
   </section>
 
   <!-- عرض الأذكار -->

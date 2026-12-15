@@ -176,7 +176,7 @@ window.Prayer = (function () {
   function renderHome(now, next) {
     var nameEl = $("homeNextName"), timeEl = $("homeNextTime"), grid = $("homePrayers"), placeEl = $("homePlace");
     if (!nameEl || !grid) return;
-    if (placeEl) placeEl.textContent = state.label || "";
+    if (placeEl) placeEl.textContent = state.label ? "📍 " + state.label : "";
     if (next) {
       nameEl.textContent = NAMES[next.key];
       timeEl.textContent = "الأذان " + next.time;

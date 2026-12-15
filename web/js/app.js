@@ -91,6 +91,11 @@ window.AzkarApp = (function () {
       ["🤲", "أدعية قرآنية", function () { goSection("rabbana"); }],
       ["🧭", "أذكار اليوم والليلة", function () { goSection("daily"); }],
       ["🧒", "وضع الأطفال", function () { show("kids"); }],
+      ["🧭", "القبلة", function () { show("more"); }],
+      ["🎨", "الثيمات", function () {
+        var picker = document.getElementById("themePicker");
+        if (picker) picker.scrollIntoView({ behavior: "smooth", block: "start" });
+      }],
       ["⚙️", "المزيد: قبلة وتقويم وختمة وأذان", function () { show("more"); }]
     ];
     var frag = document.createDocumentFragment();
@@ -324,6 +329,17 @@ window.AzkarApp = (function () {
     });
     buildTabs();
     buildHomeGrid();
+    // «المزيد من مواقيت الصلاة» يفتح باقي الصلوات مرتبة أسفل البطاقة المستطيلة
+    var morePrayersBtn = document.getElementById("homeMorePrayers");
+    var prayersGrid = document.getElementById("homePrayers");
+    if (morePrayersBtn && prayersGrid) {
+      morePrayersBtn.addEventListener("click", function () {
+        var open = prayersGrid.hidden;
+        prayersGrid.hidden = !open;
+        morePrayersBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        morePrayersBtn.textContent = open ? "إخفاء مواقيت الصلاة ⌃" : "المزيد من مواقيت الصلاة ⌄";
+      });
+    }
     buildReciterSelects();
     window.AzkarAudio.onState(onAudioState);
     press(el.counterBtn, increment);

@@ -56,7 +56,7 @@ window.Hijri = (function () {
   }
 
   function renderDate(h, date) {
-    var el = $("hijriDate");
+    var el = $("hijriDate"); var homeEl = $("homeHijri");
     if (!el) return;
     var weekday = "";
     try { weekday = date.toLocaleDateString("ar-EG", { weekday: "long" }); } catch (e) {}
@@ -67,6 +67,8 @@ window.Hijri = (function () {
     el.textContent = (weekday ? weekday + "، " : "") +
       h.day + " " + MONTHS[h.month - 1] + " " + h.year + " هـ" +
       (greg ? " — الموافق " + greg + " م" : "");
+    // نفس التاريخ أعلى بطاقة الصلاة المستطيلة في الرئيسية
+    if (homeEl) homeEl.textContent = el.textContent;
   }
 
   // فرق الأيام بين تاريخين ميلاديين (باليوم المحلي، بلا أثر للساعة/التوقيت الصيفي)
