@@ -131,7 +131,7 @@ window.Quran = (function () {
       var text = a.text;
       // نص AlQuran Cloud يضم البسملة في أول آية؛ نحذفها من العرض لأنها معروضة مستقلة
       if (a.n === 1 && current !== 1 && current !== 9) {
-        text = text.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\s*/, "");
+        text = text.replace(/^بِسْمِ\s+\S+\s+\S+\s+\S+\s+/, ""); // أول أربع كلمات هي البسملة بتشكيل المصدر
       }
       span.textContent = text + " ";
       var num = document.createElement("span");

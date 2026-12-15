@@ -220,6 +220,10 @@
         resultBox.appendChild(el("p", "fa-warn",
           "تنبيه: أدخلت ذهبًا بلا سعر غرام، فلم تُحسب قيمته."));
       }
+      if (r.warnings.some(function (w) { return w.indexOf("negative:") === 0; })) {
+        resultBox.appendChild(el("p", "fa-warn",
+          "تنبيه: أدخلت قيمة سالبة، فعوملت كصفر. راجع الأرقام."));
+      }
       if (r.warnings.indexOf("missing-silver-price") !== -1) {
         resultBox.appendChild(el("p", "fa-warn",
           "تنبيه: أدخلت فضة بلا سعر غرام، فلم تُحسب قيمتها."));

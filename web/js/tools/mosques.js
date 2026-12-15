@@ -44,7 +44,7 @@ window.Mosques = (function () {
   }
 
   function formatDistance(meters) {
-    if (meters < 1000) return "على بعد " + Math.round(meters) + " متر تقريبًا";
+    if (meters < 995) return "على بعد " + Math.round(meters) + " متر تقريبًا";
     return "على بعد " + (meters / 1000).toFixed(1).replace(".", "٫") + " كم تقريبًا";
   }
 
@@ -54,7 +54,7 @@ window.Mosques = (function () {
     return "[out:json][timeout:25];(" +
       'nwr["amenity"="place_of_worship"]["religion"="muslim"]' + around + ";" +
       'nwr["building"="mosque"]' + around + ";" +
-      ");out center tags 50;";
+      ");out center tags 200;";
   }
 
   // تحويل عناصر Overpass إلى قائمة مرتبة بالأقرب، بلا تكرار
@@ -62,11 +62,12 @@ window.Mosques = (function () {
     var seen = {};
     var list = [];
     (elements || []).forEach(function (e) {
-      var key = e.type + "/" + e.id;
-      if (seen[key]) return;
-      seen[key] = true;
       var point = e.center || e; // المباني تأتي بمركزها، والنقاط بإحداثياتها مباشرة
-      if (typeof point.lat !== "number" || typeof point.lon !== "number") return;
+      if (!isFinite(point.lat) || !isFinite(point.lon)) return;
+      var key = e.type + "/" + e.id;
+      var coordKey = point.lat.toFixed(5) + "," + point.lon.toFixed(5);
+      if (seen[key] || seen[coordKey]) return;
+      seen[key] = true; seen[coordKey] = true;
       var tags = e.tags || {};
       var deg = bearing(lat, lon, point.lat, point.lon);
       list.push({
@@ -192,7 +193,7 @@ window.Mosques = (function () {
         head.appendChild(el("span", "mq-dist", formatDistance(m.distance)));
         card.appendChild(head);
         card.appendChild(el("p", "fc-hint",
-          "الاتجاه من موقعك: " + m.direction + " (" + Math.round(m.bearing) + "°) — مسافة مستقيمة، والطريق الفعلي قد يطول."));
+          "الاتجاه من موقعك: " + m.direction + " (" + (Math.round(m.bearing) % 360) + "°) — مسافة مستقيمة، والطريق الفعلي قد يطول."));
 
         var actions = el("div", "fc-actions");
         var gmaps = el("a", "fc-btn", "الاتجاهات في Google Maps");

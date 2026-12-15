@@ -12,15 +12,17 @@ window.Reminders = (function () {
   let timer = null;
 
   function load() {
-    try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || "{}")); }
-    catch (e) { return Object.assign({}, DEFAULTS); }
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY) || "{}"); var out = {};
+      Object.keys(DEFAULTS).forEach(function (k) { out[k] = Object.assign({}, DEFAULTS[k], saved[k] || {}); });
+      return out;
+    } catch (e) { return JSON.parse(JSON.stringify(DEFAULTS)); }
   }
   function save(cfg) { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }
 
   function notify(title, body) {
     if ("Notification" in window && Notification.permission === "granted") {
-      new Notification(title, { body: body });
-      return true;
+      try { new Notification(title, { body: body }); return true; } catch(e) { return false; }
     }
     return false;
   }
@@ -31,12 +33,13 @@ window.Reminders = (function () {
     const cfg = load();
     const now = new Date();
     const hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-    const today = now.toISOString().slice(0, 10);
+    const today = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
     let fired = {};
     try { fired = JSON.parse(localStorage.getItem(FIRED) || "{}"); } catch (e) {}
     Object.keys(cfg).forEach(function (k) {
       const r = cfg[k];
-      if (r.enabled && r.time === hhmm && fired[k] !== today) {
+      var mins=(now.getHours()*60+now.getMinutes())-(parseInt(r.time.slice(0,2),10)*60+parseInt(r.time.slice(3,5),10));
+      if (r.enabled && mins>=0 && mins<=120 && fired[k] !== today) {
         fired[k] = today;
         if (!notify("تذكير: " + r.label, "حان وقت " + r.label + "، تقبل الله منك") && window.AzkarApp) {
           window.AzkarApp.toast("حان وقت " + r.label);

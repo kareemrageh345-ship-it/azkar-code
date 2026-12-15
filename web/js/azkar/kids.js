@@ -117,10 +117,11 @@ window.Kids = (function () {
       // لمس فوري بلا تأخير، ومنع العد المكرر من click التالي (نفس أسلوب العداد الرئيسي)
       var last = 0;
       card.addEventListener("pointerdown", function (e) {
-        e.preventDefault(); last = Date.now(); tap(card, item, i);
-      }, { passive: false });
+        last = Date.now(); tap(card, item, i);
+      });
+      card.addEventListener("pointerup", function () { last = Date.now(); });
       card.addEventListener("click", function (e) {
-        if (Date.now() - last < 700) { e.preventDefault(); return; }
+        if (last && Date.now() - last < 1000) { e.preventDefault(); return; }
         tap(card, item, i); // لوحة مفاتيح/إمكانية وصول
       });
       paintCard(card, item, i);

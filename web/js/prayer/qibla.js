@@ -50,7 +50,7 @@ window.Qibla = (function () {
     return CARDINALS[Math.round(deg / 45) % 8];
   }
   function fmtNum(n) {
-    try { return Math.round(n).toLocaleString("ar-EG"); }
+    try { return (Math.round(n) % 360).toLocaleString("ar-EG"); }
     catch (e) { return String(Math.round(n)); }
   }
   function setStatus(text) {
@@ -70,7 +70,7 @@ window.Qibla = (function () {
     var rotation = bearingDeg - (smoothHeading === null ? 0 : smoothHeading);
     if (needle) needle.style.transform = "rotate(" + rotation.toFixed(1) + "deg)";
     if (degEl) {
-      degEl.textContent = "اتجه " + fmtNum(bearingDeg) + "° من الشمال" +
+      degEl.textContent = (place && distanceKm(place.lat, place.lon) < 0.05 ? "أنت عند الكعبة تقريبًا، فالاتجاه غير معرّف" : "اتجه " + fmtNum(bearingDeg) + "° من الشمال") +
         " (نحو " + cardinal(bearingDeg) + ")" +
         (smoothHeading === null ? "" : " — أدر الهاتف حتى تشير الإبرة إلى الأعلى");
     }

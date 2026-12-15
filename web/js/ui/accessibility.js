@@ -20,7 +20,7 @@
     "js/quran/khatmah.js", "js/quran/quran-reader.js", "js/quran/quran-search.js", "js/quran/surahs-data.js",
     "js/quran/tafsir.js", "js/share/share-card.js", "js/share/share-zikr.js", "js/tools/mosques.js",
     "js/tools/names99.js", "js/tools/zakat.js", "js/ui/accessibility.js", "js/ui/i18n-translations.js",
-    "js/ui/i18n.js", "js/ui/scroll-memory.js", "js/ui/themes.js"
+    "js/ui/i18n.js", "js/ui/i18n-new-phrases.js", "js/ui/router.js", "js/ui/scroll-memory.js", "js/ui/themes.js"
   ];
 
   var STRINGS = {

@@ -132,8 +132,10 @@ window.I18n = (function () {
   function paintLabel() {
     var span = document.getElementById("langLabel");
     var note = document.getElementById("langNote");
-    if (span) span.textContent = "🌐 " + translateText("لغة الواجهة", current) + " ";
-    if (note) note.textContent = translateText("نصوص القرآن والأذكار والأحاديث تبقى بالعربية الأصلية، والترجمة لواجهة البرنامج فقط.", current);
+    var lt = "🌐 " + translateText("لغة الواجهة", current) + " ";
+    if (span && span.textContent !== lt) span.textContent = lt;
+    var nt = translateText("نصوص القرآن والأذكار والأحاديث تبقى بالعربية الأصلية، والترجمة لواجهة البرنامج فقط.", current);
+    if (note && note.textContent !== nt) note.textContent = nt;
   }
   function init() {
     buildSelector();

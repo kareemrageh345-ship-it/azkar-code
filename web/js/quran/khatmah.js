@@ -56,18 +56,18 @@ window.Khatmah = (function () {
 
   // حساب نقي قابل للاختبار: حالة + تاريخ اليوم -> أرقام الخطة
   function calc(st, today) {
-    var days = Math.max(1, Number(st.days) || 30);
+    var days = Math.min(3650, Math.max(1, Math.floor(Number(st.days) || 30)));
     var done = Math.max(0, Math.min(TOTAL_PAGES, Number(st.pagesDone) || 0));
     var remaining = TOTAL_PAGES - done;
     var out = { days: days, done: done, remaining: remaining,
-                pct: Math.round((done / TOTAL_PAGES) * 100),
+                pct: done >= TOTAL_PAGES ? 100 : Math.min(99, Math.floor((done / TOTAL_PAGES) * 100)),
                 complete: remaining === 0, started: !!st.startDate,
                 ward: 0, wardAjza: 0, dayIndex: 0, daysLeft: days,
                 endDate: null, overdue: false, doneToday: st.lastDoneDate === today };
     if (!st.startDate) {
       out.ward = Math.ceil(TOTAL_PAGES / days);
     } else {
-      out.dayIndex = diffDays(st.startDate, today) + 1; // يوم البدء = اليوم الأول
+      out.dayIndex = Math.max(1, diffDays(st.startDate, today) + 1); // يوم البدء = اليوم الأول، ولا يوم سالب لبداية مستقبلية
       out.endDate = addDays(st.startDate, days - 1);
       out.overdue = out.dayIndex > days && !out.complete;
       out.daysLeft = Math.max(1, days - out.dayIndex + 1); // شاملًا اليوم؛ وبعد الموعد: كل المتبقي اليوم

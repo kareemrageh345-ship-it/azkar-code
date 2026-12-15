@@ -148,8 +148,8 @@ window.Prayer = (function () {
     var now = Date.now();
     var next = nextPrayer(now);
     // لا إعادة بناء لشبكة المواقيت إلا إذا تغيّرت المواقيت أو الصلاة القادمة (أداء)
-    var sig = JSON.stringify(state.timings) + "|" + (next ? next.key : "none") + "|" + (state.label || "");
-    if (sig === lastRenderSig) { tickCountdown(); return; }
+    var sig = JSON.stringify(state.timings) + "|" + (next ? next.key : "none") + "|" + (state.label || "") + "|" + (state.dateISO || "");
+    if (sig === lastRenderSig) { if (!next) ensureTomorrowFajr(); tickCountdown(); return; }
     lastRenderSig = sig;
     box.textContent = "";
     prayerEpochs().forEach(function (r) {
@@ -165,7 +165,7 @@ window.Prayer = (function () {
     if (next) {
       setInfo(label + "الصلاة القادمة: " + NAMES[next.key] + " الساعة " + next.time);
     } else {
-      setInfo(label + "انتهت صلوات اليوم، والفجر غدًا بإذن الله");
+      setInfo(label + (state.dateISO !== dateISOInTz(state.timezone) ? "مواقيت محفوظة بتاريخ " + state.dateISO + " — حدّث الاتصال لجلب مواقيت اليوم" : "انتهت صلوات اليوم، والفجر غدًا بإذن الله"));
       ensureTomorrowFajr();
     }
     tickCountdown();

@@ -484,6 +484,9 @@ window.AzkarApp = (function () {
     if (window.Quran) window.Quran.init(toast);
     if (window.Prayer) window.Prayer.init();
     if (window.Reminders) window.Reminders.init();
+    // التنبيهات الذكية وسهولة الوصول تعمل من أول فتح، لا بعد زيارة قسمها
+    if (window.SmartAlerts) window.SmartAlerts.init("smartAlertsBox");
+    if (window.AzkarAccessibility) window.AzkarAccessibility.init("accessibilityBox");
     if (window.Adhan) window.Adhan.init();
     if (window.Qibla) window.Qibla.init();
     if (window.Hijri) window.Hijri.init();
