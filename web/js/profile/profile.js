@@ -126,10 +126,16 @@
     $("profileTitle").textContent = editing ? "تعديل بياناتي" : "أهلًا بيك 🌿";
     $("profileDeleteBtn").hidden = !editing;
     renderDraft();
+    // صفحة كاملة وحدها: الرئيسية مخفية تمامًا حتى يكتمل التسجيل/التعديل
+    document.documentElement.classList.add("profile-required");
     $("profilePage").hidden = false;
+    window.scrollTo(0, 0);
     try { $("profileFirst").focus(); } catch (e) {}
   }
-  function closePage() { $("profilePage").hidden = true; }
+  function closePage() {
+    $("profilePage").hidden = true;
+    document.documentElement.classList.remove("profile-required");
+  }
 
   // الحفظ بشبكة الأمان: try للتحقق والحفظ، catch للرسالة، else للنجاح
   function saveProfile() {

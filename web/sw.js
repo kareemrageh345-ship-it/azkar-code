@@ -9,7 +9,7 @@
 // كاش المتصفح العادي والتخزين المحلي كما كان.
 "use strict";
 
-var VERSION = "v5";
+var VERSION = "v6";
 var SHELL_CACHE = "azkar-shell-" + VERSION;
 // كل ملفات البرنامج: الصفحة والتنسيقات والسكربتات (البيانات المدمجة داخلها)
 var ASSETS = [
@@ -46,7 +46,7 @@ var ASSETS = [
   "js/ui/router.js", "js/core/app.js", "js/ui/themes.js",
   "js/ui/i18n-translations.js", "js/ui/i18n-new-phrases.js",
   "js/ui/i18n-plus-phrases.js", "js/ui/i18n-sync-phrases.js",
-  "js/ui/i18n.js", "js/profile/profile.js"
+  "js/ui/i18n.js", "js/profile/profile-boot.js", "js/profile/profile.js"
 ];
 
 self.addEventListener("install", function (event) {
