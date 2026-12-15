@@ -22,6 +22,8 @@ window.HijriCalendar = (function () {
     { key: "eidAdha", name: "عيد الأضحى (10 ذو الحجة)", month: 12, day: 10 }
   ];
 
+  var YEARS_AHEAD = 100; // تغطية التقويم: السنة الحالية و100 سنة قدام
+  var baseYear = null; // السنة الهجرية الحالية عند فتح التقويم
   var root = null, els = {};
   var view = { year: null, month: null }; // السنة والشهر المعروضان
   var yearData = null; // {year, months:[{month,startISO,days}], source}
@@ -250,12 +252,46 @@ window.HijriCalendar = (function () {
     nav.appendChild(els.todayBtn);
     root.appendChild(nav);
 
+    // اختيار/بحث سريع بالسنة: من السنة الحالية حتى 100 سنة قدام،
+    // والحساب محلي عند الطلب فقط فلا تحميل مسبق ضخم.
+    var yearPick = el("div", "fb-actions fb-year-pick");
+    yearPick.appendChild(el("label", "fb-year-pick-label", "اذهب إلى سنة:"));
+    els.yearSelect = el("select", "fb-year-select");
+    els.yearSelect.setAttribute("aria-label", "اختر السنة الهجرية");
+    els.yearSelect.addEventListener("change", function () {
+      showYear(Number(els.yearSelect.value), view.month);
+    });
+    yearPick.appendChild(els.yearSelect);
+    els.rangeNote = el("span", "muted small");
+    yearPick.appendChild(els.rangeNote);
+    root.appendChild(yearPick);
+
     els.status = el("p", "fb-status muted small");
     els.status.setAttribute("role", "status");
     root.appendChild(els.status);
 
     els.months = el("div", "fb-months");
+    els.months.setAttribute("aria-label", "شهور السنة الهجرية الاثنا عشر");
     root.appendChild(els.months);
+
+    // تنقل سريع بين الشهور، ويعبر نهاية السنة تلقائيًا
+    var monthNav = el("div", "fb-actions fb-month-nav");
+    els.prevMonthBtn = el("button", "fb-btn fb-btn-small", "الشهر السابق ›");
+    els.prevMonthBtn.type = "button";
+    els.thisMonthBtn = el("button", "fb-btn fb-btn-small", "الشهر الحالي");
+    els.thisMonthBtn.type = "button";
+    els.nextMonthBtn = el("button", "fb-btn fb-btn-small", "‹ الشهر التالي");
+    els.nextMonthBtn.type = "button";
+    els.prevMonthBtn.addEventListener("click", function () { stepMonth(-1); });
+    els.nextMonthBtn.addEventListener("click", function () { stepMonth(1); });
+    els.thisMonthBtn.addEventListener("click", function () {
+      var h = hijriOfISO(todayISO());
+      if (h) showYear(h.year, h.month);
+    });
+    monthNav.appendChild(els.prevMonthBtn);
+    monthNav.appendChild(els.thisMonthBtn);
+    monthNav.appendChild(els.nextMonthBtn);
+    root.appendChild(monthNav);
 
     els.monthTitle = el("h4", "fb-subtitle");
     root.appendChild(els.monthTitle);
@@ -267,8 +303,9 @@ window.HijriCalendar = (function () {
     root.appendChild(els.occasions);
 
     root.appendChild(el("p", "fb-note muted small",
-      "التواريخ بتقويم أم القرى، وقد تختلف بداية الشهر ونهايته بيوم حسب رؤية الهلال في بلدك. " +
-      "الرقم الصغير أسفل كل يوم هو التاريخ الميلادي الموافق."));
+      "التقويم يغطي السنة الحالية و100 سنة قدام، ويُحسب محليًا على جهازك بلا إنترنت. " +
+      "التواريخ بتقويم أم القرى حسابيًا، ومواعيد الشهور البعيدة تقديرية وقد تختلف بيوم " +
+      "عن الرؤية الشرعية للهلال في بلدك. الرقم الصغير أسفل كل يوم هو التاريخ الميلادي الموافق."));
   }
 
   function renderMonths() {
@@ -281,9 +318,18 @@ window.HijriCalendar = (function () {
       if (todayH && todayH.year === view.year && todayH.month === m.month) {
         card.classList.add("fb-month-current");
       }
+      card.appendChild(el("span", "fb-month-num", String(m.month)));
       card.appendChild(el("b", null, MONTHS[m.month - 1]));
-      card.appendChild(el("span", "muted small",
-        m.days + " يومًا — يبدأ " + gregShort(m.startISO)));
+      card.appendChild(el("span", "fb-month-meta muted",
+        m.days + " يومًا · يبدأ " + gregShort(m.startISO)));
+      var monthOccasions = OCCASIONS.filter(function (o) { return o.month === m.month; });
+      if (monthOccasions.length) {
+        card.appendChild(el("span", "fb-month-tag",
+          monthOccasions.map(function (o) { return o.name.split(" (")[0]; }).join(" · ")));
+      }
+      if (todayH && todayH.year === view.year && todayH.month === m.month) {
+        card.appendChild(el("span", "fb-month-tag", "● الشهر الحالي"));
+      }
       card.setAttribute("aria-pressed", String(m.month === view.month));
       card.addEventListener("click", function () { view.month = m.month; renderAll(); });
       els.months.appendChild(card);
@@ -336,14 +382,45 @@ window.HijriCalendar = (function () {
     });
   }
 
+  function buildYearOptions() {
+    if (!els.yearSelect || !baseYear) return;
+    els.yearSelect.textContent = "";
+    for (var y = baseYear; y <= baseYear + YEARS_AHEAD; y++) {
+      var opt = el("option", null, y + " هـ" + (y === baseYear ? " (الحالية)" : ""));
+      opt.value = String(y);
+      els.yearSelect.appendChild(opt);
+    }
+    els.yearSelect.value = String(view.year);
+    if (els.rangeNote) {
+      els.rangeNote.textContent = "من " + baseYear + " إلى " + (baseYear + YEARS_AHEAD) + " هـ";
+    }
+  }
+
   function renderAll() {
     els.yearLabel.textContent = view.year + " هـ";
+    if (els.yearSelect) els.yearSelect.value = String(view.year);
+    if (baseYear) {
+      els.prevBtn.disabled = view.year <= baseYear;
+      els.nextBtn.disabled = view.year >= baseYear + YEARS_AHEAD;
+      els.nextMonthBtn.disabled = view.year >= baseYear + YEARS_AHEAD && view.month >= 12;
+      els.prevMonthBtn.disabled = view.year <= baseYear && view.month <= 1;
+    }
     renderMonths();
     renderGrid();
     renderOccasions();
   }
 
+  function stepMonth(delta) {
+    var month = view.month + delta;
+    var year = view.year;
+    if (month < 1) { month = 12; year -= 1; }
+    if (month > 12) { month = 1; year += 1; }
+    if (year === view.year && yearData) { view.month = month; renderAll(); }
+    else showYear(year, month);
+  }
+
   function showYear(year, month) {
+    if (baseYear) year = Math.min(baseYear + YEARS_AHEAD, Math.max(baseYear, year));
     view.year = year;
     if (month) view.month = month;
     if (!view.month) view.month = 1;
@@ -355,7 +432,7 @@ window.HijriCalendar = (function () {
       yearData = viaIntl;
       saveCache(viaIntl);
       renderAll();
-      setStatus("المصدر: " + viaIntl.source + " — اضغط أي شهر لعرض أيامه.");
+      setStatus("المصدر: " + viaIntl.source + " — الشهور الـ12 كلها ظاهرة، اضغط أي شهر لعرض أيامه.");
       return Promise.resolve(true);
     }
     // 2) كاش محلي إن وُجد
@@ -377,7 +454,7 @@ window.HijriCalendar = (function () {
       yearData = data;
       saveCache(data);
       renderAll();
-      setStatus("المصدر: " + data.source + " — اضغط أي شهر لعرض أيامه.");
+      setStatus("المصدر: " + data.source + " — الشهور الـ12 كلها ظاهرة، اضغط أي شهر لعرض أيامه.");
       return true;
     }).catch(function () {
       if (!cached) {
@@ -395,6 +472,8 @@ window.HijriCalendar = (function () {
     buildShell();
     var h = hijriOfISO(todayISO());
     if (h) {
+      baseYear = h.year;
+      buildYearOptions();
       showYear(h.year, h.month);
       return;
     }
@@ -405,7 +484,9 @@ window.HijriCalendar = (function () {
     fetchJSON("https://api.aladhan.com/v1/gToH/" + dmy).then(function (j) {
       var apiH = j && j.data && j.data.hijri;
       if (!apiH || !apiH.month) throw new Error("bad response");
-      showYear(Number(apiH.year), Number(apiH.month.number));
+      baseYear = Number(apiH.year);
+      buildYearOptions();
+      showYear(baseYear, Number(apiH.month.number));
     }).catch(function () {
       setStatus("تعذر معرفة التاريخ الهجري الآن (المتصفح لا يدعمه ولا يوجد اتصال).");
     });
