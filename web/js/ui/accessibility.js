@@ -12,7 +12,7 @@
   var ASSETS = [
     "./", "index.html", "css/base/styles.css", "css/features/features-a.css",
     "css/features/features-b.css", "css/features/features-c.css", "css/features/features-d.css",
-    "css/features/features-e.css", "css/features/features-f.css", "css/themes/themes.css",
+    "css/features/features-e.css", "css/features/features-f.css", "css/features/features-g.css", "css/themes/themes.css",
     "js/alerts/reminders.js", "js/alerts/smart-alerts.js", "js/azkar/azkar-data.js", "js/azkar/extra-azkar-data.js",
     "js/azkar/kids.js", "js/azkar/tasbih-data.js", "js/azkar/tasbih.js", "js/azkar/topic-duas.js",
     "js/calendar/date-converter.js", "js/calendar/hijri-calendar.js", "js/calendar/hijri-date.js", "js/core/app.js", "js/core/audio.js",
@@ -26,7 +26,8 @@
     "js/worship/daily-wird.js", "js/worship/fasting-tracker.js", "js/worship/qada-tracker.js",
     "js/calendar/hijri-settings.js", "js/quran/juz-nav.js", "js/quran/playback-controls.js",
     "js/tools/zakat-fitr.js", "js/ui/unified-search.js", "js/alerts/notification-center.js",
-    "js/offline/prayer-calc.js", "js/offline/offline.js", "sw.js"
+    "js/offline/prayer-calc.js", "js/offline/offline.js", "js/security/input-guard.js",
+    "js/tools/factory-reset.js", "js/profile/profile-boot.js", "js/profile/profile.js", "sw.js"
   ];
 
   var STRINGS = {

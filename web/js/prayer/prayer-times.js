@@ -160,9 +160,10 @@ window.Prayer = (function () {
   function loadSaved() {
     try {
       var place = JSON.parse(localStorage.getItem(PLACE_KEY) || "null");
-      if (place && place.type === "coords" && isFinite(Number(place.lat)) &&
-          isFinite(Number(place.lon)) && Math.abs(Number(place.lat)) <= 90 &&
-          Math.abs(Number(place.lon)) <= 180) {
+      if (place && place.type === "coords" &&
+          place.lat !== null && place.lat !== "" && place.lon !== null && place.lon !== "" &&
+          isFinite(Number(place.lat)) && isFinite(Number(place.lon)) &&
+          Math.abs(Number(place.lat)) <= 90 && Math.abs(Number(place.lon)) <= 180) {
         state.place = { type: "coords", lat: Number(place.lat), lon: Number(place.lon),
           city: typeof place.city === "string" ? place.city : "",
           country: typeof place.country === "string" ? place.country : "",

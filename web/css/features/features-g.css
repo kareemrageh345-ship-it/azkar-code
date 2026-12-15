@@ -34,6 +34,7 @@ html.profile-required #profilePage{display:block!important}
 .profile-actions button{flex:1;padding:13px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
 .profile-save{background:var(--accent,#0a6ebd);color:var(--on-accent,#fff);border:0}
 .profile-back{background:transparent;border:1.5px solid var(--border,#ccc);color:inherit}
+.msgbox-overlay[hidden]{display:none!important}
 .msgbox-overlay{position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
 .msgbox{background:var(--card,#fff);color:inherit;border-radius:18px;max-width:360px;width:100%;padding:22px;text-align:center;box-shadow:0 16px 44px rgba(0,0,0,.3)}
 .msgbox-danger .msgbox{border-top:6px solid #c62828}
