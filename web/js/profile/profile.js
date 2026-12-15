@@ -97,7 +97,7 @@
     }
   }
 
-  // تحديث الهيدر فورًا: دائرة واسم أول فقط ومكان حالي
+  // تحديث الهيدر فورًا: دائرة الصورة والاسم الأول فقط، بلا موقع في الشريحة
   function renderHeader() {
     var chip = $("profileChip");
     if (!chip) return;
@@ -105,7 +105,6 @@
     chip.hidden = false;
     avatarHTML($("profileChipAvatar"), profile.photo, profile.firstName);
     $("profileChipName").textContent = profile.firstName;
-    $("profileChipPlace").textContent = currentPlaceLabel() || profile.place || "";
   }
 
   function renderDraft() {
@@ -243,7 +242,7 @@
       });
       $(id).addEventListener("keydown", function (ev) { if (ev.key === "Enter") saveProfile(); });
     });
-    // تحديث المكان في الهيدر فور تغيره من شاشة الموقع
+    // حفظ المكان الجديد في الملف عند تغيره (لا يُعرض في شريحة الهيدر)
     window.addEventListener("azkar:place-changed", function () {
       renderHeader(); renderDraft();
       if (profile) { profile.place = currentPlaceLabel();
@@ -258,7 +257,6 @@
     chip.hidden = false;
     avatarHTML($("profileChipAvatar"), "", "؟");
     $("profileChipName").textContent = "سجّل بياناتك";
-    $("profileChipPlace").textContent = currentPlaceLabel();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

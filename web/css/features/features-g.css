@@ -1,26 +1,19 @@
 /* صفحة التسجيل الأولية وMessage Box وشريحة الملف في الهيدر */
-/* شريحة مدمجة أفقيًا على الجنب: صورة صغيرة وجنبها الاسم وتحته الموقع،
-   بعرض محدود فلا تزاحم عنوان البرنامج ولا تغطي عليه على الفون */
+/* الشريحة صغيرة: دايرة الصورة وجنبها الاسم الأول فقط، بلا موقع وبلا خانة كبيرة،
+   والعنوان الرئيسي في صف واحد كما كان قبل الهيدر الكبير بلا مزاحمة */
 header{gap:8px}
 header h1{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.profile-chip{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;max-width:172px;background:var(--card,#fff);border:1px solid var(--border,#ddd);border-radius:999px;padding:3px 10px 3px 3px;cursor:pointer;color:inherit;font:inherit;text-align:start}
-.profile-chip .profile-avatar{width:32px;height:32px;flex:0 0 32px;margin:0;border-width:1.5px;font-size:.9rem}
-.profile-chip-text{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;line-height:1.15}
-.profile-chip-name,.profile-chip-place{display:block;max-width:118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.profile-chip-name{font-weight:700;font-size:.82rem}
-.profile-chip-place{font-size:.66rem;opacity:.75}
+.profile-chip{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;max-width:150px;background:var(--card,#fff);border:1px solid var(--border,#ddd);border-radius:999px;padding:2px 10px 2px 2px;cursor:pointer;color:inherit;font:inherit;text-align:start}
+.profile-chip .profile-avatar{width:28px;height:28px;flex:0 0 28px;margin:0;border-width:1.5px;font-size:.8rem}
+.profile-chip-name{display:block;max-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:.82rem;line-height:1.15}
 .header-btns{flex:0 0 auto}
 .profile-chip[hidden]{display:none!important}
 @media (max-width:560px){
-  /* صفان على الفون: العنوان والأزرار فوق كاملين، والشريحة تحتها على الجنب */
-  header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title buttons" "chip chip";padding:8px 10px;gap:5px 6px}
-  header h1{grid-area:title;font-size:1.08rem}
-  .header-btns{grid-area:buttons}
-  .profile-chip{grid-area:chip;justify-self:start;max-width:180px;padding:2px 9px 2px 2px;gap:5px}
-  .profile-chip .profile-avatar{width:28px;height:28px;flex-basis:28px;font-size:.8rem}
-  .profile-chip-name,.profile-chip-place{max-width:132px}
-  .profile-chip-name{font-size:.78rem}
-  .profile-chip-place{font-size:.62rem}
+  header{padding:8px 10px;gap:5px}
+  header h1{font-size:1.02rem}
+  .profile-chip{max-width:128px;padding:2px 8px 2px 2px;gap:5px}
+  .profile-chip .profile-avatar{width:26px;height:26px;flex-basis:26px;font-size:.75rem}
+  .profile-chip-name{max-width:78px;font-size:.78rem}
   .header-btns{gap:4px}
   .header-btns button{padding:6px 8px;font-size:.82rem;border-radius:11px}
 }
