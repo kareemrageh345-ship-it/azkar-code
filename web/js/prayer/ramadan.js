@@ -172,8 +172,8 @@ window.Ramadan = (function () {
       var saved = localStorage.getItem(METHOD_KEY);
       if (saved && saved !== "auto" && Number(saved) > 0) return Number(saved);
     } catch (e) { /* اختيار تلقائي */ }
-    var tz = null;
-    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* بلا منطقة */ }
+    var tz = state.timezone || null; // طريقة حساب مكان الإمساكية لا جهاز المستخدم
+    if (!tz) try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* بلا منطقة */ }
     if (tz && TZ_METHOD[tz]) return TZ_METHOD[tz];
     if (tz && /^(America|Canada)\//.test(tz)) return 2;
     return 3; // رابطة العالم الإسلامي كافتراضي عالمي
@@ -264,7 +264,7 @@ window.Ramadan = (function () {
     if (!state.days.length) return "—";
     var first = state.days[0], last = state.days[state.days.length - 1];
     var firstStart = zonedEpoch(first.gregISO, "00:00", state.timezone);
-    var lastEnd = zonedEpoch(last.gregISO, "23:59", state.timezone);
+    var lastEnd = zonedEpoch(last.gregISO, "23:59", state.timezone) + 59999;
     if (nowMs < firstStart) {
       var until = Math.ceil((firstStart - nowMs) / 86400000);
       return "متبقٍّ على رمضان: " + daysWord(until);

@@ -120,7 +120,7 @@
   // نافذة عدم الإزعاج: [الصلاة - قبل، الصلاة + بعد) — النهاية نفسها غير مكتومة
   function dndWindow(nowMs, scheduleRows, settings) {
     var s = normalizeSettings(settings);
-    if (!s.enabled || !s.dnd.enabled || !scheduleRows) return null;
+    if (!s.dnd.enabled || !scheduleRows) return null; // الكتم يعمل ولو المفتاح الرئيسي مغلقًا
     for (var i = 0; i < scheduleRows.length; i++) {
       var r = scheduleRows[i];
       if (!r || !isFinite(r.epoch)) continue;

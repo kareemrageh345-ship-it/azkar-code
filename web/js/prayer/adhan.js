@@ -10,7 +10,7 @@ window.Adhan = (function () {
   var SETTINGS_KEY = "azkar_adhan";
   var FIRED_KEY = "azkar_adhan_fired";
   var CHECK_MS = 20000;        // فحص كل 20 ثانية
-  var WINDOW_MS = 90000;       // نافذة 90 ثانية بعد دخول الوقت (لا نشغّل قبل الوقت أبدًا)
+  var WINDOW_MS = 300000;      // نافذة 5 دقائق بعد دخول الوقت (لا نشغّل قبل الوقت أبدًا)
 
   // a9 موثق في صفحة aladhan.com/download-adhans باسم مشاري راشد العفاسي.
   // الباقي خيارات إضافية من نفس المكتبة دون نسبة لمؤذن لم يثبت اسمه.
