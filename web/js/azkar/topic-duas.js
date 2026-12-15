@@ -101,7 +101,7 @@
   function hisnUrl(id) { return "https://www.hisnmuslim.com/audio/ar/" + id + ".mp3"; }
   function shareText(category, item) {
     return "🤲 دعاء " + category.title + "\n\n" + item.text +
-      "\n\nالمصدر: " + item.source + "\n\n— من برنامج الأذكار";
+      "\n\nالمصدر: " + item.source + "\n\n— من رفيق المؤمن";
   }
   function allItems() {
     var out = [];

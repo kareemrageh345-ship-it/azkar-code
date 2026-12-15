@@ -1,6 +1,6 @@
-# برنامج الأذكار — Azkar App
+# رفيق المؤمن — Rafiq Al-Mu’min
 
-برنامج أذكار بنسختين: ويب/فون (HTML/CSS/JavaScript) وسطح مكتب (Python/Tkinter).
+رفيق المؤمن: برنامج أذكار ومصحف ومواقيت صلاة بنسختين: ويب/فون (HTML/CSS/JavaScript) وسطح مكتب (Python/Tkinter).
 
 ## بنية المشروع
 

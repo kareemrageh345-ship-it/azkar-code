@@ -168,7 +168,7 @@ window.QuranSearch = (function () {
   // نص المشاركة بنفس أسلوب js/share.js
   function formatShare(item) {
     return "🌿 آية كريمة\n\n﴿" + item.text + "﴾\n\n" +
-      "سورة " + item.surahName + "، الآية " + item.ayah + "\n\n— من برنامج الأذكار";
+      "سورة " + item.surahName + "، الآية " + item.ayah + "\n\n— من رفيق المؤمن";
   }
 
   // ---------- التخزين المحلي ----------

@@ -139,7 +139,7 @@
       var d = new Date();
       function pad(n) { return String(n).padStart(2, "0"); }
       a.href = url;
-      a.download = "azkar-backup-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + ".json";
+      a.download = "rafiq-al-mumin-backup-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + ".json";
       document.body.appendChild(a);
       a.click();
       a.remove();

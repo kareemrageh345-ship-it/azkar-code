@@ -139,7 +139,7 @@ window.I18n = (function () {
       var meta = LANGS[langIndex(current)];
       document.documentElement.lang = current;
       document.documentElement.dir = meta.dir;
-      document.title = translateText("الأذكار والمصحف", current);
+      document.title = translateText("رفيق المؤمن", current);
       applyTo(document.body);
       var sel = document.getElementById("langSelect");
       if (sel && sel.value !== current) sel.value = current;

@@ -32,7 +32,7 @@ window.AzkarAudio = (function () {
   var onTrack = null;        // callback(index) عند بدء كل مقطع (لتمييز الآية)
   var pausedByClose = false; // أوقفناه لأن الواجهة أُغلقت تمامًا، لا لأنها صُغّرت
   var pageClosing = false;   // يمنع بدء مقطع جديد أثناء إغلاق الصفحة
-  var currentTitle = "الأذكار والمصحف";
+  var currentTitle = "رفيق المؤمن";
   var CLOSE_STATE_KEY = "azkar_audio_close_state";
   var RATE_KEY = "azkar_playback_rate";
   var playbackRate = 1; // سرعة التلاوة: 0.5 إلى 2
@@ -94,7 +94,7 @@ window.AzkarAudio = (function () {
           artist: String(currentKey || "").indexOf("adhan:") === 0 ? "الأذان" :
             String(currentKey || "").indexOf("topic-dua:") === 0 ? "تسجيل حصن المسلم (حمد الدريهم)" :
             "الشيخ " + reciter.name,
-          album: "الأذكار والمصحف"
+          album: "رفيق المؤمن"
         });
       }
       navigator.mediaSession.playbackState = state;
@@ -183,7 +183,7 @@ window.AzkarAudio = (function () {
     if (parts[0] === "hifz") return "وضع الحفظ والتسميع";
     if (parts[0] === "adhan") return "الأذان";
     if (parts[0] === "topic-dua") return "أدعية مصنفة";
-    return "الأذكار والمصحف";
+    return "رفيق المؤمن";
   }
 
   // تشغيل قائمة روابط متسلسلة بمفتاح تعريف (لتمييز الزر/الموضع)
@@ -213,7 +213,7 @@ window.AzkarAudio = (function () {
   function stop() {
     var stoppedKey = currentKey;
     if (audio) { try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch (e) {} }
-    queue = []; qIndex = 0; playing = false; pausedByClose = false; currentKey = null; onTrack = null; currentTitle = "الأذكار والمصحف"; updateMediaSession("none");
+    queue = []; qIndex = 0; playing = false; pausedByClose = false; currentKey = null; onTrack = null; currentTitle = "رفيق المؤمن"; updateMediaSession("none");
     try { localStorage.removeItem(CLOSE_STATE_KEY); } catch (e) {}
     emit("stopped", null, stoppedKey);
   }

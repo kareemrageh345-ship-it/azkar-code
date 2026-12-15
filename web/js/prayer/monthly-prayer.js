@@ -78,7 +78,7 @@
   }
   // ملف تقويم: حدث لكل صلاة (15 دقيقة) وتنبيه قبلها بعشر دقائق، بالتوقيت العالمي
   function buildIcs(rows, placeLabel, includeSunrise, nowMs) {
-    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Azkar App//Monthly Prayer//AR",
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rafiq Al-Mumin//Monthly Prayer//AR",
                  "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
     var stamp = icsStamp(nowMs || Date.now());
     rows.forEach(function (row) {

@@ -189,7 +189,7 @@ window.Adhan = (function () {
           if ("mediaSession" in navigator) {
             if ("MediaMetadata" in window) {
               navigator.mediaSession.metadata = new MediaMetadata({
-                title: "الأذان", artist: selectedVoice().label, album: "الأذكار والمصحف"
+                title: "الأذان", artist: selectedVoice().label, album: "رفيق المؤمن"
               });
             }
             navigator.mediaSession.setActionHandler("pause", function () { ownAudio.pause(); });

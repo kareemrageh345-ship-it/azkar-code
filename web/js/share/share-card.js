@@ -22,7 +22,7 @@
     preview: "معاينة",
     download: "⬇️ تنزيل الصورة",
     share: "مشاركة الصورة",
-    footer: "برنامج الأذكار",
+    footer: "رفيق المؤمن",
     defaultTitle: "من القرآن والسنة",
     noText: "اكتب النص أولًا أو اختر آخر آية/حديث محفوظ",
     noSavedAyah: "لا توجد آية محفوظة بعد؛ افتح سورة في المصحف أولًا أو اكتب النص بنفسك",
@@ -290,7 +290,7 @@
   function downloadBlob(blob) {
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
-    a.href = url; a.download = "azkar-card.png";
+    a.href = url; a.download = "rafiq-al-mumin-card.png";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     toast(STRINGS.downloaded);
@@ -369,7 +369,7 @@
     shareBtn.addEventListener("click", function () {
       withBlob(function (blob) {
         var file = null;
-        try { file = new File([blob], "azkar-card.png", { type: "image/png" }); } catch (e) {}
+        try { file = new File([blob], "rafiq-al-mumin-card.png", { type: "image/png" }); } catch (e) {}
         if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
           var item = currentItem();
           navigator.share({ files: [file], title: item.title,

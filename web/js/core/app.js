@@ -506,7 +506,7 @@ window.AzkarApp = (function () {
     box.appendChild(frag);
   }
   function shareWhatsApp() {
-    var text = items()[index].text + "\n\n— من برنامج الأذكار";
+    var text = items()[index].text + "\n\n— من رفيق المؤمن";
     window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
   }
 

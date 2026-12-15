@@ -64,7 +64,7 @@ window.ShareZikr = (function () {
 
   function formatText(item, heading) {
     return "🌿 " + heading + "\n\n" + item.text +
-      (item.source ? "\n\nالمصدر: " + item.source : "") + "\n\n— من برنامج الأذكار";
+      (item.source ? "\n\nالمصدر: " + item.source : "") + "\n\n— من رفيق المؤمن";
   }
   function shareWhatsApp(item, heading) {
     window.open("https://wa.me/?text=" + encodeURIComponent(formatText(item, heading)), "_blank", "noopener,noreferrer");
@@ -130,7 +130,7 @@ window.ShareZikr = (function () {
     }
     ctx.fillStyle = "rgba(255,233,184,0.9)";
     ctx.font = "600 38px 'Segoe UI', Tahoma, Arial, sans-serif";
-    ctx.fillText("📿 برنامج الأذكار", S / 2, 975);
+    ctx.fillText("📿 رفيق المؤمن", S / 2, 975);
     return canvas;
   }
 

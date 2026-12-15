@@ -35,7 +35,7 @@ AZKAR = [
 class AzkarApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("برنامج الأذكار")
+        self.root.title("رفيق المؤمن")
         self.root.geometry("520x420")
         self.root.resizable(False, False)
         self.root.configure(bg="#f7f3ea")
