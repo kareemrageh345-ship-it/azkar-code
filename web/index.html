@@ -70,8 +70,15 @@
   <section id="view-main" class="view">
     <div class="card zikr-card" id="zikrCard">
       <h2 id="sectionTitle"></h2>
-      <p id="zikrText" class="zikr"></p>
-      <p id="zikrSource" class="source"></p>
+      <!-- سهمان لطيفان يمين الذكر وشماله: اليمين للسابق والشمال للتالي كما في ترتيب RTL -->
+      <div class="zikr-stage" id="zikrStage">
+        <button id="prevArrowBtn" class="zikr-arrow" aria-label="الذكر السابق" title="السابق">›</button>
+        <div class="zikr-body">
+          <p id="zikrText" class="zikr"></p>
+          <p id="zikrSource" class="source"></p>
+        </div>
+        <button id="nextArrowBtn" class="zikr-arrow" aria-label="الذكر التالي" title="التالي">‹</button>
+      </div>
       <button id="counterBtn" class="counter" aria-label="اضغط للعد">0 / 1</button>
       <div class="progress"><div id="bar"></div></div>
       <p id="zikrPos" class="muted"></p>
@@ -91,8 +98,6 @@
       <label class="reciter-label">🎙️ قارئ القرآن والأذكار القرآنية
         <select id="reciterSelect" aria-label="اختر القارئ"></select>
       </label>
-      <p class="muted small">الأدعية والأذكار غير القرآنية بتسجيلات «حصن المسلم» البشرية.</p>
-      <p class="muted small">تصغير التطبيق لا يوقف الصوت، وإغلاق الواجهة تمامًا يوقفه ولا يشتغل تلقائيًا عند إعادة فتحها إلا بضغطتك. إن أغلقت بيئة العرض الصفحة عند التصغير فقد يفصل الصوت رغم ذلك.</p>
     </div>
     <div class="card">
       <h3>قائمة القسم</h3>

@@ -170,11 +170,13 @@ window.AzkarApp = (function () {
     el.counterBtn.textContent = count + " / " + it.count;
     el.bar.style.transform = "scaleX(" + (it.count ? count / it.count : 0) + ")";
   }
-  function renderZikr(animate) {
+  function renderZikr(animate, dir) {
     var it = items()[index];
     el.sectionTitle.textContent = DATA[section].icon + " " + DATA[section].title;
     if (animate) {
-      el.zikrCard.classList.remove("swap"); void el.zikrCard.offsetWidth; el.zikrCard.classList.add("swap");
+      // حركة قصيرة باتجاه التنقل: التالي يدخل من الشمال والسابق من اليمين (RTL)
+      el.zikrCard.classList.remove("swap", "swap-next", "swap-prev"); void el.zikrCard.offsetWidth;
+      el.zikrCard.classList.add(dir === "prev" ? "swap-prev" : dir === "next" ? "swap-next" : "swap");
     }
     el.zikrText.textContent = it.text;
     el.zikrSource.textContent = it.source ? "المصدر: " + it.source : "";
@@ -221,15 +223,51 @@ window.AzkarApp = (function () {
       toast("أتممت الذكر، تقبل الله منك 🌿");
       renderCounter();
       if (index < items().length - 1) {
-        // انتقال انسيابي للذكر التالي بعد لحظة قصيرة يرى فيها الإتمام
-        setTimeout(function () {
-          window.AzkarAudio.stop();
-          index++; count = 0; renderZikr(true);
-        }, 420);
+        // انتقال سريع للذكر التالي بلا انتظار، لحظة خاطفة فقط يرى فيها الإتمام
+        setTimeout(function () { goNext(); }, 120);
         return;
       }
     }
     renderCounter();
+  }
+
+  // ---------- التنقل بين الأذكار: أزرار وأسهم وسحب باللمس ----------
+  function goNext() {
+    window.AzkarAudio.stop();
+    index = (index + 1) % items().length; count = 0; renderZikr(true, "next");
+  }
+  function goPrev() {
+    window.AzkarAudio.stop();
+    index = (index - 1 + items().length) % items().length; count = 0; renderZikr(true, "prev");
+  }
+  // سحب أفقي بانسيابية على منطقة الذكر: يمينًا للتالي وشمالًا للسابق (اتجاه RTL)،
+  // ويتبع المحتوى الإصبع ثم ينزلق أو يرجع بنعومة، بلا تعارض مع العدّ أو التمرير العمودي.
+  function initZikrSwipe() {
+    var stage = el.zikrStage, body = stage.querySelector(".zikr-body");
+    var startX = 0, startY = 0, dx = 0, dragging = false, horizontal = false;
+    stage.addEventListener("pointerdown", function (e) {
+      if (e.target.closest("button,select,input,a")) return; // الأسهم والأزرار لها ضغطتها
+      startX = e.clientX; startY = e.clientY; dx = 0; dragging = true; horizontal = false;
+      body.style.transition = "none";
+    });
+    stage.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      dx = e.clientX - startX;
+      var dy = e.clientY - startY;
+      if (!horizontal && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) horizontal = true;
+      if (horizontal) body.style.transform = "translateX(" + dx * 0.55 + "px)";
+    });
+    function end() {
+      if (!dragging) return;
+      dragging = false;
+      body.style.transition = "transform .28s var(--ease)";
+      body.style.transform = "";
+      if (horizontal && dx > 60) goNext();
+      else if (horizontal && dx < -60) goPrev();
+      dx = 0; horizontal = false;
+    }
+    stage.addEventListener("pointerup", end);
+    stage.addEventListener("pointercancel", end);
   }
 
   // ---------- الصوت ----------
@@ -340,7 +378,7 @@ window.AzkarApp = (function () {
     initialized = true;
     ["tabs", "streak", "todayPct", "todayCount", "sectionTitle", "zikrText", "zikrSource",
      "counterBtn", "bar", "zikrPos", "prevBtn", "resetBtn", "nextBtn", "speakBtn", "favBtn",
-     "shareBtn", "zikrList", "zikrCard", "audioSource", "audioStatus", "reciterSelect",
+     "shareBtn", "zikrList", "zikrCard", "zikrStage", "prevArrowBtn", "nextArrowBtn", "audioSource", "audioStatus", "reciterSelect",
      "reciterSelectQuran", "favList",
      "darkBtn", "fontUp", "fontDown", "toast", "afterPrayerBtn",
      "view-home", "view-main", "view-quran", "view-hadith", "view-tasbeeh", "view-worship", "view-tools", "view-library", "view-kids", "view-more"].forEach(function (id) {
@@ -351,14 +389,11 @@ window.AzkarApp = (function () {
     buildReciterSelects();
     window.AzkarAudio.onState(onAudioState);
     press(el.counterBtn, increment);
-    el.nextBtn.addEventListener("click", function () {
-      window.AzkarAudio.stop();
-      index = (index + 1) % items().length; count = 0; renderZikr(true);
-    });
-    el.prevBtn.addEventListener("click", function () {
-      window.AzkarAudio.stop();
-      index = (index - 1 + items().length) % items().length; count = 0; renderZikr(true);
-    });
+    el.nextBtn.addEventListener("click", goNext);
+    el.prevBtn.addEventListener("click", goPrev);
+    el.nextArrowBtn.addEventListener("click", goNext);
+    el.prevArrowBtn.addEventListener("click", goPrev);
+    initZikrSwipe();
     el.resetBtn.addEventListener("click", function () { count = 0; renderCounter(); });
     el.favBtn.addEventListener("click", toggleFav);
     el.shareBtn.addEventListener("click", shareWhatsApp);
