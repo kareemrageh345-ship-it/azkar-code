@@ -29,7 +29,8 @@ window.Quran = (function () {
   }
 
   function norm(t) {
-    return (t || "").replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    return (t || "").replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, "")
+      .replace(/[٠-٩]/g, function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);})
       .replace(/[ٱإأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").trim();
   }
   function renderList(filter) {

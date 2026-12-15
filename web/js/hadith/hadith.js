@@ -38,8 +38,8 @@ window.AzkarHadith = (function () {
 
   // تطبيع البحث العربي: إزالة التشكيل وتوحيد الهمزات والتاء المربوطة
   function normalize(s) {
-    return esc(s).replace(/[\u064B-\u0652\u0670]/g, "")
-      .replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    return esc(s).replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, "")
+      .replace(/[إأآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
       .replace(/\s+/g, " ").trim().toLowerCase();
   }
 
@@ -70,7 +70,7 @@ window.AzkarHadith = (function () {
         number: h.hadithnumber,
         text: h.text.trim(),
         book: book,
-        bookName: sections[String(book)] || "",
+        bookName: sections[String(book)] || (book ? "الكتاب " + book : "أحاديث بلا كتاب محدد"),
         grades: (h.grades || []).map(function (g) { return g.name + ": " + g.grade; })
       };
     });
@@ -253,7 +253,7 @@ window.AzkarHadith = (function () {
       if (isFav(src.id, h.number)) {
         favs = favs.filter(function (f) { return !(f.source === src.id && String(f.number) === String(h.number)); });
       } else {
-        favs.push({ source: src.id, title: src.title, number: h.number, text: h.text.slice(0, 400) });
+        favs.push({ source: src.id, title: src.title, number: h.number, text: h.text });
       }
       save("azkar_hadith_favs", favs);
       favBtn.textContent = isFav(src.id, h.number) ? "⭐ في المفضلة" : "☆ المفضلة";
@@ -305,7 +305,7 @@ window.AzkarHadith = (function () {
     var src = SOURCES.filter(function (s) { return s.id === "nawawi"; })[0];
     loadSource(src).then(function (data) {
       if (!data.items.length) return;
-      var day = Math.floor(Date.now() / 86400000);
+      var _d=new Date(); var day = Math.floor(Date.UTC(_d.getFullYear(),_d.getMonth(),_d.getDate()) / 86400000);
       var h = data.items[day % data.items.length];
       el.hadithDaily.hidden = false;
       el.hadithDailyText.textContent = h.text;

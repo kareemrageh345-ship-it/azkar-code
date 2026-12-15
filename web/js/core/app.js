@@ -19,7 +19,7 @@ window.AzkarApp = (function () {
 
   function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  function today() { return new Date().toISOString().slice(0, 10); }
+  function today() { var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
   function defaultSection() { var h = new Date().getHours(); return h >= 4 && h < 15 ? "morning" : h < 22 ? "evening" : "sleep"; }
   function items() { return DATA[section].items; }
   function key(sec, i) { return sec + ":" + i; }
@@ -52,7 +52,7 @@ window.AzkarApp = (function () {
     if (d.keys.length > 0 && stats.days.indexOf(today()) === -1) { stats.days.push(today()); save(LS.stats, stats); }
     var streak = 0, cur = new Date();
     if (stats.days.indexOf(today()) === -1) cur.setDate(cur.getDate() - 1);
-    while (stats.days.indexOf(cur.toISOString().slice(0, 10)) !== -1) { streak++; cur.setDate(cur.getDate() - 1); }
+    while (stats.days.indexOf(cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")+"-"+String(cur.getDate()).padStart(2,"0")) !== -1) { streak++; cur.setDate(cur.getDate() - 1); }
     el.streak.textContent = streak;
   }
   // إعادة تعيين الإحصائيات للصفر: أيام الذكر والسلسلة وإنجاز اليوم فقط،
@@ -90,7 +90,7 @@ window.AzkarApp = (function () {
 
   // ---------- شريط الأيقونات الصغيرة العلوي ----------
   // كل أقسام البرنامج هنا بأيقونة صغيرة واسم قصير، بلا بطاقات كبيرة في الرئيسية.
-  var VIEW_TITLES = { home: "الرئيسية", quran: "المصحف", hadith: "الأحاديث", tasbeeh: "المسبحة",
+  var VIEW_TITLES = { home: "الرئيسية", main: "الأذكار", quran: "المصحف", hadith: "الأحاديث", tasbeeh: "المسبحة",
     worship: "العبادة والمتابعة", tools: "الأدوات الإسلامية", library: "المكتبة والبحث",
     kids: "الأطفال", more: "المزيد" };
   // صفحة مستقلة لخيار واحد: تظهر بطاقته فقط وتختفي بقية بطاقات العرض.

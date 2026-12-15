@@ -83,8 +83,10 @@ window.PageRouter = (function () {
   }
 
   // زر رجوع الهاتف/المتصفح: يرجع خطوة داخل البرنامج بدل الخروج منه.
-  window.addEventListener("popstate", function () {
+  window.addEventListener("popstate", function (e) {
     if (suppressPop) { suppressPop = false; stepBack(); return; }
+    var d = e.state && e.state.depth;
+    if (typeof d === "number" && d >= stack.length) { paintBar(); return; } // Forward: لا نرجع خطوة
     if (stack.length > 1) stepBack();
   });
 
