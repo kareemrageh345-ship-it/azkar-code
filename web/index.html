@@ -6,7 +6,7 @@
 <!-- سياسة أمان المحتوى: لا سكربتات إلا من نفس الموقع، ولا اتصال إلا بالمصادر
      المستخدمة فعليًا (مواقيت/مصحف/أحاديث/مساجد)، والصوت من مصادره الموثقة فقط.
      التفاصيل وسبب كل مصدر في docs/security-checklist-ar.md -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data: https://everyayah.com https://www.hisnmuslim.com https://cdn.aladhan.com; connect-src 'self' https://api.aladhan.com https://api.alquran.cloud https://cdn.jsdelivr.net https://api.islamic.app https://overpass-api.de https://maps.mail.ru https://overpass.private.coffee https://api.bigdatacloud.net https://nominatim.openstreetmap.org; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data: https://everyayah.com https://www.hisnmuslim.com https://cdn.aladhan.com; connect-src 'self' https://api.aladhan.com https://api.alquran.cloud https://cdn.jsdelivr.net https://api.islamic.app https://overpass-api.de https://maps.mail.ru https://overpass.private.coffee https://api.bigdatacloud.net https://nominatim.openstreetmap.org https://photon.komoot.io; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>الأذكار والمصحف</title>
 <link rel="stylesheet" href="css/base/styles.css">
@@ -82,11 +82,14 @@
       <div id="homeLocBox" hidden>
         <p class="muted small">📍 تحديد موقعك: الموقع لمواقيت الصلاة والقبلة فقط، ويُحفظ على جهازك. اسمح به مرة واحدة فيتظبط كل شيء على مكانك تلقائيًا، أو أدخل مدينتك يدويًا، أو اختر «ليس الآن» فيكمل البرنامج دون اتصال بلا مواقيت عشوائية.</p>
         <div class="row"><button id="homeLocBtn">📍 السماح بتحديد موقعي</button></div>
-        <div class="row">
-          <input id="homeCityInput" type="text" placeholder="المدينة" aria-label="المدينة">
-          <input id="homeCountryInput" type="text" placeholder="الدولة" aria-label="الدولة">
-          <button id="homeCityBtn">إدخال مدينة يدويًا</button>
+        <p class="city-search-title">🔎 أو ابحث عن مدينتك — حل فوري من غير إذن موقع</p>
+        <div class="row city-search-row">
+          <input id="homeCityInput" type="text" placeholder="اكتب مدينتك، مثال: القاهرة" aria-label="ابحث عن مدينتك">
+          <input id="homeCountryInput" type="text" placeholder="الدولة (اختياري)" aria-label="الدولة">
+          <button id="homeCityBtn">بحث عن المدينة</button>
         </div>
+        <div id="homeCityResults" class="city-results" role="listbox" aria-label="نتائج البحث عن المدينة"></div>
+        <div id="homeLocHelp" class="loc-help" hidden></div>
         <div class="row"><button id="homeLocLaterBtn">ليس الآن</button></div>
         <p id="homeLocMsg" class="muted small" role="status"></p>
       </div>
@@ -329,6 +332,12 @@
         <button id="clearPlaceBtn">مسح الموقع المحفوظ</button>
         <button id="refreshBtn">↻ تحديث الآن</button>
         <button id="afterPrayerBtn">أذكار بعد الصلاة</button>
+        <button id="locRetryBtn" hidden>فعّلت الإذن — حاول تاني</button>
+      </div>
+      <div id="prayerLocHelp" class="loc-help" hidden></div>
+      <div class="city-search-box">
+        <p class="city-search-title">🔎 ابحث عن مدينتك — حل فوري من غير إذن موقع</p>
+        <p class="muted small">اكتب مدينتك واخترها من النتائج، فيتحفظ مكانك وتظهر مواقيتك والأذان والقبلة على مدينتك من غير ما تحتاج تفعّل الموقع.</p>
       </div>
       <label class="reciter-label">طريقة الحساب
         <select id="methodSelect" aria-label="طريقة حساب المواقيت">
@@ -374,10 +383,11 @@
       </label>
       <p class="muted small">إن أعلن بلدك رؤية تخالف الحساب بيوم، حرّك الإزاحة فيتطابق التاريخ الهجري والتقويم وعدّاد رمضان مع بلدك.</p>
       <div class="row">
-        <input id="cityInput" type="text" placeholder="المدينة">
-        <input id="countryInput" type="text" placeholder="الدولة">
-        <button id="cityBtn">بحث</button>
+        <input id="cityInput" type="text" placeholder="اكتب مدينتك، مثال: القاهرة" aria-label="ابحث عن مدينتك">
+        <input id="countryInput" type="text" placeholder="الدولة (اختياري)" aria-label="الدولة">
+        <button id="cityBtn">بحث عن المدينة</button>
       </div>
+      <div id="cityResults" class="city-results" role="listbox" aria-label="نتائج البحث عن المدينة"></div>
       <div class="row">
         <input id="latInput" type="number" step="any" min="-90" max="90" placeholder="خط العرض" aria-label="خط العرض">
         <input id="lonInput" type="number" step="any" min="-180" max="180" placeholder="خط الطول" aria-label="خط الطول">
@@ -570,13 +580,16 @@
     </div>
     <div class="profile-actions">
       <button id="locGateAllowBtn" class="profile-save" type="button">📍 السماح بتحديد موقعي</button>
-      <button id="locGateRetryBtn" class="profile-back" type="button" hidden>حاول تاني</button>
+      <button id="locGateRetryBtn" class="profile-back" type="button" hidden>فعّلت الإذن — حاول تاني</button>
     </div>
-    <div class="row">
-      <input id="locGateCity" type="text" placeholder="المدينة" aria-label="المدينة">
-      <input id="locGateCountry" type="text" placeholder="الدولة" aria-label="الدولة">
-      <button id="locGateCityBtn" type="button">إدخال مدينة يدويًا</button>
+    <div id="locGateHelp" class="loc-help" hidden></div>
+    <p class="city-search-title">🔎 أو ابحث عن مدينتك — حل فوري من غير إذن موقع</p>
+    <div class="row city-search-row">
+      <input id="locGateCity" type="text" placeholder="اكتب مدينتك، مثال: القاهرة" aria-label="ابحث عن مدينتك">
+      <input id="locGateCountry" type="text" placeholder="الدولة (اختياري)" aria-label="الدولة">
+      <button id="locGateCityBtn" type="button">بحث عن المدينة</button>
     </div>
+    <div id="locGateCityResults" class="city-results" role="listbox" aria-label="نتائج البحث عن المدينة"></div>
     <div class="row"><button id="locGateLaterBtn" type="button">ليس الآن</button></div>
   </div>
 </section>

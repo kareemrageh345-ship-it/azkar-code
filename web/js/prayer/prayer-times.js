@@ -161,7 +161,12 @@ window.Prayer = (function () {
     } catch (e) {}
   }
   function savePlace() {
-    try { if (state.place) localStorage.setItem(PLACE_KEY, JSON.stringify(state.place)); } catch (e) {}
+    try {
+      if (state.place) {
+        if (state.timezone) state.place.timezone = state.timezone;
+        localStorage.setItem(PLACE_KEY, JSON.stringify(state.place));
+      }
+    } catch (e) {}
   }
   function loadSaved() {
     try {
@@ -176,6 +181,7 @@ window.Prayer = (function () {
           countryCode: typeof place.countryCode === "string" ? place.countryCode : "",
           region: typeof place.region === "string" ? place.region : "",
           locality: typeof place.locality === "string" ? place.locality : "",
+          timezone: typeof place.timezone === "string" ? place.timezone : "",
           label: typeof place.label === "string" ? place.label : "" };
       } else if (place && place.type === "city" && typeof place.city === "string" && place.city) {
         state.place = { type: "city", city: place.city,
@@ -183,6 +189,7 @@ window.Prayer = (function () {
           countryCode: typeof place.countryCode === "string" ? place.countryCode : "",
           label: typeof place.label === "string" ? place.label : "" };
       }
+      if (state.place && state.place.timezone) state.timezone = state.place.timezone;
       var c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
       // كاش بلا مكان محفوظ لا يُعرض أبدًا: لا مواقيت لمكان مجهول
       if (state.place && c && c.timings && typeof c.timings === "object" &&
@@ -615,19 +622,21 @@ window.Prayer = (function () {
     return 2 * R * Math.asin(Math.sqrt(x));
   }
 
-  function useCoords(lat, lon, reason, realtime) {
+  function useCoords(lat, lon, reason, realtime, meta) {
     var prev = state.place;
     var moved = !prev || prev.type !== "coords" ||
       distanceKm(prev.lat, prev.lon, lat, lon) > 10;
-    var keep = (!moved && prev && prev.type === "coords") ? prev : {};
+    var keep = meta || ((!moved && prev && prev.type === "coords") ? prev : {});
     state.place = { type: "coords", lat: Number(lat.toFixed(4)), lon: Number(lon.toFixed(4)),
       city: keep.city || "", country: keep.country || "", countryCode: keep.countryCode || "",
-      region: keep.region || "", locality: keep.locality || "", label: keep.label || "" };
+      region: keep.region || "", locality: keep.locality || "", label: keep.label || "",
+      timezone: keep.timezone || "" };
+    if (state.place.timezone) state.timezone = state.place.timezone;
     state.label = placeLabel(state.place);
     savePlace();
     renderPlaceInfo();
     announcePlace();
-    enrichPlaceName(!!realtime);
+    if (!state.place.city) enrichPlaceName(!!realtime);
     if (moved || reason === "manual" || !state.timings || state.fromCache) refresh(reason || "location");
     else if (state.timings) { lastRenderSig = ""; render(); }
   }
@@ -709,6 +718,165 @@ window.Prayer = (function () {
     }, 500);
   }
 
+
+  // رفض/حظر إذن الموقع: الإحداثيات لا تصل أصلًا لأي خادم، والضغط المتكرر
+  // على «تحديد موقعي» لا يعيد نافذة الإذن ما دام الحظر قائمًا في المتصفح.
+  function inAppBrowser() {
+    var ua = navigator.userAgent || "";
+    return /FBAN|FBAV|FB_IAB|Instagram|Messenger|WhatsApp|Telegram|Snapchat|Line\/|Twitter|TikTok|musical_ly|; wv\)/i.test(ua);
+  }
+  function deniedHelpHTML() {
+    var steps = [];
+    if (inAppBrowser()) steps.push("افتح الرابط في Chrome أو Safari بدل المتصفح داخل التطبيق: انسخ الرابط بزر «نسخ رابط البرنامج» بالأسفل والصقه هناك، فالمتصفح داخل التطبيقات بيحظر الموقع غالبًا.");
+    steps.push("من إعدادات الموقع في متصفحك اسمح بالموقع لهذا الرابط نفسه (أيقونة القفل أو إعدادات الموقع ← الموقع ← سماح).");
+    steps.push("فعّل موقع الهاتف نفسه (GPS) من إعدادات تلفونك.");
+    steps.push("ارجع هنا ودوس «فعّلت الإذن — حاول تاني» فيعيد البرنامج الكشف فورًا.");
+    return "<b>المتصفح حظر إذن الموقع، والضغط المتكرر على «تحديد موقعي» لن يفتحه.</b>" +
+      "<ol>" + steps.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>" +
+      "<p>أو الحل الفوري من غير إذن: ابحث عن مدينتك بالأسفل واخترها، فتظهر مواقيتك على طول.</p>" +
+      (inAppBrowser() ? '<button type="button" class="copy-app-link">نسخ رابط البرنامج</button>' : "");
+  }
+  function showDeniedHelp() {
+    ["locGateHelp", "prayerLocHelp", "homeLocHelp"].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      el.innerHTML = deniedHelpHTML();
+      el.hidden = false;
+      var copyBtn = el.querySelector(".copy-app-link");
+      if (copyBtn) copyBtn.addEventListener("click", function () {
+        var done = function () { copyBtn.textContent = "اتنسخ الرابط ✅ الصقه في Chrome أو Safari"; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(location.href).then(done).catch(function () {
+            copyBtn.textContent = location.href;
+          });
+        } else copyBtn.textContent = location.href;
+      });
+    });
+    var retry = $("locRetryBtn"); if (retry) retry.hidden = false;
+  }
+  function hideDeniedHelp() {
+    ["locGateHelp", "prayerLocHelp", "homeLocHelp"].forEach(function (id) {
+      var el = $(id); if (el) { el.hidden = true; el.innerHTML = ""; }
+    });
+    var retry = $("locRetryBtn"); if (retry) retry.hidden = true;
+  }
+
+  // بحث مدينة يدوي بلا إذن موقع: Photon أولًا وNominatim بديلًا،
+  // والاختيار يحفظ الإحداثيات والبلد فيتظبط كل شيء على المدينة المختارة.
+  function searchCities(query) {
+    function fromPhoton(j) {
+      var feats = (j && j.features) || [];
+      return feats.map(function (f) {
+        var p = f.properties || {}, c = (f.geometry && f.geometry.coordinates) || [];
+        return { lat: Number(c[1]), lon: Number(c[0]),
+          city: p.city || p.name || "", locality: p.district || "",
+          region: p.state || "", country: p.country || "",
+          countryCode: String(p.countrycode || "").toUpperCase() };
+      }).filter(function (r) { return r.city && isFinite(r.lat) && isFinite(r.lon); });
+    }
+    function fromNominatim(j) {
+      return (Array.isArray(j) ? j : []).map(function (r) {
+        var a = r.address || {};
+        return { lat: Number(r.lat), lon: Number(r.lon),
+          city: a.city || a.town || a.village || a.municipality || a.county || String(r.display_name || "").split(",")[0],
+          locality: a.suburb || a.neighbourhood || "", region: a.state || "",
+          country: a.country || "", countryCode: String(a.country_code || "").toUpperCase() };
+      }).filter(function (r) { return r.city && isFinite(r.lat) && isFinite(r.lon); });
+    }
+    function dedupe(rows) {
+      var seen = {}, out = [];
+      rows.forEach(function (r) {
+        var k = r.city + "|" + r.region + "|" + r.country;
+        if (!seen[k]) { seen[k] = 1; out.push(r); }
+      });
+      return out.slice(0, 6);
+    }
+    return fetchJSON("https://photon.komoot.io/api/?limit=6&q=" + encodeURIComponent(query))
+      .then(fromPhoton)
+      .then(function (rows) { if (!rows.length) throw new Error("empty"); return dedupe(rows); })
+      .catch(function () {
+        return fetchJSON("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6" +
+          "&accept-language=ar&q=" + encodeURIComponent(query)).then(fromNominatim).then(dedupe);
+      });
+  }
+  function chooseCityResult(r) {
+    setLocState("manual"); // اختيار المدينة صريح: لا طلب موقع بعدها
+    hideDeniedHelp();
+    var label = [r.city, r.region, r.country].filter(function (x, i, a) {
+      return x && a.indexOf(x) === i;
+    }).join("، ");
+    useCoords(r.lat, r.lon, "manual", false, {
+      city: r.city, locality: r.locality || "", region: r.region || "",
+      country: r.country || "", countryCode: r.countryCode || "", label: label
+    });
+    var locBox = $("homeLocBox"); if (locBox) locBox.hidden = true;
+    gateConfirmWait();
+  }
+  // واجهة بحث موحدة للبوابة والرئيسية وصفحة المواقيت
+  function wireCitySearch(cityId, countryId, btnId, resultsId) {
+    var cityEl = $(cityId), countryEl = $(countryId), btn = $(btnId), box = $(resultsId);
+    if (!cityEl || !btn || !box) return;
+    function note(text) {
+      box.textContent = "";
+      var p = document.createElement("p");
+      p.className = "muted small"; p.textContent = text;
+      box.appendChild(p);
+    }
+    function fallbackButton(city, country) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "city-result";
+      b.textContent = "استخدم «" + city + (country ? "، " + country : "") + "» كما كتبتها";
+      b.addEventListener("click", function () {
+        if ($("cityInput")) $("cityInput").value = city;
+        if ($("countryInput")) $("countryInput").value = country;
+        loadByCity(false);
+      });
+      box.appendChild(b);
+    }
+    function run() {
+      var city = cityEl.value.trim();
+      var country = countryEl ? countryEl.value.trim() : "";
+      if (!city) { note("اكتب اسم مدينتك الأول، مثال: القاهرة."); cityEl.focus(); return; }
+      if (!navigator.onLine) {
+        note("غير متصل بالإنترنت فتعذر البحث عن المدينة. اكتب المدينة والدولة ودوس الزر بالأسفل فيحفظهما البرنامج ويجلب المواقيت عند عودة الاتصال.");
+        fallbackButton(city, country);
+        return;
+      }
+      note("جارٍ البحث عن «" + city + "»…");
+      btn.disabled = true;
+      searchCities(country ? city + "، " + country : city).then(function (rows) {
+        btn.disabled = false;
+        if (!rows.length) {
+          note("ما لقيناش نتائج ل«" + city + "». جرّب اسمًا آخر أو أضف الدولة، أو استخدمها كما كتبتها بالأسفل.");
+          fallbackButton(city, country);
+          return;
+        }
+        box.textContent = "";
+        rows.forEach(function (r) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "city-result"; b.setAttribute("role", "option");
+          var main = document.createElement("span");
+          main.textContent = "📍 " + r.city + (r.country ? "، " + r.country : "");
+          b.appendChild(main);
+          if (r.region && r.region !== r.city) {
+            var sub = document.createElement("small");
+            sub.textContent = r.region;
+            b.appendChild(sub);
+          }
+          b.addEventListener("click", function () { chooseCityResult(r); });
+          box.appendChild(b);
+        });
+      }).catch(function () {
+        btn.disabled = false;
+        note("تعذر البحث عن المدينة دلوقتي (خدمة البحث أو الاتصال). اكتب المدينة والدولة ودوس الزر بالأسفل فيحفظهما البرنامج ويجلب المواقيت عند عودة الاتصال.");
+        fallbackButton(city, country);
+      });
+    }
+    btn.addEventListener("click", run);
+    cityEl.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); run(); } });
+    if (countryEl) countryEl.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); run(); } });
+  }
+
   // طلب إذن الموقع بضغطة المستخدم على «السماح» أو زر الرئيسية.
   // لا تُحفظ أي حالة سؤال/رفض هنا: الحظر دون طلب ظاهر ليس رفضًا نهائيًا،
   // فتبقى الشاشة ظاهرة ليختار المستخدم بنفسه (سماح/مدينة/ليس الآن).
@@ -725,6 +893,7 @@ window.Prayer = (function () {
     navigator.geolocation.getCurrentPosition(
       function (pos) {
         setLocState("granted");
+        hideDeniedHelp();
         var box = $("homeLocBox"); if (box) box.hidden = true;
         useCoords(pos.coords.latitude, pos.coords.longitude, manual ? "manual" : "auto", true);
         gateConfirmWait();
@@ -732,14 +901,21 @@ window.Prayer = (function () {
       },
       function (err) {
         // لا حفظ لرفض: قد تكون بيئة العرض حظرت الإذن دون طلب ظاهر أصلًا
-        if (state.place) { refresh("fallback"); }
+        if (state.place) {
+          if (err && err.code === 1) {
+            showDeniedHelp();
+            setInfo("المتصفح حظر إذن الموقع، فبقي مكانك المحفوظ كما هو. اتبع خطوات التفعيل بالأسفل ثم دوس «فعّلت الإذن — حاول تاني»، أو ابحث عن مدينتك واخترها.");
+          }
+          refresh("fallback");
+        }
         else {
           renderNoPlace();
           var msg = err && err.code === 1
-            ? "إذن الموقع مرفوض أو محظوب. فعّل إذن الموقع لهذا البرنامج من إعدادات المتصفح أو تلفونك الأول، وبعدين دوس «حاول تاني» وأكّد السماح. أو أدخل مدينتك يدويًا، أو اختر «ليس الآن»."
-            : "تعذر الحصول على إحداثيات موقعك. غالبًا موقع الهاتف نفسه غير مفعل: فعّل الموقع (GPS) من إعدادات تلفونك الأول، وبعدين دوس «حاول تاني». أو أدخل مدينتك يدويًا، أو اختر «ليس الآن».";
+            ? "المتصفح حظر إذن الموقع، فإحداثياتك لم تصل أصلًا والضغط المتكرر لن يفتحه. اتبع خطوات التفعيل بالأسفل ثم دوس «فعّلت الإذن — حاول تاني»، أو ابحث عن مدينتك واخترها فتظهر مواقيتك فورًا."
+            : "تعذر الحصول على إحداثيات موقعك. غالبًا موقع الهاتف نفسه غير مفعل: فعّل الموقع (GPS) من إعدادات تلفونك الأول، وبعدين دوس «حاول تاني». أو ابحث عن مدينتك واخترها، أو اختر «ليس الآن».";
           showLocSheet(msg);
           setInfo(msg);
+          if (err && err.code === 1) showDeniedHelp();
           if (gateActive()) gateMsg(msg, true);
         }
       },
@@ -758,6 +934,10 @@ window.Prayer = (function () {
     } catch (e) {}
     ["cityInput", "countryInput", "latInput", "lonInput"].forEach(function (id) {
       var el = $(id); if (el) el.value = "";
+    });
+    hideDeniedHelp();
+    ["cityResults", "homeCityResults", "locGateCityResults"].forEach(function (id) {
+      var el = $(id); if (el) el.textContent = "";
     });
     renderNoPlace();
     showLocSheet("");
@@ -861,19 +1041,13 @@ window.Prayer = (function () {
     if (gateLater) gateLater.addEventListener("click", function () { locNotNow(); finishGate(); });
     var gateContinue = $("locGateContinueBtn");
     if (gateContinue) gateContinue.addEventListener("click", finishGate);
-    var gateCityBtn = $("locGateCityBtn");
-    if (gateCityBtn) gateCityBtn.addEventListener("click", function () {
-      var gc = $("locGateCity"), gco = $("locGateCountry");
-      if (!gc || !gc.value.trim()) { gateMsg("اكتب اسم المدينة الأول، أو اسمح بتحديد موقعك، أو اختر «ليس الآن».", false); return; }
-      if ($("homeCityInput")) $("homeCityInput").value = gc.value;
-      if ($("homeCountryInput")) $("homeCountryInput").value = gco ? gco.value : "";
-      loadByCity(true);
-    });
-    var homeCityBtn = $("homeCityBtn");
-    if (homeCityBtn) homeCityBtn.addEventListener("click", function () { loadByCity(true); });
+    wireCitySearch("locGateCity", "locGateCountry", "locGateCityBtn", "locGateCityResults");
+    wireCitySearch("homeCityInput", "homeCountryInput", "homeCityBtn", "homeCityResults");
+    wireCitySearch("cityInput", "countryInput", "cityBtn", "cityResults");
+    var locRetryBtn = $("locRetryBtn");
+    if (locRetryBtn) locRetryBtn.addEventListener("click", function () { loadByLocation(true); });
     var clearBtn = $("clearPlaceBtn");
     if (clearBtn) clearBtn.addEventListener("click", clearPlace);
-    $("cityBtn").addEventListener("click", function () { loadByCity(false); });
     if ($("coordsBtn")) $("coordsBtn").addEventListener("click", loadByCoords);
     var refreshBtn = $("refreshBtn");
     if (refreshBtn) refreshBtn.addEventListener("click", function () {
@@ -969,5 +1143,7 @@ window.Prayer = (function () {
                     localTimings: localTimings, applyLocal: applyLocal, reverseGeocode: reverseGeocode,
                     placeLabel: placeLabel, renderNoPlace: renderNoPlace, useCoords: useCoords,
                     queryPermission: queryPermission, locNotNow: locNotNow, locState: locState, gateActive: gateActive, finishGate: finishGate,
+                    searchCities: searchCities, chooseCityResult: chooseCityResult, inAppBrowser: inAppBrowser,
+                    showDeniedHelp: showDeniedHelp, loadByLocation: loadByLocation,
                     state: function () { return state; } } };
 })();

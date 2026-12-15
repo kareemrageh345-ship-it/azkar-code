@@ -52,3 +52,16 @@ html.loc-required #locGate{display:block!important;z-index:1250}
 .loc-gate .row input{flex:1 1 110px;box-sizing:border-box;padding:11px;border:1.5px solid var(--border,#ccc);border-radius:12px;font:inherit;background:inherit;color:inherit}
 .loc-gate .row button{flex:1 1 auto;padding:11px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;border:1.5px solid var(--border,#ccc);background:transparent;color:inherit}
 #locGateConfirmText{font-weight:700;line-height:1.9}
+
+/* رفض إذن الموقع: خطوات تفعيل واضحة وبحث مدينة فوري بلا إذن */
+.loc-help{margin:14px 0;padding:13px 15px;border:1.5px solid var(--border,#ccc);border-radius:14px;text-align:start;line-height:1.9;font-size:.92rem}
+.loc-help b{display:block;margin-bottom:4px}
+.loc-help ol{margin:4px 0;padding-inline-start:22px}
+.loc-help button{margin-top:8px;padding:10px 14px;border-radius:11px;font:inherit;font-weight:700;cursor:pointer;border:1.5px solid var(--border,#ccc);background:transparent;color:inherit}
+.city-search-title{font-weight:800;margin:18px 0 8px}
+.city-search-box{margin-top:16px}
+.city-results{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.city-results:empty{display:none}
+.city-result{width:100%;text-align:start;padding:12px 14px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;border:1.5px solid var(--border,#ccc);background:transparent;color:inherit;line-height:1.7}
+.city-result small{display:block;font-weight:400;opacity:.75}
+.city-results .muted{margin:0}
