@@ -214,3 +214,8 @@ body.dark .home-option{background:rgba(255,255,255,.06)}
   .glass-hero,.glass-panel,.view.enter,.hadith-card{animation:none}
   *{transition:none!important;scroll-behavior:auto!important}
 }
+
+/* لغات الواجهة: المحتوى الشرعي يبقى عربيًا من اليمين لليسار دائمًا */
+.zikr,.ayahs,.hadith-text,.source,#zikrList,#tbList,#kidsGrid,#favList,#hadithList,#hadithFavs,#duaAfterAdhan,#tafsirBox,#surahList{direction:rtl}
+html[dir="ltr"] .progress>div{transform-origin:left}
+html[dir="ltr"] .list button,html[dir="ltr"] .tb-item,html[dir="ltr"] .hadith-source{text-align:left}
