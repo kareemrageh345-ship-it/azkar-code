@@ -224,7 +224,4 @@ html[dir="ltr"] .list button,html[dir="ltr"] .tb-item,html[dir="ltr"] .hadith-so
 .prayer-rect .home-next-name{text-align:start;font-size:2.4rem;margin:2px 0}
 .prayer-rect .home-next-time{text-align:end;font-size:2rem;margin:0;font-variant-numeric:tabular-nums}
 .prayer-rect .home-countdown{text-align:start;margin:4px 0 12px}
-.home-more-prayers{display:block;width:100%;border:none;background:transparent;color:var(--accent);
-  font-weight:700;padding:10px;border-top:1px solid var(--border);border-radius:0 0 18px 18px}
-.home-more-prayers:active{transform:none;opacity:.7}
 #view-home .home-grid{margin:4px 0 14px}
