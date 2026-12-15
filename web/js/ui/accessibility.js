@@ -12,7 +12,7 @@
   var ASSETS = [
     "./", "index.html", "css/base/styles.css", "css/features/features-a.css",
     "css/features/features-b.css", "css/features/features-c.css", "css/features/features-d.css",
-    "css/features/features-e.css", "css/themes/themes.css",
+    "css/features/features-e.css", "css/features/features-f.css", "css/themes/themes.css",
     "js/alerts/reminders.js", "js/alerts/smart-alerts.js", "js/azkar/azkar-data.js", "js/azkar/extra-azkar-data.js",
     "js/azkar/kids.js", "js/azkar/tasbih-data.js", "js/azkar/tasbih.js", "js/azkar/topic-duas.js",
     "js/calendar/date-converter.js", "js/calendar/hijri-calendar.js", "js/calendar/hijri-date.js", "js/core/app.js", "js/core/audio.js",
@@ -21,9 +21,11 @@
     "js/quran/khatmah.js", "js/quran/quran-reader.js", "js/quran/reading-modes.js", "js/quran/quran-search.js", "js/quran/surahs-data.js",
     "js/quran/tafsir.js", "js/share/share-card.js", "js/share/share-zikr.js", "js/tools/mosques.js",
     "js/tools/backup.js", "js/tools/names99.js", "js/tools/zakat.js", "js/ui/accessibility.js", "js/ui/i18n-translations.js",
-    "js/ui/i18n.js", "js/ui/i18n-new-phrases.js", "js/ui/i18n-plus-phrases.js", "js/ui/power-saver.js",
+    "js/ui/i18n.js", "js/ui/i18n-new-phrases.js", "js/ui/i18n-plus-phrases.js", "js/ui/i18n-sync-phrases.js", "js/ui/power-saver.js",
     "js/ui/quick-search.js", "js/ui/router.js", "js/ui/scroll-memory.js", "js/ui/themes.js",
-    "js/worship/daily-wird.js", "js/worship/fasting-tracker.js"
+    "js/worship/daily-wird.js", "js/worship/fasting-tracker.js", "js/worship/qada-tracker.js",
+    "js/calendar/hijri-settings.js", "js/quran/juz-nav.js", "js/quran/playback-controls.js",
+    "js/tools/zakat-fitr.js", "js/ui/unified-search.js", "js/alerts/notification-center.js"
   ];
 
   var STRINGS = {
@@ -38,6 +40,7 @@
     fontLarge: "كبير (لكبار السن)",
     fontXLarge: "كبير جدًا",
     highContrast: "تباين عالٍ: ألوان أوضح وحدود أبرز",
+    seniors: "👴 وضع كبار السن: خط كبير جدًا وأزرار واسعة وتباين عالٍ بضغطة واحدة",
     qiblaTitle: "🧭 معايرة القبلة والدرجة الثابتة",
     qiblaRefresh: "تحديث الدرجة من مكاني المحفوظ",
     qiblaOpen: "فتح بوصلة القبلة",
@@ -63,12 +66,13 @@
     notActivated: "الأذان غير مفعّل بعد"
   };
 
-  var DEFAULTS = { fontScale: "normal", highContrast: false };
+  var DEFAULTS = { fontScale: "normal", highContrast: false, seniors: false };
   function normalizeSettings(raw) {
-    var s = { fontScale: DEFAULTS.fontScale, highContrast: false };
+    var s = { fontScale: DEFAULTS.fontScale, highContrast: false, seniors: false };
     if (!raw || typeof raw !== "object") return s;
     if (["normal", "large", "xlarge"].indexOf(raw.fontScale) >= 0) s.fontScale = raw.fontScale;
     s.highContrast = !!raw.highContrast;
+    s.seniors = !!raw.seniors;
     return s;
   }
   function loadSettings() {
@@ -87,7 +91,9 @@
     if (typeof document !== "undefined" && document.body) {
       document.body.classList.toggle("azkar-large-text", settings.fontScale === "large");
       document.body.classList.toggle("azkar-xlarge-text", settings.fontScale === "xlarge");
-      document.body.classList.toggle("azkar-high-contrast", settings.highContrast);
+      document.body.classList.toggle("azkar-high-contrast", settings.highContrast || settings.seniors);
+      document.body.classList.toggle("azkar-seniors", settings.seniors);
+      if (settings.seniors) document.body.classList.add("azkar-xlarge-text");
     }
     return settings;
   }
@@ -292,6 +298,19 @@
     contrastLabel.appendChild(contrast);
     contrastLabel.appendChild(el("span", null, STRINGS.highContrast));
     container.appendChild(contrastLabel);
+
+    // وضع كبار السن: مفتاح واحد يجمع أكبر خط وأوسع أزرار وأعلى تباين
+    var seniorsLabel = el("label", "a11y-row");
+    var seniors = el("input");
+    seniors.type = "checkbox"; seniors.checked = settings.seniors; seniors.style.width = "auto";
+    seniors.addEventListener("change", function () {
+      settings.seniors = seniors.checked;
+      if (seniors.checked) { settings.fontScale = "xlarge"; fontSelect.value = "xlarge"; }
+      applySettings(settings); saveSettings(settings);
+    });
+    seniorsLabel.appendChild(seniors);
+    seniorsLabel.appendChild(el("span", null, STRINGS.seniors));
+    container.appendChild(seniorsLabel);
 
     // القبلة
     container.appendChild(el("h3", null, STRINGS.qiblaTitle));

@@ -81,6 +81,12 @@ window.HijriCalendar = (function () {
     intlFmt.format(new Date(0)); // اختبار فعلي لدعم التقويم
   } catch (e) { intlFmt = null; }
 
+  // هجري اليوم مع ضبط رؤية الهلال (الإزاحة لا تمس تحويلات الشهور نفسها)
+  function hijriToday() {
+    var iso = todayISO();
+    if (window.HijriOffset) iso = window.HijriOffset.shiftISO(iso, window.HijriOffset.get());
+    return hijriOfISO(iso);
+  }
   function hijriOfISO(iso) {
     if (!intlFmt) return null;
     // منتصف اليوم UTC حتى لا تؤثر المنطقة الزمنية على اليوم
@@ -191,7 +197,9 @@ window.HijriCalendar = (function () {
   // تاريخ مناسبة في سنة معينة من بيانات السنة (بداية الشهر + اليوم - 1)
   function occasionISO(data, occasion) {
     var month = data.months[occasion.month - 1];
-    return month ? addDaysISO(month.startISO, occasion.day - 1) : null;
+    if (!month) return null;
+    var start = window.HijriOffset ? window.HijriOffset.monthStartISO(month.startISO) : month.startISO;
+    return addDaysISO(start, occasion.day - 1);
   }
   function occasionsForYear(data) {
     return OCCASIONS.map(function (o) {
@@ -248,7 +256,7 @@ window.HijriCalendar = (function () {
     els.prevBtn.addEventListener("click", function () { showYear(view.year - 1); });
     els.nextBtn.addEventListener("click", function () { showYear(view.year + 1); });
     els.todayBtn.addEventListener("click", function () {
-      var h = hijriOfISO(todayISO());
+      var h = hijriToday();
       showYear(h ? h.year : view.year, h ? h.month : null);
     });
     nav.appendChild(els.prevBtn);
@@ -290,7 +298,7 @@ window.HijriCalendar = (function () {
     els.prevMonthBtn.addEventListener("click", function () { stepMonth(-1); });
     els.nextMonthBtn.addEventListener("click", function () { stepMonth(1); });
     els.thisMonthBtn.addEventListener("click", function () {
-      var h = hijriOfISO(todayISO());
+      var h = hijriToday();
       if (h) showYear(h.year, h.month);
     });
     monthNav.appendChild(els.prevMonthBtn);
@@ -315,7 +323,7 @@ window.HijriCalendar = (function () {
 
   function renderMonths() {
     els.months.textContent = "";
-    var todayH = hijriOfISO(todayISO());
+    var todayH = hijriToday();
     yearData.months.forEach(function (m) {
       var card = el("button", "fb-month-card");
       card.type = "button";
@@ -326,7 +334,7 @@ window.HijriCalendar = (function () {
       card.appendChild(el("span", "fb-month-num", String(m.month)));
       card.appendChild(el("b", null, MONTHS[m.month - 1]));
       card.appendChild(el("span", "fb-month-meta muted",
-        m.days + " يومًا · يبدأ " + gregShort(m.startISO)));
+        m.days + " يومًا · يبدأ " + gregShort(window.HijriOffset ? window.HijriOffset.monthStartISO(m.startISO) : m.startISO)));
       var monthOccasions = OCCASIONS.filter(function (o) { return o.month === m.month; });
       if (monthOccasions.length) {
         card.appendChild(el("span", "fb-month-tag",
@@ -343,18 +351,19 @@ window.HijriCalendar = (function () {
 
   function renderGrid() {
     var month = yearData.months[view.month - 1];
+    var adjStart = window.HijriOffset ? window.HijriOffset.monthStartISO(month.startISO) : month.startISO;
     els.monthTitle.textContent = MONTHS[view.month - 1] + " " + view.year + " هـ — " +
-      month.days + " يومًا، يبدأ " + gregText(month.startISO);
+      month.days + " يومًا، يبدأ " + gregText(adjStart);
     els.grid.textContent = "";
     WEEKDAYS.forEach(function (name) {
       els.grid.appendChild(el("div", "fb-cal-head", name));
     });
     // خلايا فارغة قبل أول يوم حتى يقع تحت يومه الصحيح من الأسبوع
-    var offset = weekdayOfISO(month.startISO);
+    var offset = weekdayOfISO(adjStart);
     for (var i = 0; i < offset; i++) els.grid.appendChild(el("div", "fb-cal-empty"));
     var today = todayISO();
     for (var day = 1; day <= month.days; day++) {
-      var iso = addDaysISO(month.startISO, day - 1);
+      var iso = addDaysISO(adjStart, day - 1);
       var occasions = occasionOnDay(view.month, day);
       var cell = el("div", "fb-cal-day");
       if (iso === today) cell.classList.add("fb-cal-today");
@@ -475,7 +484,7 @@ window.HijriCalendar = (function () {
     root = document.getElementById(containerId);
     if (!root) return;
     buildShell();
-    var h = hijriOfISO(todayISO());
+    var h = hijriToday();
     if (h) {
       baseYear = h.year;
       buildYearOptions();

@@ -246,6 +246,7 @@
   }
   function toast(msg) { if (root.AzkarApp && root.AzkarApp.toast) root.AzkarApp.toast(msg); }
   function notify(title, body) {
+    if (root.NotificationCenter) root.NotificationCenter.log(title, body, "smart");
     try {
       if ("Notification" in root && root.Notification.permission === "granted") {
         new root.Notification(title, { body: body });

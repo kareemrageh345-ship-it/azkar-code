@@ -111,6 +111,8 @@
     if (root.SmartAlerts && root.SmartAlerts.shouldSuppressNotification &&
         root.SmartAlerts.shouldSuppressNotification("fasting-white", Date.now())) return;
     try { root.localStorage.setItem(FIRED_KEY, JSON.stringify(today)); } catch (e) {}
+    if (root.NotificationCenter) root.NotificationCenter.log("تذكير الأيام البيض",
+      "غدًا من الأيام البيض، إن نويت الصيام فجهّز سحورك", "fasting");
     var msg = "غدًا من الأيام البيض (13 و14 و15 هجريًا). إن نويت الصيام فجهّز سحورك، تقبل الله منك.";
     try {
       if ("Notification" in root && Notification.permission === "granted") {

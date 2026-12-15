@@ -268,8 +268,10 @@ window.Hijri = (function () {
 
   function renderAll() {
     var today = new Date();
+    // ضبط رؤية الهلال: الهجري يُحسب من تاريخ مزاح، والميلادي المعروض هو اليوم الحقيقي
+    var hijriDay = window.HijriOffset ? window.HijriOffset.shiftedDate(today) : today;
     renderedDateKey = today.getFullYear() + "-" + pad(today.getMonth() + 1) + "-" + pad(today.getDate());
-    var h = hijriParts(today);
+    var h = hijriParts(hijriDay);
     if (h) {
       renderDate(h, today);
       updateCountdown(h, today);
@@ -279,7 +281,7 @@ window.Hijri = (function () {
     // متصفح بلا تقويم إسلامي في Intl: بديل Aladhan
     var dateEl = $("hijriDate");
     if (dateEl) dateEl.textContent = "جارٍ جلب التاريخ الهجري…";
-    hijriFromApi(today).then(function (apiH) {
+    hijriFromApi(hijriDay).then(function (apiH) {
       renderDate(apiH, today);
       updateCountdown(apiH, today);
       renderSeasons(apiH);
@@ -309,5 +311,5 @@ window.Hijri = (function () {
     });
   }
 
-  return { init: init };
+  return { init: init, refresh: renderAll };
 })();

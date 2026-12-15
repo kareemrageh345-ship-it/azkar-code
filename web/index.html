@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/features/features-c.css">
 <link rel="stylesheet" href="css/features/features-d.css">
 <link rel="stylesheet" href="css/features/features-e.css">
+<link rel="stylesheet" href="css/features/features-f.css">
 </head>
 <body>
 <header>
@@ -118,6 +119,8 @@
       <label class="reciter-label">🎙️ القارئ
         <select id="reciterSelectQuran" aria-label="اختر قارئ المصحف"></select>
       </label>
+      <div id="juzNavBox"></div>
+      <div id="playbackBox"></div>
       <button id="quranResume" class="resume" hidden></button>
       <input id="surahSearch" type="search" placeholder="ابحث عن سورة بالاسم أو الرقم…" aria-label="بحث عن سورة">
       <ul id="surahList" class="surah-list"></ul>
@@ -239,6 +242,7 @@
   <section id="view-worship" class="view">
     <div class="card" id="dailyWirdBox"></div>
     <div class="card" id="fastingBox"></div>
+    <div class="card" id="qadaBox"></div>
     <div class="card" id="monthlyPrayerBox"></div>
     <div class="card" id="prayerTrackerBox"></div>
     <div class="card" id="ramadanBox"></div>
@@ -251,12 +255,14 @@
     <div class="card" id="dateConverterBox"></div>
     <div class="card" id="names99Host"></div>
     <div class="card" id="zakatHost"></div>
+    <div class="card" id="zakatFitrBox"></div>
     <div class="card" id="mosquesBox"></div>
     <div class="card" id="shareCardBox"></div>
   </section>
 
   <!-- المكتبة والبحث -->
   <section id="view-library" class="view">
+    <div class="card" id="unifiedSearchBox"></div>
     <div class="card" id="quickSearchBox"></div>
     <div class="card" id="quranSearchBox"></div>
     <div class="card" id="topicDuasHost"></div>
@@ -308,6 +314,32 @@
           <option value="13">تركيا</option>
         </select>
       </label>
+      <label class="reciter-label">مذهب حساب العصر
+        <select id="asrSchoolSelect" aria-label="مذهب حساب العصر">
+          <option value="0">الجمهور (ظل مثله)</option>
+          <option value="1">الحنفية (ظل مثليه)</option>
+        </select>
+      </label>
+      <h3>تعديل دقائق كل صلاة</h3>
+      <p class="muted small">قدّم أو أخّر كل وقت بالدقائق لمطابقة مسجدك المحلي (من ‎-60 إلى ‎+60)، ويُطبق فورًا على الرئيسية والأذان وجدول الشهر.</p>
+      <div class="tune-grid">
+        <label>الفجر <input id="tuneFajr" type="number" min="-60" max="60" step="1"></label>
+        <label>الشروق <input id="tuneSunrise" type="number" min="-60" max="60" step="1"></label>
+        <label>الظهر <input id="tuneDhuhr" type="number" min="-60" max="60" step="1"></label>
+        <label>العصر <input id="tuneAsr" type="number" min="-60" max="60" step="1"></label>
+        <label>المغرب <input id="tuneMaghrib" type="number" min="-60" max="60" step="1"></label>
+        <label>العشاء <input id="tuneIsha" type="number" min="-60" max="60" step="1"></label>
+      </div>
+      <label class="reciter-label">ضبط رؤية الهلال (إزاحة التاريخ الهجري)
+        <select id="hijriOffsetSelect" aria-label="ضبط رؤية الهلال">
+          <option value="-2">يومان للخلف</option>
+          <option value="-1">يوم للخلف</option>
+          <option value="0">بلا إزاحة (الحساب)</option>
+          <option value="1">يوم للأمام</option>
+          <option value="2">يومان للأمام</option>
+        </select>
+      </label>
+      <p class="muted small">إن أعلن بلدك رؤية تخالف الحساب بيوم، حرّك الإزاحة فيتطابق التاريخ الهجري والتقويم وعدّاد رمضان مع بلدك.</p>
       <div class="row">
         <input id="cityInput" type="text" placeholder="المدينة">
         <input id="countryInput" type="text" placeholder="الدولة">
@@ -390,6 +422,8 @@
       <ul id="favList" class="list"></ul>
     </div>
 
+    <div class="card" id="notificationCenterBox"></div>
+
     <div class="card" id="backupBox"></div>
 
     <div class="card" id="powerSaverBox"></div>
@@ -422,6 +456,7 @@
 <script src="js/quran/quran-reader.js"></script>
 <script src="js/prayer/adhan.js"></script>
 <script src="js/prayer/qibla.js"></script>
+<script src="js/calendar/hijri-settings.js"></script>
 <script src="js/calendar/hijri-date.js"></script>
 <script src="js/quran/hifz.js"></script>
 <script src="js/quran/tafsir.js"></script>
@@ -451,6 +486,12 @@
 <script src="js/tools/backup.js"></script>
 <script src="js/ui/power-saver.js"></script>
 <script src="js/ui/quick-search.js"></script>
+<script src="js/ui/unified-search.js"></script>
+<script src="js/alerts/notification-center.js"></script>
+<script src="js/worship/qada-tracker.js"></script>
+<script src="js/tools/zakat-fitr.js"></script>
+<script src="js/quran/juz-nav.js"></script>
+<script src="js/quran/playback-controls.js"></script>
 <script src="js/quran/reading-modes.js"></script>
 <script src="js/ui/router.js"></script>
 <script src="js/core/app.js"></script>
@@ -458,6 +499,7 @@
 <script src="js/ui/i18n-translations.js"></script>
 <script src="js/ui/i18n-new-phrases.js"></script>
 <script src="js/ui/i18n-plus-phrases.js"></script>
+<script src="js/ui/i18n-sync-phrases.js"></script>
 <script src="js/ui/i18n.js"></script>
 </body>
 </html>

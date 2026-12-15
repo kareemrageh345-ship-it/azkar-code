@@ -34,6 +34,13 @@ window.AzkarAudio = (function () {
   var pageClosing = false;   // يمنع بدء مقطع جديد أثناء إغلاق الصفحة
   var currentTitle = "الأذكار والمصحف";
   var CLOSE_STATE_KEY = "azkar_audio_close_state";
+  var RATE_KEY = "azkar_playback_rate";
+  var playbackRate = 1; // سرعة التلاوة: 0.5 إلى 2
+  try {
+    var savedRate = Number(localStorage.getItem(RATE_KEY));
+    if (isFinite(savedRate) && savedRate >= 0.5 && savedRate <= 2) playbackRate = savedRate;
+  } catch (e) {}
+  var sleepTimer = null, sleepEndsAt = 0; // مؤقت النوم: إيقاف الصوت بعد مدة يختارها المستخدم
 
   function pad3(n) { return String(n).padStart(3, "0"); }
   function ayahUrl(surah, ayah) {
@@ -136,6 +143,7 @@ window.AzkarAudio = (function () {
     if (audio) return audio;
     audio = new Audio();
     audio.preload = "auto";
+    audio.playbackRate = playbackRate;
     installMediaHandlers();
     audio.addEventListener("ended", function () {
       if (qIndex < queue.length - 1) { qIndex++; playCurrent(); }
@@ -156,6 +164,7 @@ window.AzkarAudio = (function () {
     // التصغير لا يمنع المقطع التالي؛ الإغلاق التام وحده يمنع بدء أي مقطع جديد.
     if (pageClosing) return;
     var a = ensureAudio();
+    a.playbackRate = playbackRate; // السرعة المختارة تسري على كل آية تالية
     a.src = queue[qIndex];
     if (onTrack) onTrack(qIndex);
     emit("loading", "جارٍ تحميل الصوت…");
@@ -228,6 +237,32 @@ window.AzkarAudio = (function () {
     return reciter;
   }
 
+  // سرعة التلاوة: تُحفظ وتسري فورًا على ما يُشغَّل الآن وما بعده.
+  function setPlaybackRate(rate) {
+    var r = Number(rate);
+    if (!isFinite(r)) return playbackRate;
+    playbackRate = Math.max(0.5, Math.min(2, r));
+    try { localStorage.setItem(RATE_KEY, String(playbackRate)); } catch (e) {}
+    if (audio) audio.playbackRate = playbackRate;
+    return playbackRate;
+  }
+  // مؤقت النوم: بعد الدقائق المختارة يقف الصوت (0 = إلغاء). لا يعيد التشغيل وحده.
+  function setSleepTimer(minutes, onDone) {
+    if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
+    sleepEndsAt = 0;
+    var m = Number(minutes);
+    if (!isFinite(m) || m <= 0) return 0;
+    m = Math.min(480, m);
+    sleepEndsAt = Date.now() + m * 60000;
+    sleepTimer = setTimeout(function () {
+      sleepTimer = null; sleepEndsAt = 0;
+      stop();
+      emit("sleep", "انتهى مؤقت النوم، توقف الصوت");
+      if (typeof onDone === "function") onDone();
+    }, m * 60000);
+    return sleepEndsAt;
+  }
+
   return {
     RECITERS: RECITERS,
     reciter: function () { return reciter; },
@@ -242,6 +277,10 @@ window.AzkarAudio = (function () {
     pausedByClose: function () { return pausedByClose; },
     pauseForClose: pauseForClose,
     currentKey: function () { return currentKey; },
-    onState: onState
+    onState: onState,
+    playbackRate: function () { return playbackRate; },
+    setPlaybackRate: setPlaybackRate,
+    setSleepTimer: setSleepTimer,
+    sleepEndsAt: function () { return sleepEndsAt; }
   };
 })();

@@ -132,6 +132,7 @@ window.Adhan = (function () {
     if (window.AzkarApp && window.AzkarApp.toast) window.AzkarApp.toast(msg);
   }
   function notify(title, body) {
+    if (window.NotificationCenter) window.NotificationCenter.log(title, body, "adhan");
     try {
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification(title, { body: body });

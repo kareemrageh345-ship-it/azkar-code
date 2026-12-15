@@ -32,7 +32,7 @@ window.I18n = (function () {
   // قاموس عبارات الواجهة العربية -> ترجماتها. الاستبدال بالأطول أولًا حتى لا
   // تلتهم عبارة قصيرة جزءًا من عبارة أطول.
   // البيانات في i18n-translations.js، والعبارات الجديدة تندمج عند التحميل.
-  var T = Object.assign({}, window.I18N_TRANSLATIONS || {}, window.I18N_NEW_PHRASES || {}, window.I18N_PLUS_PHRASES || {});
+  var T = Object.assign({}, window.I18N_TRANSLATIONS || {}, window.I18N_NEW_PHRASES || {}, window.I18N_PLUS_PHRASES || {}, window.I18N_SYNC_PHRASES || {});
   var phrases = Object.keys(T).sort(function (a, b) { return b.length - a.length; });
   var originals = new WeakMap();
   var attrOriginals = new WeakMap();

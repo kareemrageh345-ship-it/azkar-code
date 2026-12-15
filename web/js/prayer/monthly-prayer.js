@@ -154,21 +154,33 @@
   function placeLabel(place) {
     return !place ? "" : place.type === "coords" ? "حسب موقعك" : place.city;
   }
+  // مذهب العصر وتعديلات الدقائق من إعدادات المواقيت نفسها، حتى لا يختلف الجدول عن الرئيسية.
+  function asrSchool() {
+    try { return root.localStorage.getItem("azkar_asr_school") === "1" ? 1 : 0; } catch (e) { return 0; }
+  }
+  function tunedRows(list) {
+    if (!list || !root.Prayer || !root.Prayer._test) return list;
+    return list.map(function (r) {
+      var copy = Object.assign({}, r);
+      copy.timings = root.Prayer._test.applyTune(r.timings);
+      return copy;
+    });
+  }
   function calendarUrl(place, method, year, month) {
     if (place.type === "coords") {
       return "https://api.aladhan.com/v1/calendar/" + year + "/" + month +
         "?latitude=" + encodeURIComponent(place.lat) +
-        "&longitude=" + encodeURIComponent(place.lon) + "&method=" + method;
+        "&longitude=" + encodeURIComponent(place.lon) + "&method=" + method + "&school=" + asrSchool();
     }
     return "https://api.aladhan.com/v1/calendarByCity/" + year + "/" + month +
       "?city=" + encodeURIComponent(place.city) +
-      "&country=" + encodeURIComponent(place.country || "") + "&method=" + method;
+      "&country=" + encodeURIComponent(place.country || "") + "&method=" + method + "&school=" + asrSchool();
   }
   function cacheKey(place, method, year, month) {
     var id = place.type === "coords"
       ? Number(place.lat).toFixed(2) + "," + Number(place.lon).toFixed(2)
       : (place.city + "," + (place.country || "")).toLowerCase();
-    return CACHE_PREFIX + year + "-" + pad(month) + "_" + method + "_" + id;
+    return CACHE_PREFIX + year + "-" + pad(month) + "_" + method + "s" + asrSchool() + "_" + id;
   }
 
   // ---------- الواجهة ----------
@@ -244,7 +256,7 @@
       table.appendChild(thead);
       var tbody = el("tbody");
       var todayIso = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
-      rows.forEach(function (r) {
+      tunedRows(rows).forEach(function (r) {
         var tr = el("tr");
         if (r.iso === todayIso) tr.className = "today-row";
         if (r.weekday === 5) tr.classList.add("friday-row");
@@ -319,13 +331,13 @@
     icsBtn.addEventListener("click", function () {
       if (!rows) return;
       download("prayer-times-" + rowsMonth + ".ics",
-        buildIcs(rows, label, sunriseCheck.checked), "text/calendar;charset=utf-8");
+        buildIcs(tunedRows(rows), label, sunriseCheck.checked), "text/calendar;charset=utf-8");
       status.textContent = "نُزّل ملف التقويم. افتحه ليُضاف إلى تقويم هاتفك.";
     });
     csvBtn.addEventListener("click", function () {
       if (!rows) return;
       download("prayer-times-" + rowsMonth + ".csv",
-        buildCsv(rows), "text/csv;charset=utf-8");
+        buildCsv(tunedRows(rows)), "text/csv;charset=utf-8");
     });
     printBtn.addEventListener("click", function () {
       var card = host.closest(".card") || host;

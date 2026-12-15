@@ -9,6 +9,8 @@ window.Prayer = (function () {
   var CACHE_KEY = "azkar_prayer_cache_v2";
   var PLACE_KEY = "azkar_prayer_place";
   var METHOD_KEY = "azkar_prayer_method";
+  var SCHOOL_KEY = "azkar_asr_school"; // مذهب العصر: 0 جمهور (ظل مثله) / 1 حنفي (ظل مثليه)
+  var TUNE_KEY = "azkar_prayer_tune"; // تعديل دقائق كل صلاة يدويًا لمطابقة مسجدك المحلي
   // طريقة حساب تلقائية حسب المنطقة الزمنية (أرقام Aladhan)
   var TZ_METHOD = {
     "Asia/Dubai": 16,            // دبي / الإمارات
@@ -23,7 +25,7 @@ window.Prayer = (function () {
   var METHOD_NAMES = { 1: "كراتشي", 2: "أمريكا الشمالية ISNA", 3: "رابطة العالم الإسلامي", 4: "أم القرى", 5: "الهيئة المصرية", 8: "الخليج", 11: "سنغافورة", 13: "تركيا", 14: "روسيا", 15: "لجنة رؤية الهلال", 16: "دبي (الإمارات)" };
 
   var state = {
-    timings: null, label: "", timezone: null, method: null,
+    timings: null, rawTimings: null, label: "", timezone: null, method: null,
     dateISO: null, fetchedAt: null, fromCache: false,
     tomorrowFajrEpoch: null, fetching: false, lastFetchAt: 0,
     place: null // {type:"coords",lat,lon} أو {type:"city",city,country}
@@ -85,6 +87,38 @@ window.Prayer = (function () {
     return 3; // رابطة العالم الإسلامي كافتراضي عالمي
   }
 
+  // مذهب حساب العصر كما يفهمه Aladhan: school=0 جمهور، school=1 حنفي.
+  function asrSchool() {
+    try { return localStorage.getItem(SCHOOL_KEY) === "1" ? 1 : 0; } catch (e) { return 0; }
+  }
+  // تعديلات الدقائق لكل وقت (من -60 إلى +60)، تُطبق محليًا على الوقت الخام
+  // حتى تعمل على الكاش أيضًا وبلا اعتماد على صيغة tune في الـ API.
+  function tuneOffsets() {
+    var out = {};
+    ORDER.forEach(function (k) { out[k] = 0; });
+    try {
+      var raw = JSON.parse(localStorage.getItem(TUNE_KEY) || "null");
+      if (raw && typeof raw === "object") ORDER.forEach(function (k) {
+        var v = Math.round(Number(raw[k]));
+        if (isFinite(v)) out[k] = Math.max(-60, Math.min(60, v));
+      });
+    } catch (e) {}
+    return out;
+  }
+  function shiftTime(hhmm, minutes) {
+    if (!minutes) return hhmm;
+    var p = hhmm.split(":").map(Number);
+    var total = ((p[0] * 60 + p[1] + minutes) % 1440 + 1440) % 1440;
+    return pad(Math.floor(total / 60)) + ":" + pad(total % 60);
+  }
+  // المواقيت المعروضة = الخام + تعديلات المستخدم؛ الخام يبقى في الكاش كما هو.
+  function applyTune(rawTimings) {
+    if (!rawTimings) return rawTimings;
+    var tune = tuneOffsets(), out = {};
+    ORDER.forEach(function (k) { out[k] = shiftTime(rawTimings[k], tune[k]); });
+    return out;
+  }
+
   function cleanTime(t) {
     var m = String(t || "").match(/^(\d{1,2}):(\d{2})/);
     if (!m) return null;
@@ -99,7 +133,7 @@ window.Prayer = (function () {
   function saveCache() {
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify({
-        dateISO: state.dateISO, timings: state.timings, label: state.label,
+        dateISO: state.dateISO, timings: state.rawTimings || state.timings, label: state.label,
         timezone: state.timezone, method: state.method, fetchedAt: state.fetchedAt
       }));
     } catch (e) {}
@@ -122,7 +156,7 @@ window.Prayer = (function () {
       if (c && c.timings && typeof c.timings === "object" &&
           typeof c.dateISO === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.dateISO) &&
           ORDER.every(function (k) { return cleanTime(c.timings[k]); })) {
-        state.timings = c.timings; state.label = c.label || "";
+        state.rawTimings = c.timings; state.timings = applyTune(c.timings); state.label = c.label || "";
         state.timezone = c.timezone || null; state.method = c.method || null;
         state.dateISO = c.dateISO || null; state.fetchedAt = c.fetchedAt || null;
         state.fromCache = true;
@@ -246,11 +280,11 @@ window.Prayer = (function () {
     if (place.type === "coords") {
       url = "https://api.aladhan.com/v1/timings/" + apiDate(iso) +
         "?latitude=" + encodeURIComponent(place.lat) + "&longitude=" + encodeURIComponent(place.lon) +
-        "&method=" + method;
+        "&method=" + method + "&school=" + asrSchool();
     } else {
       url = "https://api.aladhan.com/v1/timingsByCity/" + apiDate(iso) +
         "?city=" + encodeURIComponent(place.city) + "&country=" + encodeURIComponent(place.country || "") +
-        "&method=" + method;
+        "&method=" + method + "&school=" + asrSchool();
     }
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
@@ -304,7 +338,8 @@ window.Prayer = (function () {
       }
       return res;
     }).then(function (res) {
-      state.timings = res.timings;
+      state.rawTimings = res.timings;
+      state.timings = applyTune(res.timings);
       state.timezone = res.timezone || state.timezone;
       state.method = res.method;
       state.dateISO = reqIso; // تاريخ الطلب نفسه لا تاريخ لحظة الرد
@@ -318,7 +353,8 @@ window.Prayer = (function () {
       var when = new Date(state.fetchedAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
       setStatus("محدّثة الآن (" + when + ")" +
         (state.timezone ? " — المنطقة الزمنية: " + state.timezone : "") +
-        (METHOD_NAMES[state.method] ? " — طريقة الحساب: " + METHOD_NAMES[state.method] : ""));
+        (METHOD_NAMES[state.method] ? " — طريقة الحساب: " + METHOD_NAMES[state.method] : "") +
+        (asrSchool() === 1 ? " — العصر: حنفي (ظل مثليه)" : " — العصر: جمهور (ظل مثله)"));
       return true;
     }).catch(function () {
       if (state.timings) {
@@ -345,7 +381,7 @@ window.Prayer = (function () {
     tomorrowFetching = true;
     var iso = addDaysISO(dateISOInTz(state.timezone), 1);
     fetchTimings(state.place, iso).then(function (res) {
-      state.tomorrowFajrEpoch = zonedEpoch(iso, res.timings.Fajr, res.timezone || state.timezone);
+      state.tomorrowFajrEpoch = zonedEpoch(iso, shiftTime(res.timings.Fajr, tuneOffsets().Fajr), res.timezone || state.timezone);
       tickCountdown();
     }).catch(function () {}).then(function () { tomorrowFetching = false; });
   }
@@ -435,6 +471,30 @@ window.Prayer = (function () {
       if (state.place && state.place.type === "coords") loadByLocation(true);
       else refresh("manual");
     });
+    var schoolSel = $("asrSchoolSelect");
+    if (schoolSel) {
+      schoolSel.value = String(asrSchool());
+      schoolSel.addEventListener("change", function () {
+        try { localStorage.setItem(SCHOOL_KEY, schoolSel.value === "1" ? "1" : "0"); } catch (e) {}
+        refresh("school"); // مذهب العصر يغيّر وقت العصر نفسه فيُعاد الجلب
+      });
+    }
+    var tune = tuneOffsets();
+    ORDER.forEach(function (k) {
+      var input = $("tune" + k);
+      if (!input) return;
+      input.value = tune[k] || 0;
+      input.addEventListener("change", function () {
+        var all = tuneOffsets();
+        var v = Math.round(Number(input.value));
+        all[k] = isFinite(v) ? Math.max(-60, Math.min(60, v)) : 0;
+        input.value = all[k];
+        try { localStorage.setItem(TUNE_KEY, JSON.stringify(all)); } catch (e) {}
+        // التعديل محلي فوري على الخام والكاش، بلا انتظار شبكة
+        if (state.rawTimings) { state.timings = applyTune(state.rawTimings); lastRenderSig = ""; render(); }
+        state.tomorrowFajrEpoch = null;
+      });
+    });
     var sel2 = $("methodSelect");
     if (sel2) sel2.addEventListener("change", function () {
       try { localStorage.setItem(METHOD_KEY, sel2.value); } catch (e) {}
@@ -480,5 +540,6 @@ window.Prayer = (function () {
   window.PrayerPlace = place;
 
   return { init: init, loadByLocation: loadByLocation, loadByCity: loadByCity, refresh: refresh,
-           schedule: schedule, place: place };
+           schedule: schedule, place: place,
+           _test: { asrSchool: asrSchool, tuneOffsets: tuneOffsets, shiftTime: shiftTime, applyTune: applyTune } };
 })();

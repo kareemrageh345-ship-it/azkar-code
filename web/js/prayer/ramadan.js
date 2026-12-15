@@ -210,11 +210,11 @@ window.Ramadan = (function () {
     if (state.place.type === "coords") {
       return "https://api.aladhan.com/v1/hijriCalendar/" + state.year + "/9" +
         "?latitude=" + encodeURIComponent(state.place.lat) +
-        "&longitude=" + encodeURIComponent(state.place.lon) + "&method=" + method;
+        "&longitude=" + encodeURIComponent(state.place.lon) + "&method=" + method + "&school=" + (function(){try{return localStorage.getItem("azkar_asr_school")==="1"?1:0;}catch(e){return 0;}})();
     }
     return "https://api.aladhan.com/v1/hijriCalendarByCity/" + state.year + "/9" +
       "?city=" + encodeURIComponent(state.place.city) +
-      "&country=" + encodeURIComponent(state.place.country || "") + "&method=" + method;
+      "&country=" + encodeURIComponent(state.place.country || "") + "&method=" + method + "&school=" + (function(){try{return localStorage.getItem("azkar_asr_school")==="1"?1:0;}catch(e){return 0;}})();
   }
   // تحويل رد Aladhan إلى أيام نظيفة قابلة للعرض والاختبار
   function normalize(data) {

@@ -28,6 +28,7 @@ window.Reminders = (function () {
   function save(cfg) { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }
 
   function notify(title, body) {
+    if (window.NotificationCenter) window.NotificationCenter.log(title, body, "reminder");
     if ("Notification" in window && Notification.permission === "granted") {
       try { new Notification(title, { body: body }); return true; } catch(e) { return false; }
     }

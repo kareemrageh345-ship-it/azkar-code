@@ -216,6 +216,8 @@ window.Khatmah = (function () {
     if (c.complete) return;
     st.lastReminderDate = today;
     save(st);
+    if (window.NotificationCenter) window.NotificationCenter.log("📖 ورد الختمة اليومي",
+      "ورد اليوم من الختمة: " + c.ward + " صفحة، تقبل الله منك", "khatmah");
     var body = "ورد اليوم من الختمة: " + c.ward + " صفحة (≈ " + c.wardAjza + " جزء)، تقبل الله منك";
     if ("Notification" in window && Notification.permission === "granted") {
       try { new Notification("📖 ورد الختمة اليومي", { body: body }); return; } catch (e) {}
