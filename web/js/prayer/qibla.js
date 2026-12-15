@@ -49,8 +49,13 @@ window.Qibla = (function () {
   function cardinal(deg) {
     return CARDINALS[Math.round(deg / 45) % 8];
   }
-  function fmtNum(n) {
-    try { return (Math.round(n) % 360).toLocaleString("ar-EG"); }
+  function fmtNum(n) { // درجات فقط: 359.6 تُعرض 0 لا 360
+    var d = ((Math.round(n) % 360) + 360) % 360;
+    try { return d.toLocaleString("ar-EG"); }
+    catch (e) { return String(d); }
+  }
+  function fmtKm(n) { // المسافة بلا modulo: دبي نحو 1631 كم لا 191
+    try { return Math.round(n).toLocaleString("ar-EG"); }
     catch (e) { return String(Math.round(n)); }
   }
   function setStatus(text) {
@@ -75,7 +80,7 @@ window.Qibla = (function () {
         (smoothHeading === null ? "" : " — أدر الهاتف حتى تشير الإبرة إلى الأعلى");
     }
     if (distEl && place) {
-      distEl.textContent = "المسافة إلى الكعبة: نحو " + fmtNum(distanceKm(place.lat, place.lon)) + " كم";
+      distEl.textContent = "المسافة إلى الكعبة: نحو " + fmtKm(distanceKm(place.lat, place.lon)) + " كم";
     }
   }
 

@@ -122,7 +122,13 @@
   function loadCounts() {
     try {
       var saved = JSON.parse(localStorage.getItem(KEY)) || {};
-      return (saved && typeof saved === "object") ? saved : {};
+      if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
+      var out = {};
+      NAMES.forEach(function (pair) {
+        var v = Math.floor(Number(saved[pair[0]]));
+        if (isFinite(v) && v > 0) out[pair[0]] = Math.min(v, 1000000);
+      });
+      return out;
     } catch (e) { return {}; }
   }
   function saveCounts(counts) {
@@ -219,6 +225,7 @@
         }
         card.addEventListener("click", tap);
         card.addEventListener("keydown", function (event) {
+          if (event.target !== card) return; // زر الإنقاص يفعّل نفسه فقط
           if (event.key === "Enter" || event.key === " ") { event.preventDefault(); tap(); }
         });
         frag.appendChild(card);

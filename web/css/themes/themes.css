@@ -1,17 +1,20 @@
 /* الثيمات الخمسة: ملف مستقل مسؤول عن ألوان البرنامج فقط.
-   كل ثيم يغيّر متغيرات CSS نفسها، فتتأثر كل الأقسام فورًا بلا إعادة بناء. */
+   كل ثيم يغيّر متغيرات CSS نفسها، فتتأثر كل الأقسام فورًا بلا إعادة بناء.
+   --on-accent: لون النص فوق accent (أزرار مفعّلة/صلاة تالية)؛ الأبيض وحده كان
+   دون 3:1 في أغلب الثيمات، فصار غامقًا ملوّنًا بهوية الثيم وتباينه ≥4.5:1.
+   --accent-deep: الطرف الأغمق لتدرّج زر العداد، وتباينه مع --on-accent ≥4.5:1 أيضًا. */
 body{--bg-grad:linear-gradient(180deg,var(--accent-soft),var(--bg) 220px);
   --glass-bg:linear-gradient(160deg,rgba(255,255,255,.72),rgba(255,255,255,.38));
   --glass-border:rgba(255,255,255,.55);--glass-shadow:0 18px 42px rgba(28,60,38,.14),inset 0 1px 0 rgba(255,255,255,.8);
-  --surface-soft:rgba(255,255,255,.45);--hero-accent-bg:var(--accent);--hero-accent-text:#fff}
+  --surface-soft:rgba(255,255,255,.45);--hero-accent-bg:var(--accent);--hero-accent-text:var(--on-accent,#fff)}
 body.dark{--glass-bg:linear-gradient(160deg,rgba(38,54,43,.78),rgba(24,34,28,.55));
   --glass-border:rgba(255,255,255,.14);--glass-shadow:0 18px 42px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);
   --surface-soft:rgba(255,255,255,.06)}
 
 /* 1) الزجاجية الخضراء */
 body[data-theme="glass-green"]{--bg:#0b2e2a;--card:#14463d;--text:#f2fff9;--muted:#b9ddd0;
-  --accent:#2dd4a8;--accent-soft:#17594d;--border:rgba(255,255,255,.28);
-  --bg-grad:linear-gradient(160deg,#0f766e,#134e4a 55%,#0b2e2a);
+  --accent:#2dd4a8;--accent-soft:#144f43;--on-accent:#04231b;--accent-deep:#25b892;--border:rgba(255,255,255,.28);
+  --bg-grad:linear-gradient(160deg,#0d6a5e,#134e4a 55%,#0b2e2a);
   --glass-bg:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.10));
   --glass-border:rgba(255,255,255,.38);--surface-soft:rgba(255,255,255,.14);
   --shadow:0 14px 34px rgba(0,0,0,.32)}
@@ -19,21 +22,21 @@ body.dark[data-theme="glass-green"]{--bg:#06201c;--card:#0d332c;--accent-soft:#1
   --bg-grad:linear-gradient(160deg,#0a4f47,#0b352f 55%,#041713)}
 
 /* 2) الرملية الذهبية */
-body[data-theme="sand-gold"]{--bg:#f7ead0;--card:#fffaf0;--text:#4a3419;--muted:#7d6440;
-  --accent:#9a6b1e;--accent-soft:#f3e2c2;--border:#e5cf9f;
+body[data-theme="sand-gold"]{--bg:#f7ead0;--card:#fffaf0;--text:#4a3419;--muted:#755c38;
+  --accent:#855a16;--accent-soft:#f3e2c2;--on-accent:#ffffff;--accent-deep:#7d5514;--border:#e5cf9f;
   --bg-grad:linear-gradient(170deg,#faf3e3,#f3e2c2);
   --glass-bg:linear-gradient(160deg,rgba(255,250,240,.88),rgba(250,243,227,.62));
   --glass-border:#e5cf9f;--surface-soft:rgba(255,250,240,.8);
   --shadow:0 12px 30px rgba(122,84,20,.14)}
 body.dark[data-theme="sand-gold"]{--bg:#241a0d;--card:#332511;--text:#f7ead0;--muted:#d8bd8d;
-  --accent:#e0aa4e;--accent-soft:#453117;--border:#6b5226;
+  --accent:#e0aa4e;--accent-soft:#453117;--on-accent:#2a1c07;--accent-deep:#c9963f;--border:#6b5226;
   --bg-grad:linear-gradient(170deg,#332511,#1c1308);
   --glass-bg:linear-gradient(160deg,rgba(69,49,23,.85),rgba(36,26,13,.7));--glass-border:#6b5226;
   --surface-soft:rgba(255,250,240,.08)}
 
 /* 3) ليلة رمضان */
 body[data-theme="ramadan-night"]{--bg:#0b1026;--card:#171f42;--text:#eef1ff;--muted:#aeb9e8;
-  --accent:#f59e0b;--accent-soft:#232c5c;--border:rgba(255,255,255,.18);
+  --accent:#f59e0b;--accent-soft:#232c5c;--on-accent:#2a1802;--accent-deep:#d98a08;--border:rgba(255,255,255,.18);
   --bg-grad:linear-gradient(170deg,#0b1026,#1b2450);
   --glass-bg:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.05));
   --glass-border:rgba(255,255,255,.2);--surface-soft:rgba(255,255,255,.09);
@@ -44,20 +47,20 @@ body.dark[data-theme="ramadan-night"]{--bg:#05081a;--card:#101736;--accent-soft:
 
 /* 4) النعناعية النظيفة */
 body[data-theme="mint-clean"]{--bg:#d9f5e6;--card:#ffffff;--text:#064e3b;--muted:#3f6f5f;
-  --accent:#065f46;--accent-soft:#d1fae5;--border:#b7e6cf;
+  --accent:#065f46;--accent-soft:#d1fae5;--on-accent:#ffffff;--accent-deep:#054e3a;--border:#b7e6cf;
   --bg-grad:linear-gradient(170deg,#ecfdf5,#d1fae5);
   --glass-bg:linear-gradient(160deg,rgba(255,255,255,.9),rgba(236,253,245,.66));
   --glass-border:rgba(255,255,255,.9);--surface-soft:rgba(255,255,255,.78);
   --shadow:0 10px 24px rgba(6,95,70,.14)}
 body.dark[data-theme="mint-clean"]{--bg:#06231a;--card:#0c3527;--text:#e6fff3;--muted:#a7d8c2;
-  --accent:#34d399;--accent-soft:#114734;--border:#1d5c43;
+  --accent:#34d399;--accent-soft:#114734;--on-accent:#04231a;--accent-deep:#2bb586;--border:#1d5c43;
   --bg-grad:linear-gradient(170deg,#0a2e21,#041a12);
   --glass-bg:linear-gradient(160deg,rgba(17,71,52,.85),rgba(6,35,26,.7));--glass-border:#1d5c43;
   --surface-soft:rgba(255,255,255,.07)}
 
 /* 5) الملكية البنفسجية */
 body[data-theme="royal-purple"]{--bg:#2e1065;--card:#3b1a73;--text:#fff7ed;--muted:#e7d3ff;
-  --accent:#fbbf24;--accent-soft:#4c1d95;--border:rgba(253,224,171,.38);
+  --accent:#fbbf24;--accent-soft:#4c1d95;--on-accent:#2e1065;--accent-deep:#e5a90c;--border:rgba(253,224,171,.38);
   --bg-grad:linear-gradient(170deg,#2e1065,#4c1d95 60%,#7c2d12);
   --glass-bg:linear-gradient(160deg,rgba(255,237,213,.16),rgba(255,255,255,.07));
   --glass-border:rgba(253,224,171,.55);--surface-soft:rgba(255,255,255,.1);

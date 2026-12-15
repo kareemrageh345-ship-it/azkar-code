@@ -81,7 +81,9 @@ window.Hijri = (function () {
   function loadCache() {
     try {
       var c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-      return (c && c.hijriYear && c.gregorianISO) ? c : null;
+      return (c && Number(c.hijriYear) > 0 &&
+        typeof c.gregorianISO === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(c.gregorianISO)) ? c : null;
     } catch (e) { return null; }
   }
   function saveCache(hijriYear, gregorianISO) {

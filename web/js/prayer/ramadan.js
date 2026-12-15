@@ -186,7 +186,12 @@ window.Ramadan = (function () {
   function loadCache() {
     try {
       var c = JSON.parse(localStorage.getItem(cacheKey()) || "null");
-      if (c && Array.isArray(c.days) && c.days.length >= 29) return c;
+      if (c && Array.isArray(c.days) && c.days.length >= 29 && c.days.length <= 30 &&
+          c.days.every(function (d, i) {
+            return d && d.hijriDay === i + 1 &&
+              typeof d.gregISO === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.gregISO) &&
+              d.timings && cleanTime(d.timings.Fajr) && cleanTime(d.timings.Maghrib);
+          })) return c;
     } catch (e) { /* كاش تالف يُتجاهل */ }
     return null;
   }
@@ -234,6 +239,9 @@ window.Ramadan = (function () {
     });
     days.sort(function (a, b) { return a.hijriDay - b.hijriDay; });
     if (days.length < 29 || days.length > 30) throw new Error("bad month length");
+    for (var i = 0; i < days.length; i++) {
+      if (days[i].hijriDay !== i + 1) throw new Error("bad hijri sequence");
+    }
     return {
       days: days,
       timezone: (data[0].meta && data[0].meta.timezone) || null
@@ -409,7 +417,9 @@ window.Ramadan = (function () {
   }
 
   // ---------- الجلب والتحديث ----------
+  var refreshSeq = 0;
   function refresh(manual) {
+    var seq = ++refreshSeq;
     if (!state.place) {
       setStatus("لا يوجد مكان محفوظ بعد. اضغط «استخدام موقعي الحالي» أو حدّد مدينتك في قسم مواقيت الصلاة أولًا.");
       return Promise.resolve(false);
@@ -422,6 +432,7 @@ window.Ramadan = (function () {
     }
     setStatus(state.days.length ? "جارٍ تحديث الإمساكية…" : "جارٍ جلب إمساكية رمضان " + state.year + " هـ…");
     return fetchJSON(imsakiyaUrl()).then(function (j) {
+      if (seq !== refreshSeq) return false;
       var normalized = normalize(j && j.data);
       state.days = normalized.days;
       state.timezone = normalized.timezone || state.timezone;
@@ -437,6 +448,7 @@ window.Ramadan = (function () {
         " — المصدر: Aladhan");
       return true;
     }).catch(function () {
+      if (seq !== refreshSeq) return false;
       if (state.days.length) {
         setStatus("تعذر التحديث الآن — تُعرض آخر إمساكية محفوظة" +
           (state.fetchedAt ? " من " + new Date(state.fetchedAt).toLocaleString("ar-EG") : "") +

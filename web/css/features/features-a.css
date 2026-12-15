@@ -1,7 +1,7 @@
 /* تنسيق أقسام: أسماء الله الحسنى، حاسبة الزكاة، الأدعية المصنفة.
    يعتمد على متغيرات styles.css (--card/--text/--accent...) مع قيم احتياطية
    حتى يعمل وحده، ولا يغيّر أي تنسيق قائم في البرنامج. */
-.fa-wrap{--fa-accent:var(--accent,#2e7d4f);--fa-soft:var(--accent-soft,#e3f1e7);
+.fa-wrap{--fa-accent:var(--accent,#2e7d4f);--fa-on-accent:var(--on-accent,#fff);--fa-soft:var(--accent-soft,#e3f1e7);
   --fa-card:var(--card,#fff);--fa-text:var(--text,#1c2b1f);
   --fa-muted:var(--muted,#6b7a6e);--fa-border:var(--border,#e2eae1);
   --fa-ease:var(--ease,cubic-bezier(.22,1,.36,1));color:var(--fa-text)}
@@ -30,7 +30,7 @@
   font-size:.8rem;font-variant-numeric:tabular-nums}
 .fa-name{font-size:1.55rem;font-weight:700;color:var(--fa-accent);line-height:1.6;display:block}
 .fa-name-meaning{font-size:.88rem;color:var(--fa-muted);line-height:1.65;display:block;min-height:2.9em}
-.fa-name-count{display:inline-block;margin-top:8px;background:var(--fa-accent);color:#fff;
+.fa-name-count{display:inline-block;margin-top:8px;background:var(--fa-accent);color:var(--fa-on-accent);
   border-radius:999px;padding:1px 14px;font-weight:700;font-variant-numeric:tabular-nums}
 .fa-name-minus{position:absolute;bottom:8px;inset-inline-end:8px;border-radius:999px;
   padding:0 10px;line-height:1.7;font-size:.9rem}

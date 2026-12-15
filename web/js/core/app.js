@@ -6,12 +6,21 @@ window.AzkarApp = (function () {
   "use strict";
   var DATA = Object.assign({}, window.AZKAR_DATA, window.EXTRA_AZKAR || {});
   var LS = { favs: "azkar_favs", stats: "azkar_stats", settings: "azkar_settings",
-             done: "azkar_done_today" };
+             done: "azkar_done_today", partial: "azkar_partial_count" };
   var section = defaultSection();
   var view = "home";
   var index = 0, count = 0;
   var favs = load(LS.favs, []);
+  if (!Array.isArray(favs)) favs = [];
+  favs = favs.filter(function (k, i) {
+    if (typeof k !== "string" || favs.indexOf(k) !== i) return false;
+    var p = k.split(":");
+    return !!(DATA[p[0]] && DATA[p[0]].items[Number(p[1])]);
+  });
   var settings = Object.assign({ dark: false, font: 1.6 }, load(LS.settings, {}));
+  settings.dark = !!settings.dark;
+  settings.font = isFinite(Number(settings.font)) ?
+    Math.min(2.6, Math.max(1.1, Number(settings.font))) : 1.6;
   var el = {};           // عناصر مخزنة
   var listSignature = ""; // لتجنب إعادة بناء قائمة الأذكار بلا داعٍ
   var toastTimer = null;
@@ -24,6 +33,54 @@ window.AzkarApp = (function () {
   function items() { return DATA[section].items; }
   function key(sec, i) { return sec + ":" + i; }
 
+  // ---------- العدّ الجزئي المحفوظ ----------
+  // counts: عدّ غير مكتمل لكل ذكر "قسم:رقم"، positions: آخر ذكر وقف عنده في كل قسم،
+  // lastSection: آخر قسم كان فيه. يُحفظ فور كل عدّة، فيبقى عند التنقل وإغلاق البرنامج،
+  // ويُستعاد عند العودة للذكر/القسم أو إعادة الفتح. يُمحى عدّ الذكر عند إكماله أو تصفيره،
+  // وتُصفَّر كل العدّات الجزئية مع إعادة تعيين الإحصائيات.
+  var partial = loadPartial();
+  function loadPartial() {
+    var p = load(LS.partial, null);
+    if (!p || typeof p !== "object") return { counts: {}, positions: {}, lastSection: null };
+    return {
+      counts: p.counts && typeof p.counts === "object" ? p.counts : {},
+      positions: p.positions && typeof p.positions === "object" ? p.positions : {},
+      lastSection: typeof p.lastSection === "string" ? p.lastSection : null
+    };
+  }
+  function savePartial() { save(LS.partial, partial); }
+  function validItem(sec, i) {
+    return !!(sec && DATA[sec] && DATA[sec].items[i]);
+  }
+  function partialCount(sec, i) {
+    if (!validItem(sec, i)) return 0;
+    var c = Math.floor(Number(partial.counts[key(sec, i)]));
+    // عدّ تالف أو مكتمل أصلًا لا يُستعاد؛ الإكمال يعني البدء من الصفر عند العودة.
+    return isFinite(c) && c > 0 && c < DATA[sec].items[i].count ? c : 0;
+  }
+  function setPosition(sec, i) {
+    partial.positions[sec] = i;
+    partial.lastSection = sec;
+    savePartial();
+  }
+  // الانتقال لذكر بعينه مع استعادة عدّه الجزئي إن وجد، وتسجيله موضعًا أخيرًا لقسمه.
+  function moveTo(sec, i) {
+    section = sec; index = i;
+    count = partialCount(sec, i);
+    if (!count) delete partial.counts[key(sec, i)]; // تنظيف أي عدّ مكتمل/تالف قديم
+    setPosition(sec, i);
+  }
+  function clearPartialCount(sec, i) {
+    delete partial.counts[key(sec, i)];
+    setPosition(sec, i);
+  }
+  // إعادة الفتح: نرجع لآخر قسم/ذكر وعدّه الجزئي، وإن فسدت البيانات نبدأ كالمعتاد.
+  if (validItem(partial.lastSection, partial.positions[partial.lastSection])) {
+    section = partial.lastSection;
+    index = partial.positions[section];
+    count = partialCount(section, index);
+  }
+
   function toast(msg) {
     el.toast.textContent = msg;
     el.toast.classList.add("show");
@@ -34,7 +91,15 @@ window.AzkarApp = (function () {
   // ---------- الإحصائيات ----------
   function doneToday() {
     var d = load(LS.done, { date: today(), keys: [] });
-    return d.date === today() ? d : { date: today(), keys: [] };
+    if (!d || typeof d !== "object" || d.date !== today() || !Array.isArray(d.keys)) {
+      return { date: today(), keys: [] };
+    }
+    d.keys = d.keys.filter(function (k, i) {
+      if (typeof k !== "string" || d.keys.indexOf(k) !== i) return false;
+      var p = k.split(":");
+      return !!(DATA[p[0]] && DATA[p[0]].items[Number(p[1])]);
+    });
+    return d;
   }
   function markDone(sec, i) {
     var d = doneToday();
@@ -49,6 +114,10 @@ window.AzkarApp = (function () {
     el.todayPct.textContent = Math.round((d.keys.length / total) * 100) + "%";
     el.todayCount.textContent = d.keys.length + " / " + total + " ذكرًا اليوم";
     var stats = load(LS.stats, { days: [] });
+    if (!stats || typeof stats !== "object" || !Array.isArray(stats.days)) stats = { days: [] };
+    stats.days = stats.days.filter(function (x) {
+      return typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x);
+    });
     if (d.keys.length > 0 && stats.days.indexOf(today()) === -1) { stats.days.push(today()); save(LS.stats, stats); }
     var streak = 0, cur = new Date();
     if (stats.days.indexOf(today()) === -1) cur.setDate(cur.getDate() - 1);
@@ -78,6 +147,7 @@ window.AzkarApp = (function () {
     clearTimeout(resetTimer); resetArmed = false;
     save(LS.stats, { days: [] });
     save(LS.done, { date: today(), keys: [] });
+    partial.counts = {}; savePartial(); count = 0; // العدّات الجزئية تُصفَّر مع الإحصائيات
     listSignature = ""; // إعادة بناء قائمة الأذكار بلا علامات إنجاز قديمة
     el.resetStatsBtn.classList.remove("armed");
     el.resetStatsBtn.textContent = "↺ إعادة تعيين للصفر";
@@ -111,7 +181,8 @@ window.AzkarApp = (function () {
   function goTo(v, hostId, title) {
     initLazy(v);
     window.AzkarAudio.stop();
-    window.PageRouter.navigate(v + ":" + hostId, title || VIEW_TITLES[v] || "", function () {
+    window.PageRouter.navigate(v + ":" + hostId, title || VIEW_TITLES[v] || "", function (direction) {
+      if (direction === "back") window.AzkarAudio.stop(); // الرجوع لصفحة سابقة يوقف صوت الصفحة المغادَرة
       window.ScrollMemory.switchTo(v + ":" + hostId, function () {
         view = v; paintView(v); filterPage(v, hostId); paintTabs();
       });
@@ -127,13 +198,18 @@ window.AzkarApp = (function () {
       ["📖", "المصحف", function () { show("quran"); }, "data-view", "quran"],
       ["📚", "الأحاديث", function () { show("hadith"); }, "data-view", "hadith"],
       ["📿", "المسبحة", function () { show("tasbeeh"); }, "data-view", "tasbeeh"],
+      ["🔄", "محوّل التاريخ", function () { goTo("tools", "dateConverterBox", "محوّل التاريخ"); }],
       ["✨", "أسماء الله الحسنى", function () { goTo("tools", "names99Host", "أسماء الله الحسنى"); }],
       ["💰", "حاسبة الزكاة", function () { goTo("tools", "zakatHost", "حاسبة الزكاة"); }],
       ["🕌", "أقرب مسجد", function () { goTo("tools", "mosquesBox", "أقرب مسجد"); }],
       ["🖼️", "بطاقة آية أو حديث", function () { goTo("tools", "shareCardBox", "بطاقة آية أو حديث"); }],
+      ["⚡", "بحث سريع", function () { goTo("library", "quickSearchBox", "بحث سريع"); }],
       ["🔎", "البحث في القرآن الكريم", function () { goTo("library", "quranSearchBox", "البحث في القرآن الكريم"); }],
       ["🤲", "أدعية مصنفة", function () { goTo("library", "topicDuasHost", "أدعية مصنفة"); }],
       ["📚", "قصص الأنبياء والسيرة", function () { goTo("library", "storiesBox", "قصص الأنبياء والسيرة"); }],
+      ["🌿", "الورد اليومي", function () { goTo("worship", "dailyWirdBox", "الورد اليومي"); }],
+      ["🌕", "متتبع الصيام", function () { goTo("worship", "fastingBox", "متتبع الصيام"); }],
+      ["📆", "مواقيت شهر كامل", function () { goTo("worship", "monthlyPrayerBox", "مواقيت شهر كامل"); }],
       ["✅", "متتبع الصلوات", function () { goTo("worship", "prayerTrackerBox", "متتبع الصلوات"); }],
       ["🌙", "إمساكية رمضان", function () { goTo("worship", "ramadanBox", "إمساكية رمضان"); }],
       ["📅", "التقويم الهجري", function () { goTo("worship", "hijriCalendarBox", "التقويم الهجري"); }],
@@ -142,12 +218,15 @@ window.AzkarApp = (function () {
       ["🧭", "القبلة", function () { goTo("more", "qiblaBtn", "القبلة"); }],
       ["🎨", "الثيمات", function () { goTo("home", "themePicker", "الثيمات"); }],
       ["🌐", "لغة الواجهة", function () { goTo("more", "langHost", "لغة الواجهة"); }],
+      ["💾", "النسخ الاحتياطي", function () { goTo("more", "backupBox", "النسخ الاحتياطي"); }],
+      ["🔋", "توفير الطاقة", function () { goTo("more", "powerSaverBox", "توفير الطاقة"); }],
       ["⚙️", "المزيد", function () { show("more"); }, "data-view", "more"]
     ].forEach(function (e) { entries.push(e); });
     var frag = document.createDocumentFragment();
     entries.forEach(function (e) {
       var b = document.createElement("button");
       b.className = "tab-icon";
+      b.setAttribute("data-tab-label", e[1]); // للبحث السريع: الاسم العربي الأصلي قبل الترجمة
       var icon = document.createElement("span"); icon.className = "tab-icon-glyph"; icon.textContent = e[0];
       var label = document.createElement("span"); label.className = "tab-icon-label"; label.textContent = e[1];
       b.appendChild(icon); b.appendChild(label);
@@ -179,26 +258,34 @@ window.AzkarApp = (function () {
   function initLazy(v) {
     if (lazyDone[v]) return; lazyDone[v] = true;
     if (v === "worship") {
+      if (window.DailyWird) window.DailyWird.init("dailyWirdBox");
+      if (window.FastingTracker) window.FastingTracker.init("fastingBox");
+      if (window.MonthlyPrayer) window.MonthlyPrayer.init("monthlyPrayerBox");
       if (window.PrayerTracker) window.PrayerTracker.init("prayerTrackerBox");
       if (window.Ramadan) window.Ramadan.init("ramadanBox");
       if (window.HijriCalendar) window.HijriCalendar.init("hijriCalendarBox");
       if (window.SmartAlerts) window.SmartAlerts.init("smartAlertsBox");
     } else if (v === "tools") {
+      if (window.DateConverter) window.DateConverter.init("dateConverterBox");
       if (window.Names99) window.Names99.init("names99Host");
       if (window.ZakatCalc) window.ZakatCalc.init("zakatHost");
       if (window.Mosques) window.Mosques.init("mosquesBox");
       if (window.ShareCard) window.ShareCard.init("shareCardBox");
     } else if (v === "library") {
+      if (window.QuickSearch) window.QuickSearch.init("quickSearchBox");
       if (window.QuranSearch) window.QuranSearch.init("quranSearchBox");
       if (window.TopicDuas) window.TopicDuas.init("topicDuasHost");
       if (window.Stories) window.Stories.init("storiesBox");
     } else if (v === "more") {
       if (window.AzkarAccessibility) window.AzkarAccessibility.init("accessibilityBox");
+      if (window.AzkarBackup) window.AzkarBackup.init("backupBox");
+      if (window.PowerSaver) window.PowerSaver.init("powerSaverBox");
     }
     if (window.I18n) window.I18n.applyAll();
   }
   // عرض صفحة بلا دفع جديد في المكدس (يستخدمه الرجوع أيضًا)
-  function applyShow(v) {
+  function applyShow(v, direction) {
+    if (direction === "back") window.AzkarAudio.stop();
     initLazy(v);
     window.ScrollMemory.switchTo(v === "main" ? "main:" + section : v, function () {
       view = v;
@@ -210,19 +297,25 @@ window.AzkarApp = (function () {
   function show(v) {
     if (v === "home") {
       // الرئيسية قاعدة المكدس: الرجوع إليها يفرّغ الصفحات فوقها خطوة خطوة بالتاريخ
-      if (window.PageRouter.depth() > 1) { window.PageRouter.back(); return; }
+      if (window.PageRouter.depth() > 1) { window.PageRouter.goHome(); return; }
       applyShow("home");
       return;
     }
     if (v !== view) window.AzkarAudio.stop();
-    window.PageRouter.navigate(v, VIEW_TITLES[v] || v, function () { applyShow(v); });
+    window.PageRouter.navigate(v, VIEW_TITLES[v] || v, function (direction) { applyShow(v, direction); });
   }
   function goSection(k) {
     window.AzkarAudio.stop();
     // كل قسم أذكار صفحة مستقلة تحفظ موضعها وحالتها عند الرجوع إليها.
-    window.PageRouter.navigate("main:" + k, DATA[k].title, function () {
+    window.PageRouter.navigate("main:" + k, DATA[k].title, function (direction) {
+      if (direction === "back") window.AzkarAudio.stop();
       window.ScrollMemory.switchTo("main:" + k, function () {
-        if (section !== k) { section = k; index = 0; count = 0; }
+        // قسم مختلف أو رجوع لقسم سابق: نستعيد آخر ذكر فيه وعدّه الجزئي.
+        // نفس القسم ونفس الصفحة: نبقي الذكر والعدّ الحاليين كما هما.
+        if (section !== k) {
+          var pos = partial.positions[k];
+          moveTo(k, validItem(k, pos) ? pos : 0);
+        } else setPosition(k, index);
         view = "main";
         paintView("main"); renderZikr(true); paintTabs();
       });
@@ -267,7 +360,7 @@ window.AzkarApp = (function () {
       btn.textContent = "×" + it.count;
       btn.addEventListener("click", function () {
         window.AzkarAudio.stop();
-        index = i; count = 0; renderZikr(true);
+        moveTo(section, i); renderZikr(true); // يستعيد عدّ الذكر الجزئي إن وجد
       });
       li.appendChild(span); li.appendChild(btn); frag.appendChild(li);
     });
@@ -284,14 +377,23 @@ window.AzkarApp = (function () {
     if (navigator.vibrate) navigator.vibrate(12);
     pulse(el.counterBtn);
     if (count >= it.count) {
+      clearPartialCount(section, index); // الإكمال يصفّر العدّ المحفوظ لهذا الذكر
       markDone(section, index);
       toast("أتممت الذكر، تقبل الله منك 🌿");
       renderCounter();
       if (index < items().length - 1) {
-        // انتقال سريع للذكر التالي بلا انتظار، لحظة خاطفة فقط يرى فيها الإتمام
-        setTimeout(function () { goNext(); }, 120);
+        // انتقال سريع للذكر التالي بلا انتظار، لحظة خاطفة فقط يرى فيها الإتمام،
+        // ولا يتخطى ذكرًا آخر إن تنقّل المستخدم بنفسه في هذه اللحظة.
+        var doneSection = section, doneIndex = index;
+        setTimeout(function () {
+          if (section === doneSection && index === doneIndex) goNext();
+        }, 120);
         return;
       }
+    } else {
+      // حفظ فوري للعدّ الجزئي: يبقى عند التنقل أو إغلاق البرنامج وإعادة فتحه.
+      partial.counts[key(section, index)] = count;
+      setPosition(section, index);
     }
     renderCounter();
   }
@@ -299,11 +401,11 @@ window.AzkarApp = (function () {
   // ---------- التنقل بين الأذكار: أزرار وأسهم وسحب باللمس ----------
   function goNext() {
     window.AzkarAudio.stop();
-    index = (index + 1) % items().length; count = 0; renderZikr(true, "next");
+    moveTo(section, (index + 1) % items().length); renderZikr(true, "next");
   }
   function goPrev() {
     window.AzkarAudio.stop();
-    index = (index - 1 + items().length) % items().length; count = 0; renderZikr(true, "prev");
+    moveTo(section, (index - 1 + items().length) % items().length); renderZikr(true, "prev");
   }
   // سحب أفقي بانسيابية على منطقة الذكر: يمينًا للتالي وشمالًا للسابق (اتجاه RTL)،
   // ويتبع المحتوى الإصبع ثم ينزلق أو يرجع بنعومة، بلا تعارض مع العدّ أو التمرير العمودي.
@@ -376,7 +478,8 @@ window.AzkarApp = (function () {
     }
     var frag = document.createDocumentFragment();
     favs.forEach(function (k) {
-      var p = k.split(":"), it = DATA[p[0]].items[Number(p[1])];
+      var p = String(k).split(":");
+      var it = DATA[p[0]] && DATA[p[0]].items[Number(p[1])];
       if (!it) return;
       var li = document.createElement("li");
       var span = document.createElement("span");
@@ -385,7 +488,7 @@ window.AzkarApp = (function () {
       btn.textContent = "فتح";
       btn.addEventListener("click", function () {
         window.AzkarAudio.stop();
-        section = p[0]; index = Number(p[1]); count = 0;
+        moveTo(p[0], Number(p[1])); // يستعيد عدّ الذكر الجزئي إن وجد
         show("main"); renderZikr(true); paintTabs();
       });
       li.appendChild(span); li.appendChild(btn); frag.appendChild(li);
@@ -459,7 +562,9 @@ window.AzkarApp = (function () {
     el.nextArrowBtn.addEventListener("click", goNext);
     el.prevArrowBtn.addEventListener("click", goPrev);
     initZikrSwipe();
-    el.resetBtn.addEventListener("click", function () { count = 0; renderCounter(); });
+    el.resetBtn.addEventListener("click", function () {
+      count = 0; clearPartialCount(section, index); renderCounter();
+    });
     el.resetStatsBtn.addEventListener("click", resetStats);
     el.favBtn.addEventListener("click", toggleFav);
     el.shareBtn.addEventListener("click", shareWhatsApp);
@@ -471,12 +576,15 @@ window.AzkarApp = (function () {
     el.fontUp.addEventListener("click", function () { settings.font = Math.min(2.6, +(settings.font + 0.2).toFixed(1)); applySettings(); });
     el.fontDown.addEventListener("click", function () { settings.font = Math.max(1.1, +(settings.font - 0.2).toFixed(1)); applySettings(); });
     document.addEventListener("keydown", function (e) {
-      if (e.code === "Space" && view === "main" &&
-          !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); increment(); }
+      // Space على زر مركّز يفعّله أصلًا؛ العد هنا فقط بلا عنصر مركّز حتى لا يُعدّ مرتين
+      if (e.code === "Space" && view === "main" && !e.repeat &&
+          (!document.activeElement || document.activeElement === document.body)) {
+        e.preventDefault(); increment();
+      }
     }, { passive: false });
     applySettings();
     if (window.Tasbih) window.Tasbih.init(toast);
-    window.PageRouter.init(function () { applyShow("home"); });
+    window.PageRouter.init(function (direction) { applyShow("home", direction); });
     applyShow("home"); // الواجهة الزجاجية أول ما يفتح البرنامج
     renderZikr(false);
     updateStats();
@@ -495,6 +603,9 @@ window.AzkarApp = (function () {
     if (window.Khatmah) window.Khatmah.init();
     if (window.Kids) window.Kids.init();
     if (window.ShareZikr) window.ShareZikr.init();
+    // تنبيه الأيام البيض ووضع التوفير يعملان من أول فتح، وأوضاع القراءة تُهيأ مع المصحف
+    if (window.FastingTracker) window.FastingTracker.init("fastingBox");
+    if (window.QuranReadingModes) window.QuranReadingModes.init("readingModesBox");
     document.addEventListener("azkar:open-ayah", function () { show("quran"); });
   }
   document.addEventListener("DOMContentLoaded", init);

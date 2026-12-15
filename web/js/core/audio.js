@@ -28,7 +28,7 @@ window.AzkarAudio = (function () {
   var qIndex = 0;
   var playing = false;
   var currentKey = null;     // مفتاح ما يُشغَّل الآن لتمييز الزر
-  var onState = null;        // callback(state) لتحديث الواجهة
+  var stateListeners = [];   // مستمعو حالة الصوت: الواجهة الرئيسية والأدعية المصنفة وغيرهما
   var onTrack = null;        // callback(index) عند بدء كل مقطع (لتمييز الآية)
   var pausedByClose = false; // أوقفناه لأن الواجهة أُغلقت تمامًا، لا لأنها صُغّرت
   var pageClosing = false;   // يمنع بدء مقطع جديد أثناء إغلاق الصفحة
@@ -41,7 +41,22 @@ window.AzkarAudio = (function () {
   }
   function hisnUrl(id) { return "https://www.hisnmuslim.com/audio/ar/" + id + ".mp3"; }
 
-  function emit(state, msg) { if (onState) onState(state, msg, currentKey); }
+  // keyOverride يمرّر مفتاح الصوت الذي توقف فعلًا، لأن stop يصفّر currentKey قبل الإشعار.
+  function emit(state, msg, keyOverride) {
+    var k = keyOverride !== undefined ? keyOverride : currentKey;
+    stateListeners.slice().forEach(function (cb) {
+      try { cb(state, msg, k); } catch (e) {}
+    });
+  }
+  // تسجيل مستمع إضافي بلا إلغاء مستمع الواجهة الرئيسية، ويعيد دالة إلغاء التسجيل.
+  function onState(cb) {
+    if (typeof cb !== "function") return function () {};
+    if (stateListeners.indexOf(cb) === -1) stateListeners.push(cb);
+    return function () {
+      var i = stateListeners.indexOf(cb);
+      if (i !== -1) stateListeners.splice(i, 1);
+    };
+  }
 
   // نية كريم بعد التصحيح: التصغير/الإخفاء لا يوقف الصوت، والإغلاق التام فقط يوقفه.
   // لذلك لا نستمع هنا إلى visibilitychange أو blur أو freeze بقصد الإيقاف.
@@ -68,7 +83,9 @@ window.AzkarAudio = (function () {
       if (typeof MediaMetadata !== "undefined") {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: currentTitle,
-          artist: String(currentKey || "").indexOf("adhan:") === 0 ? "الأذان" : "الشيخ " + reciter.name,
+          artist: String(currentKey || "").indexOf("adhan:") === 0 ? "الأذان" :
+            String(currentKey || "").indexOf("topic-dua:") === 0 ? "تسجيل حصن المسلم (حمد الدريهم)" :
+            "الشيخ " + reciter.name,
           album: "الأذكار والمصحف"
         });
       }
@@ -109,6 +126,9 @@ window.AzkarAudio = (function () {
   }
   window.addEventListener("pagehide", pauseForClose);
   window.addEventListener("beforeunload", pauseForClose);
+  // الرجوع/التقدم بزر الهاتف أو المتصفح تنقّل بين الصفحات فيقف أي صوت،
+  // ومنه الأدعية المصنفة لأنها مسجلة هنا. التصغير لا يطلق popstate فيكمل الصوت.
+  window.addEventListener("popstate", function () { stop(); });
   // إن عادت الصفحة من ذاكرة المتصفح، نبقى متوقفين حتى يضغط المستخدم بنفسه.
   window.addEventListener("pageshow", function () { pageClosing = false; });
 
@@ -152,6 +172,7 @@ window.AzkarAudio = (function () {
     if (parts[0] === "quran") return "سورة رقم " + (parts[1] || "") + " — المصحف الكريم";
     if (parts[0] === "hifz") return "وضع الحفظ والتسميع";
     if (parts[0] === "adhan") return "الأذان";
+    if (parts[0] === "topic-dua") return "أدعية مصنفة";
     return "الأذكار والمصحف";
   }
 
@@ -174,10 +195,11 @@ window.AzkarAudio = (function () {
   }
 
   function stop() {
+    var stoppedKey = currentKey;
     if (audio) { try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch (e) {} }
     queue = []; qIndex = 0; playing = false; pausedByClose = false; currentKey = null; onTrack = null; currentTitle = "الأذكار والمصحف"; updateMediaSession("none");
     try { localStorage.removeItem(CLOSE_STATE_KEY); } catch (e) {}
-    emit("stopped");
+    emit("stopped", null, stoppedKey);
   }
 
   // تشغيل ذكر من البيانات: قرآني بصوت القارئ، وغيره بتسجيل حصن المسلم
@@ -220,6 +242,6 @@ window.AzkarAudio = (function () {
     pausedByClose: function () { return pausedByClose; },
     pauseForClose: pauseForClose,
     currentKey: function () { return currentKey; },
-    onState: function (cb) { onState = cb; }
+    onState: onState
   };
 })();

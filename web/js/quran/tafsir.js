@@ -23,10 +23,21 @@ window.Tafsir = (function () {
     return (window.SURAHS && window.SURAHS[n - 1]) ? window.SURAHS[n - 1].name : String(n);
   }
 
+  function isComplete(data, n) {
+    if (!Array.isArray(data) || !data.length) return false;
+    var meta = window.SURAHS && window.SURAHS[n - 1];
+    if (meta && data.length !== meta.ayahs) return false;
+    for (var i = 0; i < data.length; i++) {
+      if (!data[i] || data[i].n !== i + 1 ||
+          typeof data[i].text !== "string" || !data[i].text.trim()) return false;
+    }
+    return true;
+  }
   function loadCache(n) {
     try {
       var v = JSON.parse(localStorage.getItem(CACHE_PREFIX + n) || "null");
-      if (v && v.length && typeof v[0].text === "string") return v;
+      if (isComplete(v, n)) return v;
+      if (v) localStorage.removeItem(CACHE_PREFIX + n); // ناقص لا يُعامل كمكتمل
     } catch (e) {}
     return null;
   }
@@ -38,7 +49,10 @@ window.Tafsir = (function () {
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (j) {
         if (!j || !j.data || !j.data.ayahs || !j.data.ayahs.length) throw new Error("bad response");
-        var data = j.data.ayahs.map(function (a) { return { n: a.numberInSurah, text: a.text }; });
+        var data = j.data.ayahs.map(function (a) {
+          return { n: a && a.numberInSurah, text: a && a.text };
+        });
+        if (!isComplete(data, n)) throw new Error("incomplete tafsir " + n);
         try { localStorage.setItem(CACHE_PREFIX + n, JSON.stringify(data)); } catch (e) {}
         return data;
       })

@@ -139,6 +139,21 @@
     return !!dndWindow(nowMs, scheduleRows, settings);
   }
 
+  function hijriOf(date) {
+    try {
+      var parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",
+        { day: "numeric", month: "numeric" }).formatToParts(date);
+      var m = {};
+      parts.forEach(function (x) { m[x.type] = Number(x.value); });
+      return m.month ? m : null;
+    } catch (e) { return null; }
+  }
+  function fastForbidden(date) {
+    var h = hijriOf(date);
+    return !!h && (h.month === 9 || (h.month === 10 && h.day === 1) ||
+      (h.month === 12 && h.day >= 10 && h.day <= 13));
+  }
+
   // أحداث يوم محلي واحد (دالة نقية قابلة للاختبار). scheduleRows لصلوات ذلك اليوم فقط.
   function buildEventsForDate(day, settings, scheduleRows) {
     var s = normalizeSettings(settings);
@@ -147,7 +162,9 @@
     var dow = day.getDay(); // 0 الأحد ... 5 الجمعة
     var key = dateKey(day);
 
-    if (s.fast.enabled && s.fast.evening && (dow === 0 || dow === 3)) {
+    var tomorrowDate = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+    if (s.fast.enabled && s.fast.evening && (dow === 0 || dow === 3) &&
+        !fastForbidden(tomorrowDate)) {
       var tomorrow = dow === 0 ? "الاثنين" : "الخميس";
       events.push({
         id: "fast-evening:" + key, kind: "fast-evening", at: atTime(day, s.fast.eveningTime),
@@ -155,7 +172,8 @@
         body: "غدًا " + tomorrow + "، وهو من أيام صيام السنة. إن نويت الصيام فجهّز سحورك، تقبل الله منك."
       });
     }
-    if (s.fast.enabled && s.fast.morning && (dow === 1 || dow === 4)) {
+    if (s.fast.enabled && s.fast.morning && (dow === 1 || dow === 4) &&
+        !fastForbidden(day)) {
       events.push({
         id: "fast-morning:" + key, kind: "fast-morning", at: atTime(day, s.fast.morningTime),
         title: STRINGS.fastMorningTitle,

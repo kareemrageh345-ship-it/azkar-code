@@ -13,16 +13,18 @@ window.Tasbih = (function () {
   function loadState() {
     var saved = {};
     try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) saved = {};
     // ترحيل الحالة القديمة التي كانت تحفظ النص والهدف والعد فقط.
     return {
-      id: saved.id || "subhanallah",
-      text: saved.text || "سُبْحَانَ اللَّهِ",
-      source: saved.source || "",
-      audio: saved.audio || null,
-      category: saved.category || "all",
-      target: saved.target === 0 ? 0 : Math.max(1, Number(saved.target) || 100),
-      count: Math.max(0, Number(saved.count) || 0),
-      customText: saved.customText || ""
+      id: typeof saved.id === "string" ? saved.id : "subhanallah",
+      text: typeof saved.text === "string" && saved.text ? saved.text : "سُبْحَانَ اللَّهِ",
+      source: typeof saved.source === "string" ? saved.source : "",
+      audio: null, // الصوت من بيانات الذكر المعروف فقط، لا من قيمة مستوردة
+      category: typeof saved.category === "string" ? saved.category : "all",
+      target: saved.target === 0 ? 0 :
+        Math.min(100000, Math.max(1, Math.floor(Number(saved.target)) || 100)),
+      count: Math.min(1000000, Math.max(0, Math.floor(Number(saved.count)) || 0)),
+      customText: typeof saved.customText === "string" ? saved.customText : ""
     };
   }
   function save() {

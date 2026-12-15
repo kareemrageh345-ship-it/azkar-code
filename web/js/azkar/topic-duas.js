@@ -1,5 +1,7 @@
 // أدعية مصنفة بالموضوع: رزق، شفاء، سفر، هم وحزن، زواج وذرية، والدين، علم، مغفرة.
-// ملف مستقل: window.TopicDuas.init("topicDuasHost") يبني الواجهة داخل الحاوية.
+// window.TopicDuas.init("topicDuasHost") يبني الواجهة داخل الحاوية،
+// والصوت مسجل في مدير الصوت الموحد window.AzkarAudio (لا مشغّل مستقل)،
+// فيقف عند التنقل/الرجوع/إغلاق الصفحة كباقي الأصوات، ويكمل عند التصغير فقط.
 // البيانات أولًا منفصلة عن منطق العرض، ولكل دعاء مصدره من القرآن أو السنة بلا درجات مخترعة.
 // الصوت فقط حيث ثبت تسجيل «حصن المسلم» مطابق للنص نفسه (نفس أرقام التسجيلات
 // المستعملة والمتحقق منها أصلًا في data.js/extra-data.js، وتُبنى روابطها مثل audio.js)؛
@@ -109,6 +111,10 @@
     return out;
   }
 
+  // تنظيف تهيئة سابقة عند إعادة init: إلغاء مستمع الحالة وإيقاف صوتنا فقط.
+  var activeCleanup = null;
+  var activeStopAudio = null;
+
   // ---------- العرض: يبني الواجهة داخل الحاوية المطلوبة فقط ----------
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -122,19 +128,41 @@
     if (!host) return false;
     host.textContent = "";
     var activeCat = "all";
-    // مشغّل واحد لكل القسم: تشغيل دعاء يوقف ما قبله، والضغط ثانية يوقف.
-    var player = new Audio();
+    if (activeCleanup) activeCleanup();
+    // لا مشغّل خاص هنا: التشغيل عبر AzkarAudio.playQueue بمفتاح topic-dua:...
+    // فيخضع لقاعدة الصوت نفسها: تصغير يكمل، تنقل/رجوع/إغلاق كامل يقف ولا يستأنف تلقائيًا.
     var playingBtn = null;
-    function stopAudio() {
-      player.pause(); player.removeAttribute("src");
+    var playingKey = null;
+    function audioKey(cat, item) { return "topic-dua:" + cat.id + ":" + item.hisn; }
+    function resetBtn() {
       if (playingBtn) playingBtn.textContent = "🔊 استمع";
-      playingBtn = null;
+      playingBtn = null; playingKey = null;
     }
-    player.addEventListener("ended", stopAudio);
-    player.addEventListener("error", function () {
-      if (playingBtn) playingBtn.textContent = "تعذر تشغيل الصوت";
-      playingBtn = null;
-    });
+    function stopAudio() {
+      // نوقف صوت الأدعية المصنفة فقط، ولا نمس صوتًا آخر (أذان/مصحف) في المدير.
+      if (global.AzkarAudio && playingKey &&
+          global.AzkarAudio.currentKey() === playingKey) {
+        global.AzkarAudio.stop(); // يشعرنا بـ stopped فيعيد الزر لحالته
+      } else resetBtn();
+    }
+    function onAudioState(state, msg, key) {
+      if (!playingKey || key !== playingKey) return;
+      if (state === "playing" && playingBtn) playingBtn.textContent = "⏸️ إيقاف مؤقت";
+      else if (state === "paused" && playingBtn) playingBtn.textContent = "▶️ استئناف";
+      else if (state === "loading" && playingBtn) playingBtn.textContent = "⏳ جارٍ التحميل…";
+      else if (state === "error") {
+        if (playingBtn) playingBtn.textContent = "تعذر تشغيل الصوت";
+        playingBtn = null; playingKey = null;
+      } else if (state === "ended" || state === "stopped") resetBtn();
+    }
+    var unsubscribe = global.AzkarAudio && global.AzkarAudio.onState ?
+      global.AzkarAudio.onState(onAudioState) : null;
+    activeStopAudio = stopAudio;
+    activeCleanup = function () {
+      stopAudio();
+      if (typeof unsubscribe === "function") unsubscribe();
+      if (activeStopAudio === stopAudio) activeStopAudio = null;
+    };
 
     var wrap = el("div", "fa-wrap");
     wrap.appendChild(el("h2", null, "أدعية مصنفة"));
@@ -199,15 +227,26 @@
           var audioBtn = el("button", null, "🔊 استمع");
           audioBtn.type = "button";
           audioBtn.addEventListener("click", function () {
-            if (playingBtn === audioBtn) { stopAudio(); return; }
-            stopAudio();
-            playingBtn = audioBtn;
-            audioBtn.textContent = "⏹ إيقاف";
-            player.src = hisnUrl(entry.item.hisn);
-            var promise = player.play();
-            if (promise && promise.catch) promise.catch(function () {
-              audioBtn.textContent = "تعذر تشغيل الصوت"; playingBtn = null;
-            });
+            if (!global.AzkarAudio || !global.AzkarAudio.playQueue) {
+              audioBtn.textContent = "تعذر تشغيل الصوت";
+              return;
+            }
+            var key = audioKey(entry.cat, entry.item);
+            var same = playingKey === key &&
+              global.AzkarAudio.currentKey() === key;
+            var wasPlaying = same && global.AzkarAudio.isPlaying();
+            // نثبّت الزر/المفتاح قبل التشغيل حتى تصلنا إشعارات الحالة لهذا الدعاء،
+            // والمدير نفسه يوقف أي صوت سابق. الضغط ثانية: إيقاف مؤقت/استئناف كباقي الأصوات.
+            playingBtn = audioBtn; playingKey = key;
+            var ok = global.AzkarAudio.playQueue(
+              [hisnUrl(entry.item.hisn)], key, null, "دعاء " + entry.cat.title);
+            if (!ok) {
+              audioBtn.textContent = "تعذر تشغيل الصوت";
+              playingBtn = null; playingKey = null;
+              return;
+            }
+            if (same) audioBtn.textContent = wasPlaying ? "▶️ استئناف" : "⏸️ إيقاف مؤقت";
+            // دعاء جديد: إشعار loading من المدير ضبط نص الزر، وplaying يحدّثه بعدها.
           });
           actions.appendChild(audioBtn);
         }
@@ -235,6 +274,8 @@
 
   global.TopicDuas = {
     init: init,
+    // إيقاف صوت الأدعية المصنفة الحالي فقط إن وجد (للتنقلات التي لا تمر بالمدير).
+    stopAudio: function () { if (activeStopAudio) activeStopAudio(); },
     CATEGORIES: CATEGORIES,
     count: allItems().length,
     _normalize: normalize,

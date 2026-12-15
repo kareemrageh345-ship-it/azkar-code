@@ -61,9 +61,14 @@ window.Mosques = (function () {
   function parseElements(elements, lat, lon) {
     var seen = {};
     var list = [];
-    (elements || []).forEach(function (e) {
-      var point = e.center || e; // المباني تأتي بمركزها، والنقاط بإحداثياتها مباشرة
-      if (!isFinite(point.lat) || !isFinite(point.lon)) return;
+    (Array.isArray(elements) ? elements : []).forEach(function (e) {
+      if (!e || typeof e !== "object") return;
+      var point = e.center || e;
+      point = { lat: Number(point.lat), lon: Number(point.lon) };
+      if (!isFinite(point.lat) || !isFinite(point.lon) ||
+          Math.abs(point.lat) > 90 || Math.abs(point.lon) > 180) return;
+      if (["node", "way", "relation"].indexOf(e.type) === -1 ||
+          !/^\d+$/.test(String(e.id))) return;
       var key = e.type + "/" + e.id;
       var coordKey = point.lat.toFixed(5) + "," + point.lon.toFixed(5);
       if (seen[key] || seen[coordKey]) return;
@@ -73,7 +78,8 @@ window.Mosques = (function () {
       list.push({
         id: e.id,
         type: e.type,
-        name: tags["name:ar"] || tags.name || tags["name:en"] || "مسجد (بلا اسم في الخريطة)",
+        name: String(tags["name:ar"] || tags.name || tags["name:en"] ||
+          "مسجد (بلا اسم في الخريطة)"),
         lat: point.lat,
         lon: point.lon,
         distance: haversine(lat, lon, point.lat, point.lon),

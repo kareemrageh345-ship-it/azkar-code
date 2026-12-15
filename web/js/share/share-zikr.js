@@ -101,11 +101,17 @@ window.ShareZikr = (function () {
 
     // نص الذكر: تصغير الخط تدريجيًا حتى يتسع في المنطقة الوسطى
     var maxWidth = S - 220, maxHeight = 520, size = 76, lines = [];
-    while (size >= 36) {
+    while (size >= 24) {
       ctx.font = "700 " + size + "px 'Segoe UI', Tahoma, Arial, sans-serif";
       lines = wrapText(item.text, maxWidth, function (t) { return ctx.measureText(t).width; });
       if (lines.length * size * 1.75 <= maxHeight) break;
-      size -= 6;
+      size -= 4;
+    }
+    // أطول ذكر لا يفيض أبدًا: اختصار واضح بعلامة بدل تداخل مع المصدر
+    var maxLines = Math.max(1, Math.floor(maxHeight / (size * 1.75)));
+    if (lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      lines[maxLines - 1] = lines[maxLines - 1] + " …";
     }
     ctx.fillStyle = "#ffffff";
     var lineHeight = size * 1.75;
@@ -114,8 +120,13 @@ window.ShareZikr = (function () {
 
     if (item.source) {
       ctx.fillStyle = "#d9f2e4";
-      ctx.font = "400 40px 'Segoe UI', Tahoma, Arial, sans-serif";
-      ctx.fillText("المصدر: " + item.source, S / 2, 880);
+      var srcSize = 40, srcText = "المصدر: " + item.source;
+      while (srcSize > 22) {
+        ctx.font = "400 " + srcSize + "px 'Segoe UI', Tahoma, Arial, sans-serif";
+        if (ctx.measureText(srcText).width <= S - 160) break;
+        srcSize -= 3;
+      }
+      ctx.fillText(srcText, S / 2, 880);
     }
     ctx.fillStyle = "rgba(255,233,184,0.9)";
     ctx.font = "600 38px 'Segoe UI', Tahoma, Arial, sans-serif";

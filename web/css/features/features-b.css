@@ -18,7 +18,7 @@
   transition: transform .18s var(--ease, ease), background-color .25s ease;
 }
 .fb-btn:active { transform: scale(.97); }
-.fb-btn-on { background: var(--accent, #2e7d4f); color: #fff; border-color: var(--accent, #2e7d4f); }
+.fb-btn-on { background: var(--accent, #2e7d4f); color: var(--on-accent, #fff); border-color: var(--accent, #2e7d4f); }
 .fb-btn-small { padding: 5px 10px; font-size: .85rem; border-radius: 10px; white-space: nowrap; }
 
 /* بطاقات العدّادات والإحصائيات */
@@ -70,9 +70,11 @@
 }
 .fb-chip:active { transform: scale(.96); }
 .fb-chip-on { color: #fff; border-color: transparent; font-weight: 700; }
+.fb-chip-ontime.fb-chip-on { color: var(--on-accent, #fff); }
+.fb-chip-none.fb-chip-on { color: var(--card, #fff); }
 .fb-chip-ontime.fb-chip-on { background: var(--accent, #2e7d4f); }
 .fb-chip-jamaah.fb-chip-on { background: #1565c0; }
-.fb-chip-qada.fb-chip-on { background: #b26a00; }
+.fb-chip-qada.fb-chip-on { background: #9c5c00; }
 .fb-chip-none.fb-chip-on { background: var(--muted, #6b7a6e); }
 
 .fb-history-row {
@@ -88,9 +90,9 @@
   border: 1px solid var(--border, #e2eae1); color: var(--muted, #6b7a6e);
   background: var(--card, #fff); white-space: nowrap;
 }
-.fb-dot-ontime { background: var(--accent, #2e7d4f); border-color: transparent; color: #fff; }
+.fb-dot-ontime { background: var(--accent, #2e7d4f); border-color: transparent; color: var(--on-accent, #fff); }
 .fb-dot-jamaah { background: #1565c0; border-color: transparent; color: #fff; }
-.fb-dot-qada { background: #b26a00; border-color: transparent; color: #fff; }
+.fb-dot-qada { background: #9c5c00; border-color: transparent; color: #fff; }
 
 /* التقويم الهجري */
 .fb-year-nav { justify-content: center; }
@@ -148,16 +150,16 @@
 .fb-cal-day b { font-size: 1.05rem; line-height: 1.3; }
 .fb-cal-greg { font-size: .68rem; line-height: 1.3; }
 .fb-cal-today {
-  background: var(--accent, #2e7d4f); border-color: var(--accent, #2e7d4f); color: #fff;
+  background: var(--accent, #2e7d4f); border-color: var(--accent, #2e7d4f); color: var(--on-accent, #fff);
 }
-.fb-cal-today .fb-cal-greg { color: rgba(255, 255, 255, .85); }
+.fb-cal-today .fb-cal-greg { color: var(--on-accent, #fff); }
 .fb-cal-occasion { border-color: var(--accent, #2e7d4f); background: var(--accent-soft, #e3f1e7); }
 .fb-cal-today.fb-cal-occasion { background: var(--accent, #2e7d4f); }
 .fb-cal-tag {
   font-size: .6rem; line-height: 1.35; color: var(--accent, #2e7d4f);
   font-weight: 700; padding: 0 2px;
 }
-.fb-cal-today .fb-cal-tag { color: #fff; }
+.fb-cal-today .fb-cal-tag { color: var(--on-accent, #fff); }
 
 .fb-occasions { display: flex; flex-direction: column; }
 .fb-occasion-row {

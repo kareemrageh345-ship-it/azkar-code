@@ -9,14 +9,14 @@ window.Kids = (function () {
   var toastFn = function (m) { if (window.AzkarApp && window.AzkarApp.toast) window.AzkarApp.toast(m); };
 
   var ITEMS = [
-    { text: "سُبْحَانَ الله", hint: "ننزّه الله عن كل نقص", icon: "🌿", target: 33, color: "#2e9e6b" },
-    { text: "الْحَمْدُ لِلَّه", hint: "نشكر الله على نعمه", icon: "💛", target: 33, color: "#e0a100" },
-    { text: "اللهُ أَكْبَر", hint: "الله أكبر من كل شيء", icon: "🌙", target: 33, color: "#5b6ee1" },
-    { text: "لَا إِلَهَ إِلَّا الله", hint: "أفضل الذكر", icon: "☀️", target: 10, color: "#e17055" },
+    { text: "سُبْحَانَ الله", hint: "ننزّه الله عن كل نقص", icon: "🌿", target: 33, color: "#1e7a4f" },
+    { text: "الْحَمْدُ لِلَّه", hint: "نشكر الله على نعمه", icon: "💛", target: 33, color: "#9a6b00" },
+    { text: "اللهُ أَكْبَر", hint: "الله أكبر من كل شيء", icon: "🌙", target: 33, color: "#4a5ac8" },
+    { text: "لَا إِلَهَ إِلَّا الله", hint: "أفضل الذكر", icon: "☀️", target: 10, color: "#c24e32" },
     { text: "أَسْتَغْفِرُ الله", hint: "نطلب من الله المغفرة", icon: "🤲", target: 33, color: "#8e5bb5" },
-    { text: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّد", hint: "نصلّي على نبينا ﷺ", icon: "🕌", target: 10, color: "#1f8a8a" },
-    { text: "بِسْمِ الله", hint: "نقولها قبل الأكل والشرب", icon: "🍎", target: 10, color: "#d94f70" },
-    { text: "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا", hint: "نقولها بعد الأكل", icon: "🍽️", target: 10, color: "#c97b1e" },
+    { text: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّد", hint: "نصلّي على نبينا ﷺ", icon: "🕌", target: 10, color: "#177070" },
+    { text: "بِسْمِ الله", hint: "نقولها قبل الأكل والشرب", icon: "🍎", target: 10, color: "#c23a5c" },
+    { text: "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا", hint: "نقولها بعد الأكل", icon: "🍽️", target: 10, color: "#9a5a12" },
     { text: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا", hint: "دعاء قبل النوم", icon: "⭐", target: 10, color: "#3d5a99" }
   ];
 

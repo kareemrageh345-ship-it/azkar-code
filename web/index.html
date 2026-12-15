@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/features/features-b.css">
 <link rel="stylesheet" href="css/features/features-c.css">
 <link rel="stylesheet" href="css/features/features-d.css">
+<link rel="stylesheet" href="css/features/features-e.css">
 </head>
 <body>
 <header>
@@ -164,6 +165,7 @@
         </div>
         <p id="hifzStatus" class="muted small" role="status"></p>
       </div>
+      <div id="readingModesBox"></div>
       <div id="tafsirBox" class="sub-panel" hidden></div>
       <p id="ayahs" class="ayahs"></p>
     </div>
@@ -235,6 +237,9 @@
 
   <!-- العبادة والمتابعة: صلوات ورمضان وتقويم وتنبيهات ذكية -->
   <section id="view-worship" class="view">
+    <div class="card" id="dailyWirdBox"></div>
+    <div class="card" id="fastingBox"></div>
+    <div class="card" id="monthlyPrayerBox"></div>
     <div class="card" id="prayerTrackerBox"></div>
     <div class="card" id="ramadanBox"></div>
     <div class="card" id="hijriCalendarBox"></div>
@@ -243,6 +248,7 @@
 
   <!-- الأدوات الإسلامية -->
   <section id="view-tools" class="view">
+    <div class="card" id="dateConverterBox"></div>
     <div class="card" id="names99Host"></div>
     <div class="card" id="zakatHost"></div>
     <div class="card" id="mosquesBox"></div>
@@ -251,6 +257,7 @@
 
   <!-- المكتبة والبحث -->
   <section id="view-library" class="view">
+    <div class="card" id="quickSearchBox"></div>
     <div class="card" id="quranSearchBox"></div>
     <div class="card" id="topicDuasHost"></div>
     <div class="card" id="storiesBox"></div>
@@ -330,6 +337,7 @@
         <button id="duaAfterAdhanBtn">🤲 دعاء بعد الأذان</button>
       </div>
       <div id="duaAfterAdhan" class="sub-panel" hidden></div>
+      <div id="adhanPerPrayer"></div>
       <p id="adhanStatus" class="muted small" role="status"></p>
       <p class="muted small">أصوات الأذان من مكتبة Aladhan. التشغيل التلقائي في المتصفح قد يتطلب تفاعلًا أولًا مع الصفحة وأن تبقى مفتوحة، فهو ليس كتطبيق أصلي يعمل والهاتف مقفل.</p>
     </div>
@@ -382,6 +390,10 @@
       <ul id="favList" class="list"></ul>
     </div>
 
+    <div class="card" id="backupBox"></div>
+
+    <div class="card" id="powerSaverBox"></div>
+
     <div class="card credits">
       <h3>المصادر</h3>
       <p class="muted small">
@@ -432,11 +444,20 @@
 <script src="js/share/share-card.js"></script>
 <script src="js/ui/accessibility.js"></script>
 <script src="js/ui/scroll-memory.js"></script>
+<script src="js/calendar/date-converter.js"></script>
+<script src="js/worship/daily-wird.js"></script>
+<script src="js/worship/fasting-tracker.js"></script>
+<script src="js/prayer/monthly-prayer.js"></script>
+<script src="js/tools/backup.js"></script>
+<script src="js/ui/power-saver.js"></script>
+<script src="js/ui/quick-search.js"></script>
+<script src="js/quran/reading-modes.js"></script>
 <script src="js/ui/router.js"></script>
 <script src="js/core/app.js"></script>
 <script src="js/ui/themes.js"></script>
 <script src="js/ui/i18n-translations.js"></script>
 <script src="js/ui/i18n-new-phrases.js"></script>
+<script src="js/ui/i18n-plus-phrases.js"></script>
 <script src="js/ui/i18n.js"></script>
 </body>
 </html>

@@ -22,6 +22,8 @@ window.Quran = (function () {
     var box = $("quranResume"); if (!box) return;
     var p = loadPos();
     if (p && surahMeta(p.surah)) {
+      p.ayah = Math.min(surahMeta(p.surah).ayahs,
+        Math.max(1, Math.floor(Number(p.ayah)) || 1));
       box.hidden = false;
       box.textContent = "📖 أكمل من حيث توقفت: سورة " + surahMeta(p.surah).name + " — الآية " + p.ayah;
       box.onclick = function () { openSurah(p.surah, p.ayah); };
@@ -54,31 +56,68 @@ window.Quran = (function () {
     list.appendChild(frag);
   }
 
+  // عدد آيات السورة المتوقع من قائمة السور المحلية (js/quran/surahs-data.js)
+  function expectedAyahCount(n) {
+    var meta = window.SURAHS && window.SURAHS[n - 1];
+    var count = meta ? Number(meta.ayahs) : 0;
+    return count > 0 ? count : 0;
+  }
+
+  // اكتمال نص سورة: العدد يطابق المتوقع تمامًا، والترقيم متسلسل 1..العدد،
+  // وكل آية لها نص غير فارغ. كاش ناقص/مبتور (انقطع حفظه أو تلف) لا يُستعمل أبدًا،
+  // لأنه كان يفتح سورة ناقصة ويكسر الذهاب لآية بعد القطع ووضع الحفظ.
+  // إن غاب العدد المتوقع (قائمة السور غير محمّلة) نكتفي بالتسلسل وعدم الفراغ
+  // حتى لا نكسر الفتح، مع أن openSurah نفسها تعتمد على القائمة أصلًا.
+  function isCompleteSurah(data, n) {
+    if (!Array.isArray(data) || !data.length) return false;
+    var expected = expectedAyahCount(n);
+    if (expected && data.length !== expected) return false;
+    for (var i = 0; i < data.length; i++) {
+      var a = data[i];
+      if (!a || a.n !== i + 1 || typeof a.text !== "string" || !a.text.trim()) return false;
+    }
+    return true;
+  }
+
   function fetchSurah(n) {
     try {
       var cached = localStorage.getItem(CACHE_PREFIX + n);
-      if (cached) return Promise.resolve(JSON.parse(cached));
+      if (cached) {
+        var parsed = null;
+        try { parsed = JSON.parse(cached); } catch (e) { parsed = null; }
+        if (isCompleteSurah(parsed, n)) return Promise.resolve(parsed);
+        // كاش ناقص/تالف: احذفه وأعد الجلب من الخدمة بدل عرض سورة مبتورة
+        try { localStorage.removeItem(CACHE_PREFIX + n); } catch (e) {}
+      }
     } catch (e) {}
     return fetch("https://api.alquran.cloud/v1/surah/" + n + "/quran-uthmani")
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (j) {
-        if (!j || !j.data || !j.data.ayahs) throw new Error("bad response");
+        if (!j || !j.data || !Array.isArray(j.data.ayahs)) throw new Error("bad response");
         var data = j.data.ayahs.map(function (a) {
-          return { n: a.numberInSurah, text: a.text };
+          return { n: a && a.numberInSurah, text: a && a.text };
         });
+        // لا نحفظ ولا نعرض نصًا ناقصًا: رفضه يجعل openSurah تعرض رسالة تعذّر
+        // الجلب المعتادة ويبقى الباب مفتوحًا لإعادة المحاولة، بدل تسميم الكاش
+        if (!isCompleteSurah(data, n)) throw new Error("incomplete surah " + n);
         try { localStorage.setItem(CACHE_PREFIX + n, JSON.stringify(data)); } catch (e) {}
         return data;
       });
   }
 
   function openSurah(n, gotoAyah) {
+    n = Math.floor(Number(n));
+    var meta = surahMeta(n);
+    if (!meta) return; // موضع/علامة مستوردة تالفة لا تكسر المصحف
+    gotoAyah = Math.min(meta.ayahs, Math.max(1, Math.floor(Number(gotoAyah)) || 1));
     var yAtPress = window.ScrollMemory ? window.ScrollMemory.currentY() : 0;
     current = n;
-    var meta = surahMeta(n);
+    ayahs = []; // لا تشغيل لآيات السورة السابقة أثناء تحميل الجديدة
     // السورة صفحة متداخلة: الرجوع منها خطوة لقائمة السور، بزر الرجوع أو سحب الحافة أو زر الهاتف
     if (window.PageRouter) window.PageRouter.pushNested("quran:surah:" + n, "سورة " + meta.name,
       function () { $("surahListWrap").hidden = true; $("surahView").hidden = false; },
       function () {
+        current = null; ayahs = []; // رد متأخر بعد الرجوع لا يعيد عرض السورة
         window.AzkarAudio.stop(); highlight(null);
         $("surahView").hidden = true; $("surahListWrap").hidden = false; renderResume();
       });
@@ -144,6 +183,8 @@ window.Quran = (function () {
     });
     box.textContent = "";
     box.appendChild(frag);
+    // أوضاع القراءة (آية آية/تركيز/تباعد) تُطبق على العرض الجديد فورًا
+    if (window.QuranReadingModes) window.QuranReadingModes.apply();
   }
 
   function highlight(ayahNum) {
@@ -154,7 +195,10 @@ window.Quran = (function () {
     var el = box.querySelector('[data-ayah="' + ayahNum + '"]');
     if (el) {
       el.classList.add("playing");
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      // التمرير التلقائي اختيار المستخدم في أوضاع القراءة
+      if (!window.QuranReadingModes || window.QuranReadingModes.autoScroll()) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     }
   }
 
@@ -223,5 +267,9 @@ window.Quran = (function () {
   return { init: init, openSurah: openSurah, highlight: highlight, playRange: playRange,
            playFrom: playFrom,
            current: function () { return current; },
-           ayahs: function () { return ayahs.slice(); } };
+           ayahs: function () { return ayahs.slice(); },
+           // للاختبار في Node فقط
+           _isCompleteSurah: isCompleteSurah,
+           _expectedAyahCount: expectedAyahCount,
+           _fetchSurah: fetchSurah };
 })();

@@ -110,9 +110,18 @@ window.Prayer = (function () {
   function loadSaved() {
     try {
       var place = JSON.parse(localStorage.getItem(PLACE_KEY) || "null");
-      if (place && (place.type === "coords" || place.type === "city")) state.place = place;
+      if (place && place.type === "coords" && isFinite(Number(place.lat)) &&
+          isFinite(Number(place.lon)) && Math.abs(Number(place.lat)) <= 90 &&
+          Math.abs(Number(place.lon)) <= 180) {
+        state.place = { type: "coords", lat: Number(place.lat), lon: Number(place.lon) };
+      } else if (place && place.type === "city" && typeof place.city === "string" && place.city) {
+        state.place = { type: "city", city: place.city,
+          country: typeof place.country === "string" ? place.country : "" };
+      }
       var c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-      if (c && c.timings) {
+      if (c && c.timings && typeof c.timings === "object" &&
+          typeof c.dateISO === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.dateISO) &&
+          ORDER.every(function (k) { return cleanTime(c.timings[k]); })) {
         state.timings = c.timings; state.label = c.label || "";
         state.timezone = c.timezone || null; state.method = c.method || null;
         state.dateISO = c.dateISO || null; state.fetchedAt = c.fetchedAt || null;
@@ -121,7 +130,7 @@ window.Prayer = (function () {
       // توافق مع كاش النسخة القديمة ومكان المدينة القديم
       if (!state.place) {
         var city = JSON.parse(localStorage.getItem("azkar_city") || "null");
-        if (city && city.city) state.place = { type: "city", city: city.city, country: city.country || "" };
+        if (city && typeof city.city === "string" && city.city) state.place = { type: "city", city: city.city, country: city.country || "" };
       }
     } catch (e) {}
   }
@@ -270,9 +279,10 @@ window.Prayer = (function () {
   }
 
   // الجلب الرئيسي: يحدّث الحالة والواجهة والكاش، ويرجع Promise<boolean>
+  var pendingRefresh = false;
   function refresh(reason) {
     if (!state.place) return Promise.resolve(false);
-    if (state.fetching) return Promise.resolve(false);
+    if (state.fetching) { pendingRefresh = true; return Promise.resolve(false); }
     if (!navigator.onLine) {
       setStatus("غير متصل بالإنترنت — تُعرض آخر مواقيت محفوظة، وستتحدث فور عودة الاتصال.");
       return Promise.resolve(false);
@@ -281,6 +291,7 @@ window.Prayer = (function () {
     setStatus("جارٍ تحديث المواقيت…");
     var place = state.place;
     var iso = dateISOInTz(state.timezone);
+    var reqIso = iso;
     return fetchTimings(place, iso).then(function (res) {
       // لو المنطقة الزمنية الحقيقية للمكان مختلفة عن التخمين، أعد الجلب بطريقة حسابها عند الاختيار التلقائي
       var savedMethod = null;
@@ -288,14 +299,15 @@ window.Prayer = (function () {
       var auto = !savedMethod || savedMethod === "auto";
       if (auto && res.timezone && TZ_METHOD[res.timezone] && TZ_METHOD[res.timezone] !== res.method) {
         state.timezone = res.timezone;
-        return fetchTimings(place, dateISOInTz(res.timezone));
+        reqIso = dateISOInTz(res.timezone);
+        return fetchTimings(place, reqIso);
       }
       return res;
     }).then(function (res) {
       state.timings = res.timings;
       state.timezone = res.timezone || state.timezone;
       state.method = res.method;
-      state.dateISO = dateISOInTz(state.timezone);
+      state.dateISO = reqIso; // تاريخ الطلب نفسه لا تاريخ لحظة الرد
       state.label = placeLabel(place);
       state.fetchedAt = Date.now();
       state.lastFetchAt = Date.now();
@@ -318,7 +330,12 @@ window.Prayer = (function () {
         setStatus("");
       }
       return false;
-    }).then(function (ok) { state.fetching = false; return ok; });
+    }).then(function (ok) {
+      state.fetching = false;
+      // تغيّر المكان/الطريقة أثناء الجلب: أعد الجلب بالاختيار الجديد بدل عرض القديم
+      if (pendingRefresh) { pendingRefresh = false; return refresh("pending"); }
+      return ok;
+    });
   }
 
   var tomorrowFetching = false;

@@ -46,7 +46,10 @@ window.PageRouter = (function () {
   // فتح صفحة جديدة: تُحفظ في المكدس وفي تاريخ المتصفح ليعمل زر رجوع الهاتف.
   function navigate(id, title, apply) {
     var page = { id: id, title: title || "", apply: apply };
-    if (current() && current().id === id) { applyPage(page, "forward"); return page; }
+    if (current() && current().id === id) {
+      stack[stack.length - 1] = page; // لا تبقى apply قديمة تعود لاحقًا
+      applyPage(page, "forward"); return page;
+    }
     stack.push(page);
     try { history.pushState({ azkarPage: id, depth: stack.length }, "", "#" + encodeURIComponent(id)); } catch (e) {}
     applyPage(page, "forward");
@@ -73,6 +76,17 @@ window.PageRouter = (function () {
     setTimeout(function () { if (suppressPop) { suppressPop = false; stepBack(); } }, 350);
     return true;
   }
+  // الرئيسية قاعدة المكدس: تفريغ كل ما فوقها دفعة واحدة مع إغلاق المتداخل بترتيبه
+  function goHome() {
+    if (stack.length <= 1) return false;
+    while (stack.length > 1) {
+      var leaving = stack.pop();
+      if (leaving.onBack) leaving.onBack();
+    }
+    try { history.pushState({ azkarPage: "home", depth: 1 }, "", "#home"); } catch (e) {}
+    applyPage(current(), "back");
+    return true;
+  }
   function stepBack() {
     if (stack.length <= 1) return;
     var leaving = stack.pop();
@@ -92,12 +106,13 @@ window.PageRouter = (function () {
 
   // سحب من حافة الشاشة للرجوع بانسيابية، مثل تطبيقات الهاتف.
   function initEdgeSwipe() {
-    var startX = 0, startY = 0, dx = 0, dragging = false, fromEdge = false;
+    var startX = 0, startY = 0, dx = 0, dragging = false, fromEdge = false, edgeSide = 0;
     var main = document.querySelector("main");
     document.addEventListener("pointerdown", function (e) {
       if (stack.length <= 1) return;
       var w = window.innerWidth || 360;
       fromEdge = e.clientX <= 28 || e.clientX >= w - 28;
+      edgeSide = e.clientX <= 28 ? 1 : -1; // الرجوع سحب للداخل من الحافة
       if (!fromEdge) return;
       startX = e.clientX; startY = e.clientY; dx = 0; dragging = true;
       if (main) main.style.transition = "none";
@@ -117,7 +132,7 @@ window.PageRouter = (function () {
     function end() {
       if (!dragging) return;
       dragging = false;
-      var go = Math.abs(dx) > 80;
+      var go = dx * edgeSide > 80;
       reset();
       dx = 0;
       if (go) back();
@@ -134,6 +149,6 @@ window.PageRouter = (function () {
     paintBar();
   }
 
-  return { init: init, navigate: navigate, pushNested: pushNested, back: back,
+  return { init: init, navigate: navigate, pushNested: pushNested, back: back, goHome: goHome,
            current: current, depth: depth, paintBar: paintBar };
 })();

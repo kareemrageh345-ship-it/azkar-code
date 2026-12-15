@@ -14,7 +14,14 @@ window.Reminders = (function () {
   function load() {
     try {
       var saved = JSON.parse(localStorage.getItem(KEY) || "{}"); var out = {};
-      Object.keys(DEFAULTS).forEach(function (k) { out[k] = Object.assign({}, DEFAULTS[k], saved[k] || {}); });
+      if (!saved || typeof saved !== "object") saved = {};
+      Object.keys(DEFAULTS).forEach(function (k) {
+        var s = (saved[k] && typeof saved[k] === "object") ? saved[k] : {};
+        // العنوان من الافتراضي دائمًا: قيمة مستوردة لا تحقن HTML ولا تغيّر المعنى
+        out[k] = { label: DEFAULTS[k].label,
+          time: /^([01]\d|2[0-3]):[0-5]\d$/.test(s.time) ? s.time : DEFAULTS[k].time,
+          enabled: s.enabled === true };
+      });
       return out;
     } catch (e) { return JSON.parse(JSON.stringify(DEFAULTS)); }
   }
@@ -36,6 +43,7 @@ window.Reminders = (function () {
     const today = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
     let fired = {};
     try { fired = JSON.parse(localStorage.getItem(FIRED) || "{}"); } catch (e) {}
+    if (!fired || typeof fired !== "object" || Array.isArray(fired)) fired = {};
     Object.keys(cfg).forEach(function (k) {
       const r = cfg[k];
       var mins=(now.getHours()*60+now.getMinutes())-(parseInt(r.time.slice(0,2),10)*60+parseInt(r.time.slice(3,5),10));
@@ -52,12 +60,22 @@ window.Reminders = (function () {
   function render() {
     const cfg = load();
     const box = document.getElementById("remindersBox");
-    box.innerHTML = Object.keys(cfg).map(function (k) {
+    box.textContent = "";
+    Object.keys(cfg).forEach(function (k) {
       const r = cfg[k];
-      return '<label>' + r.label + '</label><div class="row" style="justify-content:flex-start">' +
-        '<input type="time" id="rem-time-' + k + '" value="' + r.time + '" style="width:auto">' +
-        '<button data-rem="' + k + '" class="' + (r.enabled ? "active" : "") + '">' + (r.enabled ? "مفعّل ✓" : "تفعيل") + "</button></div>";
-    }).join("");
+      const label = document.createElement("label"); label.textContent = r.label;
+      const row = document.createElement("div"); row.className = "row";
+      row.style.justifyContent = "flex-start";
+      const input = document.createElement("input");
+      input.type = "time"; input.id = "rem-time-" + k; input.value = r.time;
+      input.style.width = "auto";
+      const btn = document.createElement("button");
+      btn.setAttribute("data-rem", k);
+      if (r.enabled) btn.className = "active";
+      btn.textContent = r.enabled ? "مفعّل ✓" : "تفعيل";
+      row.appendChild(input); row.appendChild(btn);
+      box.appendChild(label); box.appendChild(row);
+    });
     box.querySelectorAll("[data-rem]").forEach(function (btn) {
       btn.addEventListener("click", function () { toggle(btn.getAttribute("data-rem")); });
     });

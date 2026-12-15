@@ -22,7 +22,7 @@
 .a11y-privacy h3{margin:0 0 6px}
 .a11y-privacy p{margin:0}
 .a11y-qibla-deg{font-size:1.15rem;font-weight:700;color:var(--accent);min-height:1.7em}
-.a11y-activate{font-weight:700;background:var(--accent);color:#fff;border-color:var(--accent)}
+.a11y-activate{font-weight:700;background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 
 /* --- خط كبير / كبير جدًا لكبار السن (كلاسات على body) ---
    نكبّر متغيرات الذكر والمصحف وعناصر النص الأساسية بـrem حتى لا يتضاعف التكبير بالتداخل */
@@ -41,7 +41,7 @@ body.azkar-xlarge-text button{min-height:60px}
 
 /* --- تباين عالٍ: يتغلب على الثيمات الخمسة والوضع الليلي --- */
 body.azkar-high-contrast,body.azkar-high-contrast[data-theme],body.dark.azkar-high-contrast{
-  --bg:#000;--card:#000;--text:#fff;--muted:#f2f2f2;--accent:#ffd700;
+  --bg:#000;--card:#000;--text:#fff;--muted:#f2f2f2;--accent:#ffd700;--on-accent:#000;--accent-deep:#ffd700;
   --accent-soft:#222;--border:#fff;--bg-grad:#000;
   --glass-bg:#000;--glass-border:#fff;--surface-soft:#111;
   --hero-accent-bg:#ffd700;--hero-accent-text:#000;--shadow:none}

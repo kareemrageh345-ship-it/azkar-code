@@ -32,7 +32,51 @@ window.Adhan = (function () {
     "أولًا مع الصفحة (لمس أي زر مثلًا). تصغير التطبيق لا يوقف الصوت من جهة البرنامج، " +
     "وإغلاق الواجهة تمامًا يوقفه؛ وإن أغلقت بيئة العرض الصفحة عند التصغير فقد يفصل رغم ذلك.";
 
-  var settings = { enabled: false, sound: "a9", pre: 0 };
+  var PRAYERS = [
+    { key: "Fajr", name: "الفجر" }, { key: "Dhuhr", name: "الظهر" },
+    { key: "Asr", name: "العصر" }, { key: "Maghrib", name: "المغرب" },
+    { key: "Isha", name: "العشاء" }
+  ];
+  // إعداد لكل صلاة: تفعيلها وصوتها وتنبيهها، و«افتراضي» يعني اتباع الإعداد العام
+  function defaultPerPrayer() {
+    var out = {};
+    PRAYERS.forEach(function (p) {
+      out[p.key] = { enabled: true, sound: "default", pre: "default" };
+    });
+    return out;
+  }
+  function normalizeSettings(raw) {
+    var out = { enabled: false, sound: "a9", pre: 15, perPrayer: defaultPerPrayer() };
+    if (!raw || typeof raw !== "object") return out;
+    out.enabled = !!raw.enabled;
+    if (VOICES.some(function (v) { return v.id === raw.sound; })) out.sound = raw.sound;
+    if (PRE_OPTIONS.indexOf(Number(raw.pre)) >= 0) out.pre = Number(raw.pre);
+    if (raw.perPrayer && typeof raw.perPrayer === "object") {
+      PRAYERS.forEach(function (p) {
+        var r = raw.perPrayer[p.key];
+        if (!r || typeof r !== "object") return;
+        out.perPrayer[p.key].enabled = r.enabled !== false;
+        if (r.sound === "default" || VOICES.some(function (v) { return v.id === r.sound; })) {
+          out.perPrayer[p.key].sound = r.sound;
+        }
+        if (r.pre === "default" || PRE_OPTIONS.indexOf(Number(r.pre)) >= 0) {
+          out.perPrayer[p.key].pre = r.pre === "default" ? "default" : Number(r.pre);
+        }
+      });
+    }
+    return out;
+  }
+  // الإعداد الفعلي لصلاة: العام مفتاح رئيسي، والخاص يتغلب عند اختياره
+  function resolvePrayer(cfg, key) {
+    var c = normalizeSettings(cfg);
+    var per = c.perPrayer[key] || { enabled: true, sound: "default", pre: "default" };
+    return {
+      enabled: c.enabled && per.enabled,
+      sound: per.sound === "default" ? c.sound : per.sound,
+      pre: per.pre === "default" ? c.pre : per.pre
+    };
+  }
+  var settings = normalizeSettings(null);
   var ownAudio = null;       // بديل عند غياب AzkarAudio
   var duaBuilt = false;
   var lastStatusKey = "";
@@ -43,13 +87,8 @@ window.Adhan = (function () {
 
   function loadSettings() {
     try {
-      var s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
-      if (s) {
-        settings.enabled = !!s.enabled;
-        if (VOICES.some(function (v) { return v.id === s.sound; })) settings.sound = s.sound;
-        if (PRE_OPTIONS.indexOf(Number(s.pre)) >= 0) settings.pre = Number(s.pre);
-      }
-    } catch (e) {}
+      settings = normalizeSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null"));
+    } catch (e) { settings = normalizeSettings(null); }
   }
   function saveSettings() {
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
@@ -110,8 +149,9 @@ window.Adhan = (function () {
     } catch (e) {}
   }
 
-  function selectedVoice() {
-    return VOICES.filter(function (v) { return v.id === settings.sound; })[0] || VOICES[0];
+  function selectedVoice(soundId) {
+    var id = soundId || settings.sound;
+    return VOICES.filter(function (v) { return v.id === id; })[0] || VOICES[0];
   }
 
   function showDua() {
@@ -127,11 +167,12 @@ window.Adhan = (function () {
       box.appendChild(text);
       duaBuilt = true;
     }
+    box.hidden = false;
     box.style.display = "";
   }
   function hideDua() {
     var box = $("duaAfterAdhan");
-    if (box) box.style.display = "none";
+    if (box) { box.hidden = true; box.style.display = "none"; }
   }
 
   // تشغيل رابط صوتي: عبر AzkarAudio إن وجد، وإلا عنصر Audio خاص بهذا الموديول.
@@ -182,7 +223,7 @@ window.Adhan = (function () {
     markFired(prayer, "adhan");
     var name = prayer.name || prayer.key;
     showDua(); // يظهر الدعاء فورًا ليُقرأ بعد انتهاء الأذان
-    playUrl(selectedVoice().url, "adhan:" + prayer.key);
+    playUrl(selectedVoice(resolvePrayer(settings, prayer.key).sound).url, "adhan:" + prayer.key);
     notify("حان وقت صلاة " + name, "تقبل الله منك — " + (prayer.time || ""));
     toast("حان وقت صلاة " + name);
     setStatus("حان وقت صلاة " + name + " — يُشغَّل الأذان الآن، ودعاء بعد الأذان معروض بالأسفل.", "playing:" + prayer.key);
@@ -218,10 +259,12 @@ window.Adhan = (function () {
     }
     var now = Date.now();
     rows.forEach(function (prayer) {
+      var cfg = resolvePrayer(settings, prayer.key);
+      if (!cfg.enabled) return; // صلاة أوقفها المستخدم من إعدادها الخاص
       var diff = now - prayer.epoch;
       if (diff >= 0 && diff <= WINDOW_MS) {
         if (!firedFlag(prayer, "adhan")) playAdhan(prayer);
-      } else if (settings.pre > 0 && diff < 0 && now >= prayer.epoch - settings.pre * 60000) {
+      } else if (cfg.pre > 0 && diff < 0 && now >= prayer.epoch - cfg.pre * 60000) {
         if (!firedFlag(prayer, "pre")) preAlert(prayer, now);
       }
     });
@@ -230,6 +273,83 @@ window.Adhan = (function () {
   function refreshStatus() {
     if (settings.enabled) setStatus(HONEST_NOTE, "on");
     else setStatus("الأذان التلقائي غير مفعّل. فعّله ليُشغَّل عند دخول وقت الصلاة ما دامت الواجهة غير مغلقة تمامًا.", "off");
+  }
+
+  // واجهة إعداد كل صلاة على حدة داخل بطاقة الأذان إن وُجدت الحاوية
+  function buildPerPrayer() {
+    var host = $("adhanPerPrayer");
+    if (!host || host.getAttribute("data-built")) return;
+    host.setAttribute("data-built", "1");
+    host.className = "adhan-per-prayer";
+    var title = document.createElement("h3");
+    title.textContent = "إعداد كل صلاة على حدة";
+    host.appendChild(title);
+    var note = document.createElement("p");
+    note.className = "muted small";
+    note.setAttribute("data-no-i18n", "");
+    note.textContent = "المفتاح العام بالأعلى يشغّل الأذان كله أو يوقفه، وهنا تتحكم في كل صلاة: " +
+      "تشغيلها أو إيقافها، وصوتها، وتنبيهها قبل الوقت. «الافتراضي» يتبع الإعداد العام.";
+    host.appendChild(note);
+    PRAYERS.forEach(function (p) {
+      var per = settings.perPrayer[p.key];
+      var box = document.createElement("div");
+      box.className = "adhan-prayer-row";
+      var h = document.createElement("h4");
+      h.textContent = "صلاة " + p.name;
+      box.appendChild(h);
+
+      var row1 = document.createElement("label");
+      row1.className = "plus-row";
+      var check = document.createElement("input");
+      check.type = "checkbox"; check.checked = per.enabled; check.style.width = "auto";
+      check.setAttribute("aria-label", "تشغيل أذان " + p.name);
+      check.addEventListener("change", function () {
+        settings.perPrayer[p.key].enabled = check.checked;
+        saveSettings();
+      });
+      row1.appendChild(check);
+      row1.appendChild(document.createTextNode("تشغيل أذان " + p.name));
+      box.appendChild(row1);
+
+      var row2 = document.createElement("div");
+      row2.className = "plus-row";
+      var soundSel = document.createElement("select");
+      soundSel.setAttribute("aria-label", "صوت أذان " + p.name);
+      var defOpt = document.createElement("option");
+      defOpt.value = "default"; defOpt.textContent = "الصوت الافتراضي العام";
+      soundSel.appendChild(defOpt);
+      VOICES.forEach(function (v) {
+        var o = document.createElement("option");
+        o.value = v.id; o.textContent = v.label;
+        soundSel.appendChild(o);
+      });
+      soundSel.value = per.sound;
+      soundSel.addEventListener("change", function () {
+        settings.perPrayer[p.key].sound = soundSel.value;
+        saveSettings();
+      });
+      var preSel = document.createElement("select");
+      preSel.setAttribute("aria-label", "تنبيه قبل صلاة " + p.name);
+      var defPre = document.createElement("option");
+      defPre.value = "default"; defPre.textContent = "التنبيه الافتراضي العام";
+      preSel.appendChild(defPre);
+      PRE_OPTIONS.forEach(function (m) {
+        var o = document.createElement("option");
+        o.value = String(m);
+        o.textContent = m === 0 ? "بدون تنبيه" : "قبلها بـ" + m + " دقيقة";
+        preSel.appendChild(o);
+      });
+      preSel.value = String(per.pre);
+      preSel.addEventListener("change", function () {
+        settings.perPrayer[p.key].pre =
+          preSel.value === "default" ? "default" : Number(preSel.value);
+        saveSettings();
+      });
+      row2.appendChild(soundSel);
+      row2.appendChild(preSel);
+      box.appendChild(row2);
+      host.appendChild(box);
+    });
   }
 
   function init() {
@@ -303,12 +423,13 @@ window.Adhan = (function () {
     if (duaBtn) {
       duaBtn.addEventListener("click", function () {
         var box = $("duaAfterAdhan");
-        if (box && duaBuilt && box.style.display !== "none") { hideDua(); return; }
+        if (box && duaBuilt && !box.hidden) { hideDua(); return; }
         showDua();
         toast("دعاء بعد الأذان معروض — لا يوجد تسجيل صوتي مؤكد له بعد، فهو نص للقراءة");
       });
     }
 
+    buildPerPrayer();
     hideDua();
     refreshStatus();
     setInterval(tick, CHECK_MS);
@@ -322,5 +443,6 @@ window.Adhan = (function () {
     tick();
   }
 
-  return { init: init };
+  return { init: init,
+           _test: { normalizeSettings: normalizeSettings, resolvePrayer: resolvePrayer } };
 })();

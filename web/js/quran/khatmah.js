@@ -20,9 +20,11 @@ window.Khatmah = (function () {
   }
   function parseDate(s) {
     if (!s) return null;
-    var p = String(s).split("-");
-    if (p.length !== 3) return null;
-    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12); // ظهرًا تجنبًا لانزياح التوقيت الصيفي
+    var p = String(s).split("-").map(Number);
+    if (p.length !== 3 || p.some(function (x) { return !isFinite(x); })) return null;
+    var d = new Date(p[0], p[1] - 1, p[2], 12);
+    return (d.getFullYear() === p[0] && d.getMonth() === p[1] - 1 &&
+      d.getDate() === p[2]) ? d : null;
   }
   function addDays(s, n) {
     var d = parseDate(s); if (!d) return null;
@@ -49,7 +51,12 @@ window.Khatmah = (function () {
       var saved = JSON.parse(localStorage.getItem(KEY) || "null");
       if (saved) for (var k in st) if (k in saved) st[k] = saved[k];
     } catch (e) {}
-    st.pagesDone = Math.max(0, Math.min(TOTAL_PAGES, Number(st.pagesDone) || 0));
+    st.pagesDone = Math.floor(Math.max(0, Math.min(TOTAL_PAGES, Number(st.pagesDone) || 0)));
+    st.days = Math.min(3650, Math.max(1, Math.floor(Number(st.days)) || 30));
+    st.customDays = Math.min(3650, Math.max(1, Math.floor(Number(st.customDays)) || 40));
+    if (typeof st.startDate !== "string" || !parseDate(st.startDate)) st.startDate = null;
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(st.reminderTime || "")) st.reminderTime = "07:00";
+    st.reminderEnabled = !!st.reminderEnabled;
     return st;
   }
   function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }

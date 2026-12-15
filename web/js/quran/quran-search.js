@@ -17,12 +17,14 @@ window.QuranSearch = (function () {
   var PAGE_SIZE = 30;           // حد العرض في كل مرة (ثم «عرض المزيد»)
   var CACHE_MAX_MATCHES = 100;  // أقصى آيات تُحفظ في الكاش لكل عبارة
   var CACHE_MAX_ENTRIES = 20;   // أقصى عبارات محفوظة في الكاش
-  var CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // صلاحية الكاش: أسبوع
+  var CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // صلاحية الكاش: أسبوع (للنتائج غير الفارغة فقط)
+  var MAX_VARIANTS = 9;         // أقصى صيغ إملائية تُجرَّب (الأصلية + بدائلها)
 
   // ---------- دوال نقية (قابلة للاختبار في Node) ----------
 
   // تطبيع عبارة البحث: حذف التشكيل والتطويل وتوحيد الألف والياء.
-  // لا نحوّل ة إلى هـ لأن خدمة البحث تفرّق بينهما (اختُبر: «الصلاه» بلا نتائج، «الصلاة» 62).
+  // لا نحوّل ة إلى هـ لأن خدمة البحث تفرّق بينهما (اختُبر: «الصلاه» بلا نتائج، «الصلاة» 62)؛
+  // وبدلًا من ذلك نجرّب بدائل إملائية تلقائيًا إن جاءت الصيغة الأولى فارغة (انظر queryVariants).
   function normalizeQuery(text) {
     return String(text || "")
       .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
@@ -30,6 +32,120 @@ window.QuranSearch = (function () {
       .replace(/ى/g, "ي")
       .replace(/\s+/g, " ")
       .trim();
+  }
+
+  // كلمات تنتهي بهاء أصلية (ضمير/لفظ الجلالة…) فلا يُرجَّح أن هاءها تاء مربوطة،
+  // وكلمات تنتهي بياء أصلية فلا يُرجَّح أنها ألف مقصورة. ليست منعًا مطلقًا:
+  // تبقى ضمن البدائل لكن في آخر الترتيب، لأن تحويل كل كلمات العبارة دفعة واحدة
+  // قد يفسدها (مثل «الصلاه عليه» أو «علي النبي»)، فنجرّب تركيبات جزئية مرتّبة بالأرجحية.
+  var HA_ORIGINAL = {
+    "الله": 1, "لله": 1, "بالله": 1, "والله": 1, "فالله": 1, "اله": 1, "الاله": 1,
+    "وجه": 1, "وجهه": 1, "فيه": 1, "عليه": 1, "اليه": 1, "منه": 1, "عنه": 1,
+    "به": 1, "له": 1, "ربه": 1, "نفسه": 1, "عبده": 1, "قومه": 1, "اهله": 1
+  };
+  var YA_ORIGINAL = {
+    "في": 1, "الذي": 1, "التي": 1, "هي": 1, "لي": 1, "بي": 1,
+    "النبي": 1, "نبي": 1, "ربي": 1, "قلبي": 1, "نفسي": 1
+  };
+
+  // الصيغ الإملائية البديلة لعبارة مطبّعة، الأصلية أولًا ثم البدائل بالأرجحية:
+  // ه في نهاية كلمة ← ة، وي في نهاية كلمة ← ى (لأن التطبيع حوّل ى إلى ي،
+  // فمن كتب «موسي/علي» يقصد غالبًا «موسى/على»)، وأخيرًا العكس ة ← ه.
+  // تُجرَّب بالترتيب ولا ننتقل لبديل إلا إن فرغت/فشلت الصيغة السابقة،
+  // فلا تتغير نتيجة بحث صحيح أصلًا.
+  function queryVariants(query) {
+    var words = String(query || "").split(" ").filter(Boolean);
+    var variants = [words.join(" ")];
+    function push(v) {
+      if (v && variants.indexOf(v) === -1 && variants.length < MAX_VARIANTS) variants.push(v);
+    }
+    // مواضع الكلمات القابلة للتحويل الأمامي، مع ترجيح كل موضع
+    var spots = [];
+    words.forEach(function (w, i) {
+      if (/ه$/.test(w)) spots.push({ i: i, to: "ة", likely: !HA_ORIGINAL[w] });
+      else if (/ي$/.test(w)) spots.push({ i: i, to: "ى", likely: !YA_ORIGINAL[w] });
+    });
+    function applySpots(chosen) {
+      var out = words.slice();
+      chosen.forEach(function (s) { out[s.i] = out[s.i].slice(0, -1) + s.to; });
+      return out.join(" ");
+    }
+    if (spots.length && spots.length <= 6) {
+      // كل التركيبات الجزئية، مرتّبة: تحويل المرجّحة وترك غير المرجّحة أولًا
+      var combos = [];
+      for (var mask = 1; mask < (1 << spots.length); mask++) {
+        var chosen = spots.filter(function (_, k) { return mask & (1 << k); });
+        var score = chosen.reduce(function (sum, s) { return sum + (s.likely ? 1 : -1); }, 0);
+        combos.push({ chosen: chosen, score: score });
+      }
+      combos.sort(function (a, b) {
+        return (b.score - a.score) || (b.chosen.length - a.chosen.length);
+      });
+      combos.forEach(function (c) { push(applySpots(c.chosen)); });
+    } else if (spots.length) {
+      // عبارة طويلة: لا نولّد كل التركيبات، يكفي تحويل المرجّحة كلها ثم كل واحدة وحدها
+      var likely = spots.filter(function (s) { return s.likely; });
+      if (likely.length) push(applySpots(likely));
+      likely.forEach(function (s) { push(applySpots([s])); });
+      push(applySpots(spots));
+    }
+    // العكس أخيرًا: ة في نهاية كلمة ← ه (وحدها، ومع تحويل المرجّحة ي/ه إن وُجدت)
+    if (words.some(function (w) { return /ة$/.test(w); })) {
+      var reversed = words.map(function (w) { return w.replace(/ة$/, "ه"); });
+      push(reversed.join(" "));
+      var likelySpots = spots.filter(function (s) { return s.likely; });
+      if (likelySpots.length) {
+        likelySpots.forEach(function (s) { reversed[s.i] = reversed[s.i].slice(0, -1) + s.to; });
+        push(reversed.join(" "));
+      }
+    }
+    return variants;
+  }
+
+  // تجربة الصيغ بالترتيب حتى أول نتيجة غير فارغة.
+  // fetchOne(صيغة) ← Promise<{total, matches}> أو نتيجة فارغة/مرفوضة عند الفشل،
+  // cacheLookup(صيغة) ← مدخل كاش صالح أو null (يُفحص لكل صيغة في دورها فقط،
+  // حتى لا تسبق نتيجة بديل محفوظةٌ بحثَ الصيغة الأصلية نفسها).
+  // تُرجع { query: الصيغة الناجحة, total, matches, fromCache }،
+  // أو نتيجة فارغة إن فرغت كل الصيغ، وترفض بآخر خطأ إن فشلت صيغة دون نجاح أيٍّ منها
+  // (حتى لا نعرض «لا نتائج» ونحن لا نعلم يقينًا بسبب انقطاع/خطأ خدمة).
+  function searchWithVariants(query, fetchOne, cacheLookup) {
+    var variants = queryVariants(query);
+    var lastError = null;
+    function attempt(i) {
+      if (i >= variants.length) {
+        if (lastError) throw lastError;
+        return { query: query, total: 0, matches: [], fromCache: false };
+      }
+      var variant = variants[i];
+      var cached = cacheLookup ? cacheLookup(variant) : null;
+      if (cached && cached.matches && cached.matches.length) {
+        return {
+          query: cached.q || variant,
+          total: cached.total || cached.matches.length,
+          matches: cached.matches,
+          fromCache: true
+        };
+      }
+      return Promise.resolve()
+        .then(function () { return fetchOne(variant); })
+        .then(function (result) {
+          if (result && result.matches && result.matches.length) {
+            return {
+              query: variant,
+              total: result.total || result.matches.length,
+              matches: result.matches,
+              fromCache: false
+            };
+          }
+          return attempt(i + 1); // فارغة: جرّب الصيغة التالية
+        }, function (err) {
+          if (err && err.name === "AbortError") throw err; // أُلغي لبحث أحدث: لا بدائل
+          lastError = err;
+          return attempt(i + 1); // فشلت: جرّب الصيغة التالية أيضًا
+        });
+    }
+    return Promise.resolve().then(function () { return attempt(0); });
   }
 
   function bookmarkId(surah, ayah) { return surah + ":" + ayah; }
@@ -66,24 +182,72 @@ window.QuranSearch = (function () {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* امتلاء/منع: نتجاهل بهدوء */ }
   }
 
-  function cacheRead(query) {
-    var cache = storageGet(CACHE_KEY, {});
-    var entry = cache[query];
-    if (!entry || Date.now() - entry.t > CACHE_TTL_MS) return null;
-    return entry; // { t, total, matches }
+  // مدخل كاش صالح = غير منتهٍ وله نتائج فعلًا. النتائج الفارغة لا تُخزَّن أبدًا:
+  // فراغ صيغة اليوم قد يزول ببديل إملائي أو بعودة الخدمة، فلا نجمّده أسبوعًا.
+  function isUsableCacheEntry(entry) {
+    return !!(entry && typeof entry.t === "number" &&
+      Date.now() - entry.t <= CACHE_TTL_MS &&
+      Array.isArray(entry.matches) && entry.matches.length);
   }
-  function cacheWrite(query, total, matches) {
+  // تطهير الكاش من المداخل الفارغة/المنتهية/التالفة (منها فارغ قديم خُزّن قبل هذا الإصلاح).
+  // تُرجع true إن حُذف شيء، ليُحفظ الكاش المطهَّر.
+  function pruneCache(cache) {
+    var changed = false;
+    Object.keys(cache).forEach(function (k) {
+      if (!isUsableCacheEntry(cache[k])) { delete cache[k]; changed = true; }
+    });
+    return changed;
+  }
+  function loadCache() {
     var cache = storageGet(CACHE_KEY, {});
-    cache[query] = { t: Date.now(), total: total, matches: matches.slice(0, CACHE_MAX_MATCHES) };
+    return (cache && typeof cache === "object" && !Array.isArray(cache)) ? cache : {};
+  }
+  function cacheRead(query) {
+    var cache = loadCache();
+    if (pruneCache(cache)) storageSet(CACHE_KEY, cache); // تجاهل وطهّر الفارغ القديم
+    return cache[query] || null; // { t, total, matches, q?: الصيغة الناجحة فعلًا }
+  }
+  // effectiveQuery: الصيغة التي نجحت فعلًا إن اختلفت عن مفتاح الحفظ (كتابة المستخدم)،
+  // لنعرضها ونبرزها عند إصابة الكاش بدل الصيغة المكتوبة.
+  function cacheWrite(query, total, matches, effectiveQuery) {
+    var cache = loadCache();
+    pruneCache(cache);
+    if (!matches || !matches.length || !total) {
+      // لا نخزّن الفارغ، ونحذف أي مدخل قديم لهذه العبارة إن وُجد
+      delete cache[query];
+      storageSet(CACHE_KEY, cache);
+      return false;
+    }
+    cache[query] = {
+      t: Date.now(), total: total,
+      matches: matches.slice(0, CACHE_MAX_MATCHES),
+      q: effectiveQuery || query
+    };
     // تقليم الأقدم حتى لا يتضخم التخزين
     var keys = Object.keys(cache).sort(function (a, b) { return cache[b].t - cache[a].t; });
     keys.slice(CACHE_MAX_ENTRIES).forEach(function (k) { delete cache[k]; });
+    storageSet(CACHE_KEY, cache);
+    return true;
+  }
+  function cacheDelete(query) {
+    var cache = loadCache();
+    pruneCache(cache);
+    delete cache[query];
     storageSet(CACHE_KEY, cache);
   }
 
   function loadBookmarks() {
     var list = storageGet(BOOKMARKS_KEY, []);
-    return Array.isArray(list) ? list : [];
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (b) {
+      return b && typeof b === "object" &&
+        Math.floor(Number(b.surah)) >= 1 && Math.floor(Number(b.surah)) <= 114 &&
+        Math.floor(Number(b.ayah)) >= 1 && typeof b.text === "string" && b.text.trim();
+    }).map(function (b) {
+      return { surah: Math.floor(Number(b.surah)), ayah: Math.floor(Number(b.ayah)),
+        surahName: typeof b.surahName === "string" ? b.surahName : "",
+        text: b.text, addedAt: Number(b.addedAt) || 0 };
+    });
   }
 
   // ---------- أدوات واجهة صغيرة ----------
@@ -139,10 +303,14 @@ window.QuranSearch = (function () {
     }
   }
 
-  // إبراز العبارة المبحوث عنها داخل نص الآية (بعقد نصية، بلا innerHTML)
+  // إبراز العبارة المبحوث عنها داخل نص الآية (بعقد نصية، بلا innerHTML).
+  // query هنا هي الصيغة الناجحة فعلًا (قد تكون بديلًا إملائيًا مثل «الصلاة/على»)،
+  // ونطبّعها قبل المقارنة لأن تطبيع النص يحوّل ى إلى ي؛ والطول لا يتغير بهذا التحويل
+  // ولا بتحويل ه/ة، فيبقى موضع الإبراز وطوله صحيحين في النص الأصلي.
   function highlightedText(text, query) {
     var frag = document.createDocumentFragment();
-    var idx = query ? normalizeQuery(text).indexOf(query) : -1;
+    var needle = query ? normalizeQuery(query) : "";
+    var idx = needle ? normalizeQuery(text).indexOf(needle) : -1;
     if (idx === -1) { frag.appendChild(document.createTextNode(text)); return frag; }
     // النص من simple-clean بلا تشكيل تقريبًا، فموضع التطابق بعد التطبيع يطابق الأصل غالبًا؛
     // وإن اختلف الطول نعرض النص كما هو دون إبراز خاطئ.
@@ -151,9 +319,9 @@ window.QuranSearch = (function () {
       return frag;
     }
     frag.appendChild(document.createTextNode(text.slice(0, idx)));
-    var mark = el("mark", "qs-mark", text.slice(idx, idx + query.length));
+    var mark = el("mark", "qs-mark", text.slice(idx, idx + needle.length));
     frag.appendChild(mark);
-    frag.appendChild(document.createTextNode(text.slice(idx + query.length)));
+    frag.appendChild(document.createTextNode(text.slice(idx + needle.length)));
     return frag;
   }
 
@@ -277,7 +445,8 @@ window.QuranSearch = (function () {
       renderResults(false);
     });
 
-    function showMatches(query, total, matches, fromCache) {
+    // query = الصيغة الناجحة فعلًا (للإبراز)، typedQuery = ما كتبه المستخدم إن اختلف
+    function showMatches(query, total, matches, fromCache, typedQuery) {
       state.query = query;
       state.total = total;
       state.matches = matches;
@@ -288,8 +457,34 @@ window.QuranSearch = (function () {
         return;
       }
       setStatus("وجدنا " + total + " آية فيها «" + query + "»" +
+        (typedQuery && typedQuery !== query ? " (بحثتَ عن «" + typedQuery + "»)" : "") +
         (fromCache ? " (من ذاكرة الجهاز)" : "") + ".");
       renderResults(true);
+    }
+
+    // جلب صيغة واحدة من الخدمة: نتيجة فارغة عند 404/لا آيات، ورفض عند خطأ شبكة/خدمة
+    function fetchVariant(variant, controller) {
+      return fetch(API + encodeURIComponent(variant) + "/all/" + EDITION,
+        controller ? { signal: controller.signal } : undefined)
+        .then(function (r) {
+          if (r.status === 404) return { total: 0, matches: [] }; // لا نتائج عند الخدمة
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (j) {
+          if (!j || !j.data || !Array.isArray(j.data.matches)) return { total: 0, matches: [] };
+          var matches = j.data.matches
+            .filter(function (m) { return m && m.surah && m.text; })
+            .map(function (m) {
+              return {
+                surah: m.surah.number,
+                ayah: m.numberInSurah,
+                surahName: surahName(m.surah.number, m.surah.name),
+                text: m.text
+              };
+            });
+          return { total: j.data.count || matches.length, matches: matches };
+        });
     }
 
     function doSearch(rawQuery) {
@@ -305,38 +500,38 @@ window.QuranSearch = (function () {
         return;
       }
 
-      // الكاش أولًا: نتائج فورية وتعمل دون إنترنت لما بحثت عنه من قبل
+      // الكاش أولًا لما كتبه المستخدم نفسه: نتائج فورية وتعمل دون إنترنت،
+      // ومدخل فارغ قديم يُطهَّر هنا ولا يُعرض (cacheRead تتجاهله وتحذفه)
       var cached = cacheRead(query);
-      if (cached) { showMatches(query, cached.total, cached.matches, true); return; }
+      if (cached) {
+        showMatches(cached.q || query, cached.total || cached.matches.length,
+          cached.matches, true, query);
+        return;
+      }
 
       setStatus("جارٍ البحث عن «" + query + "»…");
       var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
       state.controller = controller;
 
-      fetch(API + encodeURIComponent(query) + "/all/" + EDITION,
-        controller ? { signal: controller.signal } : undefined)
-        .then(function (r) {
-          if (r.status === 404) return { code: 404, data: null }; // لا نتائج عند الخدمة
-          if (!r.ok) throw new Error("HTTP " + r.status);
-          return r.json();
-        })
-        .then(function (j) {
+      // الصيغة المكتوبة أولًا، فإن فرغت/فشلت جرّبنا بدائلها الإملائية بالترتيب
+      // (ه←ة، ي←ى…)، وكاش كل بديل يُفحص في دوره قبل جلبه من الخدمة
+      searchWithVariants(query,
+        function (variant) { return fetchVariant(variant, controller); },
+        function (variant) { return variant === query ? null : cacheRead(variant); })
+        .then(function (result) {
           if (seq !== state.seq) return; // وصل رد بحث قديم بعد بحث أحدث: تجاهله
-          if (!j || j.code === 404 || !j.data || !j.data.matches) {
-            cacheWrite(query, 0, []);
+          if (!result.matches.length) {
+            cacheDelete(query); // الفارغ لا يُخزَّن، وأي بقية قديمة تُحذف
             showMatches(query, 0, [], false);
             return;
           }
-          var matches = j.data.matches.map(function (m) {
-            return {
-              surah: m.surah.number,
-              ayah: m.numberInSurah,
-              surahName: surahName(m.surah.number, m.surah.name),
-              text: m.text
-            };
-          });
-          cacheWrite(query, j.data.count, matches);
-          showMatches(query, j.data.count, matches, false);
+          if (!result.fromCache) cacheWrite(result.query, result.total, result.matches);
+          // نحفظ أيضًا تحت كتابة المستخدم مع الصيغة الناجحة، فتكرار «الصلاه»
+          // يصيب الكاش فورًا ويُبرز «الصلاة» دون جلب جديد
+          if (result.query !== query) {
+            cacheWrite(query, result.total, result.matches, result.query);
+          }
+          showMatches(result.query, result.total, result.matches, result.fromCache, query);
         })
         .catch(function (err) {
           if (seq !== state.seq) return;
@@ -367,6 +562,11 @@ window.QuranSearch = (function () {
     _toggleBookmark: toggleBookmark,
     _isBookmarked: isBookmarked,
     _formatShare: formatShare,
-    _bookmarkId: bookmarkId
+    _bookmarkId: bookmarkId,
+    _queryVariants: queryVariants,
+    _searchWithVariants: searchWithVariants,
+    _cacheRead: cacheRead,
+    _cacheWrite: cacheWrite,
+    _highlightedText: highlightedText
   };
 })();

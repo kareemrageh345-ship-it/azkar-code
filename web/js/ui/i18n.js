@@ -32,7 +32,7 @@ window.I18n = (function () {
   // قاموس عبارات الواجهة العربية -> ترجماتها. الاستبدال بالأطول أولًا حتى لا
   // تلتهم عبارة قصيرة جزءًا من عبارة أطول.
   // البيانات في i18n-translations.js، والعبارات الجديدة تندمج عند التحميل.
-  var T = Object.assign({}, window.I18N_TRANSLATIONS || {}, window.I18N_NEW_PHRASES || {});
+  var T = Object.assign({}, window.I18N_TRANSLATIONS || {}, window.I18N_NEW_PHRASES || {}, window.I18N_PLUS_PHRASES || {});
   var phrases = Object.keys(T).sort(function (a, b) { return b.length - a.length; });
   var originals = new WeakMap();
   var attrOriginals = new WeakMap();
@@ -43,12 +43,51 @@ window.I18n = (function () {
     for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === code) return i;
     return 0;
   }
+  // حرف عربي ملتصق بعد العبارة يعني أنها جزء من كلمة أطول (الكل في الكلمات،
+  // كم في كما، مفتوح في مفتوحة) فلا نستبدلها ونتركها لعبارة أطول إن وُجدت.
+  // الحركات لا تُعد التصاقًا. البادئات الملتصقة قبلها (و/ال/ب/ل) تبقى تعمل.
+  function arabicLetter(ch) {
+    if (!ch) return false;
+    var c = ch.charCodeAt(0);
+    // حروف عربية فقط؛ الأرقام العربية المشرقية (٠-٩) ليست التصاقًا بكلمة
+    return (c >= 0x0621 && c <= 0x064A) || (c >= 0x066E && c <= 0x06D3 &&
+      !(c >= 0x06F0 && c <= 0x06F9));
+  }
+  function replacePhrase(out, phrase, replacement) {
+    var result = "", from = 0, at;
+    while ((at = out.indexOf(phrase, from)) !== -1) {
+      var next = out.charAt(at + phrase.length);
+      // حركة بعد العبارة = نص مُشكَّل (دعاء/ذكر) لا نلمسه
+      if (arabicLetter(next) || /[\u064B-\u065F\u0670]/.test(next)) {
+        result += out.slice(from, at + phrase.length);
+      } else {
+        result += out.slice(from, at) + replacement;
+      }
+      from = at + phrase.length;
+    }
+    return result + out.slice(from);
+  }
   function translateText(text, code) {
     if (code === "ar" || !text || !/[\u0600-\u06FF]/.test(text)) return text;
     var idx = langIndex(code) - 1, out = text;
     for (var i = 0; i < phrases.length; i++) {
       var p = phrases[i];
-      if (out.indexOf(p) !== -1) out = out.split(p).join(T[p][idx]);
+      if (out.indexOf(p) !== -1) out = replacePhrase(out, p, T[p][idx]);
+    }
+    // علامات الترقيم العربية تبقى كما هي في الأردية والفارسية، وتُبدَّل في غيرهما
+    if (code !== "ur" && code !== "fa") {
+      out = out.replace(/،/g, ",").replace(/؛/g, ";");
+      out = out.replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
+      // و/ف/ب/ل ملتصقة بكلمة تُرجمت فعلًا (والتلاوة -> وrecitation): هي حروف
+      // عطف/جر في الأصل، فنبدلها بما يقابلها. قبل كلمة عربية باقية لا نلمسها.
+      var CONJ = { en: "and ", ms: "dan ", id: "dan ", tr: "ve ", bn: "এবং ",
+        hi: "और ", fr: "et ", es: "y ", ru: "и ", sw: "na ", zh: "和",
+        pt: "e ", de: "und ", ja: "と", ko: "와 " };
+      var conj = CONJ[code] || "and ";
+      out = out.replace(/(^|\s)و(?=[^\u0600-\u06FF\s])/g, "$1" + conj);
+      out = out.replace(/(^|\s)ف(?=[^\u0600-\u06FF\s])/g, "$1" + conj);
+      out = out.replace(/(^|\s)ب(?=[^\u0600-\u06FF\s])/g, "$1");
+      out = out.replace(/(^|\s)ل(?=[^\u0600-\u06FF\s])/g, "$1");
     }
     return out;
   }
@@ -63,9 +102,14 @@ window.I18n = (function () {
     while ((n = walker.nextNode())) nodes.push(n);
     nodes.forEach(function (node) {
       if (skipped(node)) return;
-      if (!originals.has(node)) originals.set(node, node.nodeValue);
-      var orig = originals.get(node);
-      var next = translateText(orig, current);
+      var rec = originals.get(node);
+      // عقدة أعيد استخدامها بنص جديد (عدّاد/حالة): الجديد هو الأصل، لا القديم
+      if (!rec || (node.nodeValue !== rec.applied && node.nodeValue !== rec.orig)) {
+        rec = { orig: node.nodeValue, applied: node.nodeValue };
+        originals.set(node, rec);
+      }
+      var next = translateText(rec.orig, current);
+      rec.applied = next;
       if (node.nodeValue !== next) node.nodeValue = next;
     });
     var els = root.querySelectorAll ? root.querySelectorAll("[placeholder],[title],[aria-label]") : [];
@@ -75,9 +119,15 @@ window.I18n = (function () {
       var store = attrOriginals.get(el);
       ["placeholder", "title", "aria-label"].forEach(function (attr) {
         if (!el.hasAttribute(attr)) return;
-        if (!(attr in store)) store[attr] = el.getAttribute(attr);
-        var next = translateText(store[attr], current);
-        if (el.getAttribute(attr) !== next) el.setAttribute(attr, next);
+        var rec = store[attr];
+        var val = el.getAttribute(attr);
+        if (!rec || (val !== rec.applied && val !== rec.orig)) {
+          rec = { orig: val, applied: val };
+          store[attr] = rec;
+        }
+        var next = translateText(rec.orig, current);
+        rec.applied = next;
+        if (val !== next) el.setAttribute(attr, next);
       });
     });
   }
@@ -142,10 +192,19 @@ window.I18n = (function () {
     applyAll();
     paintLabel();
     // أي محتوى ديناميكي جديد يُترجم فور ظهوره، مع تجاهل تعديلاتنا نحن
+    var obsTimer = null;
     var obs = new MutationObserver(function (muts) {
-      if (applying) return;
-      var need = muts.some(function (m) { return m.addedNodes.length || m.type === "characterData"; });
-      if (need) { applyAll(); paintLabel(); }
+      if (applying || current === "ar") return;
+      var need = muts.some(function (m) {
+        if (m.addedNodes && m.addedNodes.length) return true;
+        return m.type === "characterData" && !skipped(m.target) &&
+          /[\u0600-\u06FF]/.test(m.target.nodeValue || "");
+      });
+      if (!need || obsTimer) return;
+      // تجميع دفعات العدّادات كل ثانية في جولة واحدة بدل مسح كامل لكل تغيير
+      obsTimer = setTimeout(function () {
+        obsTimer = null; applyAll(); paintLabel();
+      }, 60);
     });
     obs.observe(document.body, { childList: true, subtree: true, characterData: true });
   }

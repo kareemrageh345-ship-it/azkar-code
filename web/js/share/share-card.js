@@ -37,14 +37,14 @@
 
   // ألوان الثيمات الخمسة من css/themes.css (نفس الدرجات حتى تطابق مظهر البرنامج)
   var THEMES = [
-    { id: "glass-green", name: "الزجاجية الخضراء", bg: ["#0f766e", "#134e4a", "#0b2e2a"],
-      text: "#f2fff9", muted: "#b9ddd0", accent: "#2dd4a8", frame: "rgba(255,255,255,.45)" },
+    { id: "glass-green", name: "الزجاجية الخضراء", bg: ["#0d6a5e", "#134e4a", "#0b2e2a"],
+      text: "#f2fff9", muted: "#cdeee0", accent: "#2dd4a8", frame: "rgba(255,255,255,.45)" },
     { id: "sand-gold", name: "الرملية الذهبية", bg: ["#faf3e3", "#f3e2c2", "#e8cf9a"],
-      text: "#4a3419", muted: "#7d6440", accent: "#9a6b1e", frame: "rgba(154,107,30,.55)" },
+      text: "#4a3419", muted: "#6e5636", accent: "#855a16", frame: "rgba(133,90,22,.55)" },
     { id: "ramadan-night", name: "ليلة رمضان", bg: ["#0b1026", "#1b2450", "#232c5c"],
       text: "#eef1ff", muted: "#aeb9e8", accent: "#f59e0b", frame: "rgba(245,158,11,.55)" },
     { id: "mint-clean", name: "النعناعية النظيفة", bg: ["#ecfdf5", "#d1fae5", "#a7e8c8"],
-      text: "#064e3b", muted: "#3f6f5f", accent: "#065f46", frame: "rgba(6,95,70,.45)" },
+      text: "#064e3b", muted: "#2f5f4f", accent: "#065f46", frame: "rgba(6,95,70,.45)" },
     { id: "royal-purple", name: "الملكية البنفسجية", bg: ["#2e1065", "#4c1d95", "#7c2d12"],
       text: "#fff7ed", muted: "#e7d3ff", accent: "#fbbf24", frame: "rgba(253,224,171,.6)" }
   ];
@@ -84,23 +84,53 @@
     return lines;
   }
 
-  // تصغير الخط حتى يتسع النص؛ إن بقي أطول من المنطقة يُختصر بعلامة حذف واضحة
-  function fitText(text, maxWidth, maxHeight, measureForSize) {
-    var size = 74, lines = [], lineHeight = 0;
-    while (size >= 30) {
-      lines = wrapText(text, maxWidth, measureForSize(size));
-      lineHeight = size * 1.8;
-      if (lines.length * lineHeight <= maxHeight || size === 30) break;
-      size = Math.max(30, size - 4);
+  // تصغير الخط حتى يتسع النص داخل المنطقة؛ إن بقي أطول يُختصر آخره بعلامة
+  // حذف واضحة (….) مع ضمان أن السطر الأخير نفسه لا يتجاوز العرض المتاح.
+  // opts: {maxSize, minSize, lineFactor} — القيم الافتراضية للنص الرئيسي.
+  function fitText(text, maxWidth, maxHeight, measureForSize, opts) {
+    opts = opts || {};
+    var maxSize = opts.maxSize || 74, minSize = opts.minSize || 26;
+    var factor = opts.lineFactor || 1.72;
+    var size = maxSize, lines = [], lineHeight = 0, measure = null;
+    while (true) {
+      measure = measureForSize(size);
+      lines = wrapText(text, maxWidth, measure);
+      lineHeight = Math.round(size * factor);
+      if (lines.length * lineHeight <= maxHeight || size <= minSize) break;
+      size = Math.max(minSize, size - 2);
     }
     var maxLines = Math.max(1, Math.floor(maxHeight / lineHeight));
     var truncated = false;
     if (lines.length > maxLines) {
       lines = lines.slice(0, maxLines);
-      lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "") + " …";
+      var last = lines[maxLines - 1];
+      // نقصّ كلمة كلمة (ثم حرفًا حرفًا عند الحاجة) حتى يتسع السطر مع العلامة
+      while (last && measure(last + " …") > maxWidth) {
+        var cut = last.replace(/\s+\S+$/, "");
+        last = cut === last ? last.slice(0, -1) : cut;
+      }
+      lines[maxLines - 1] = last ? last + " …" : "…";
       truncated = true;
     }
-    return { size: size, lines: lines, lineHeight: lineHeight, truncated: truncated };
+    return { size: size, lines: lines, lineHeight: lineHeight, truncated: truncated,
+             height: lines.length * lineHeight };
+  }
+
+  // عنوان البطاقة: سطر واحد يُصغَّر من 52 حتى 28، ويُقصّ بعلامة إن بقي أعرض
+  // من البطاقة (العنوان الطويل كان يخرج عن الإطار قبل ذلك).
+  function fitTitle(title, maxWidth, measureForSize) {
+    var size = 52, text = String(title || "").replace(/\s+/g, " ").trim();
+    while (size > 28 && measureForSize(size)(text) > maxWidth) size -= 2;
+    var measure = measureForSize(size), truncated = false;
+    if (measure(text) > maxWidth) {
+      while (text && measure(text + " …") > maxWidth) {
+        var cut = text.replace(/\s+\S+$/, "");
+        text = cut === text ? text.slice(0, -1) : cut;
+      }
+      text = text ? text + " …" : "…";
+      truncated = true;
+    }
+    return { size: size, text: text, truncated: truncated };
   }
 
   function font(size, weight) {
@@ -130,32 +160,44 @@
 
     ctx.direction = "rtl";
     ctx.textAlign = "center";
+    // مناطق آمنة داخل الإطار (48..1032): عنوان أعلى، نص وسط، مصدر، تذييل
+    var titleFit = fitTitle("🌿 " + (item.title || STRINGS.defaultTitle), SIZE - 200,
+      function (size) {
+        return function (t) { ctx.font = font(size); return ctx.measureText(t).width; };
+      });
     ctx.fillStyle = theme.accent;
-    ctx.font = font(52);
-    ctx.fillText("🌿 " + (item.title || STRINGS.defaultTitle), SIZE / 2, 185);
+    ctx.font = font(titleFit.size);
+    ctx.fillText(titleFit.text, SIZE / 2, 185);
     ctx.fillRect(SIZE / 2 - 90, 220, 180, 4);
 
-    var fit = fitText(item.text || "", SIZE - 220, 500, function (size) {
+    var hasSource = !!(item.source && String(item.source).trim());
+    // النص الرئيسي بين 255 و795 (أو 875 بلا مصدر): لا يلمس العنوان ولا المصدر
+    var textTop = 255, textBottom = hasSource ? 795 : 875;
+    var fit = fitText(item.text || "", SIZE - 220, textBottom - textTop, function (size) {
       return function (t) { ctx.font = font(size); return ctx.measureText(t).width; };
     });
     ctx.fillStyle = theme.text;
     ctx.font = font(fit.size);
-    var y = SIZE / 2 - ((fit.lines.length - 1) * fit.lineHeight) / 2 + fit.size * 0.35;
+    var blockTop = textTop + ((textBottom - textTop) - fit.height) / 2;
+    var y = blockTop + fit.lineHeight / 2 + fit.size * 0.35;
     fit.lines.forEach(function (line) { ctx.fillText(line, SIZE / 2, y); y += fit.lineHeight; });
 
-    if (item.source) {
+    var sourceTruncated = false;
+    if (hasSource) {
       ctx.fillStyle = theme.muted;
-      var srcFit = fitText("المصدر: " + item.source, SIZE - 240, 120, function (size) {
-        return function (t) { ctx.font = font(Math.min(size, 42), 400); return ctx.measureText(t).width; };
-      });
-      ctx.font = font(Math.min(srcFit.size, 42), 400);
-      var sy = 855 - ((srcFit.lines.length - 1) * 56) / 2;
-      srcFit.lines.forEach(function (line) { ctx.fillText(line, SIZE / 2, sy); sy += 56; });
+      var srcFit = fitText("المصدر: " + item.source, SIZE - 240, 104, function (size) {
+        return function (t) { ctx.font = font(size, 400); return ctx.measureText(t).width; };
+      }, { maxSize: 42, minSize: 26, lineFactor: 1.45 });
+      sourceTruncated = srcFit.truncated;
+      ctx.font = font(srcFit.size, 400);
+      var sy = 862 - srcFit.height / 2 + srcFit.lineHeight / 2 + srcFit.size * 0.35;
+      srcFit.lines.forEach(function (line) { ctx.fillText(line, SIZE / 2, sy); sy += srcFit.lineHeight; });
     }
     ctx.fillStyle = theme.accent;
     ctx.font = font(38, 600);
     ctx.fillText("📿 " + STRINGS.footer, SIZE / 2, 975);
-    return { canvas: canvas, theme: theme.id, truncated: fit.truncated, lines: fit.lines.length };
+    return { canvas: canvas, theme: theme.id, truncated: fit.truncated || sourceTruncated || titleFit.truncated,
+             lines: fit.lines.length, fontSize: fit.size };
   }
 
   // ---------- آخر آية / حديث محفوظ ----------
@@ -185,8 +227,9 @@
     var source = title + "، حديث رقم " + last.number;
     // النص إن كان الحديث في المفضلة (محفوظ حتى 400 حرف) — ننبّه إن بدا مقطوعًا
     var favs = readJson("azkar_hadith_favs") || [];
+    if (!Array.isArray(favs)) favs = [];
     for (var i = 0; i < favs.length; i++) {
-      if (favs[i].source === last.source && String(favs[i].number) === String(last.number) && favs[i].text) {
+      if (favs[i] && favs[i].source === last.source && String(favs[i].number) === String(last.number) && favs[i].text) {
         return { text: favs[i].text, source: source, title: "حديث نبوي",
                  warning: favs[i].text.length >= 400 ? STRINGS.hadithTextMissing : null };
       }
@@ -264,7 +307,11 @@
     container.appendChild(el("h2", null, STRINGS.title));
 
     var draft = readJson(DRAFT_KEY) || {};
-    var draftItem = draft.item || {};
+    if (!draft || typeof draft !== "object") draft = {};
+    var draftItem = (draft.item && typeof draft.item === "object") ? draft.item : {};
+    ["title", "text", "source"].forEach(function (k) {
+      if (typeof draftItem[k] !== "string") draftItem[k] = "";
+    });
 
     var modeLabel = el("label", null, STRINGS.choose);
     els.modeSelect = el("select");
@@ -272,7 +319,7 @@
       .forEach(function (o) {
         var opt = el("option", null, o[1]); opt.value = o[0]; els.modeSelect.appendChild(opt);
       });
-    els.modeSelect.value = draft.mode || "manual";
+    els.modeSelect.value = ["ayah", "hadith", "manual"].indexOf(draft.mode) !== -1 ? draft.mode : "manual";
     modeLabel.appendChild(els.modeSelect);
     container.appendChild(modeLabel);
 
@@ -362,7 +409,7 @@
   var api = {
     init: init, STRINGS: STRINGS, THEMES: THEMES, SIZE: SIZE,
     drawCard: drawCard, lastAyah: lastAyah, lastHadith: lastHadith,
-    _wrapText: wrapText, _fitText: fitText, _themeById: themeById
+    _wrapText: wrapText, _fitText: fitText, _fitTitle: fitTitle, _themeById: themeById
   };
   root.ShareCard = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

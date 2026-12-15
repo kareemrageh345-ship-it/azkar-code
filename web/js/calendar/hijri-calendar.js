@@ -170,7 +170,12 @@ window.HijriCalendar = (function () {
   function loadCache(year) {
     try {
       var c = JSON.parse(localStorage.getItem(CACHE_PREFIX + year) || "null");
-      if (c && c.year === year && Array.isArray(c.months) && c.months.length === 12) return c;
+      if (c && c.year === year && Array.isArray(c.months) && c.months.length === 12 &&
+          c.months.every(function (m) {
+            return m && typeof m.startISO === "string" &&
+              /^\d{4}-\d{2}-\d{2}$/.test(m.startISO) &&
+              Number(m.days) >= 29 && Number(m.days) <= 30;
+          })) return c;
     } catch (e) { /* كاش تالف يُتجاهل */ }
     return null;
   }

@@ -36,10 +36,14 @@
 
     var goldValue = goldGrams * goldPrice;
     var silverValue = silverGrams * silverPrice;
+    if (!isFinite(goldValue) || !isFinite(silverValue)) warnings.push("too-large");
+    goldValue = isFinite(goldValue) ? goldValue : 0;
+    silverValue = isFinite(silverValue) ? silverValue : 0;
     if (goldGrams > 0 && goldPrice === 0) warnings.push("missing-gold-price");
     if (silverGrams > 0 && silverPrice === 0) warnings.push("missing-silver-price");
 
     var totalAssets = cash + goldValue + silverValue + tradeGoods;
+    if (!isFinite(totalAssets)) { warnings.push("too-large"); totalAssets = 0; }
     var net = Math.max(0, totalAssets - debts);
 
     var nisabGrams = basis === "silver" ? SILVER_NISAB_GRAMS : GOLD_NISAB_GRAMS;
@@ -261,7 +265,10 @@
     silverBtn.addEventListener("click", function () { basis = "silver"; render(); });
     clearBtn.addEventListener("click", function () {
       Object.keys(fields).forEach(function (id) { fields[id].value = ""; });
-      hawlBox.checked = true; basis = "gold"; render();
+      hawlBox.checked = true; basis = "gold";
+      currencySelect.selectedIndex = 0;
+      if (typeof customCurrency !== "undefined") customCurrency.value = "";
+      render();
     });
 
     render();
