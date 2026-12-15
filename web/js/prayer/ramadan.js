@@ -18,9 +18,9 @@ window.Ramadan = (function () {
   // طريقة حساب تلقائية حسب المنطقة الزمنية (نفس أرقام prayer.js الأساسية)
   var TZ_METHOD = {
     "Asia/Dubai": 16, "Africa/Cairo": 5, "Asia/Riyadh": 4,
-    "Asia/Qatar": 8, "Asia/Kuwait": 8, "Asia/Bahrain": 8, "Asia/Muscat": 8,
+    "Asia/Qatar": 10, "Asia/Kuwait": 9, "Asia/Bahrain": 8, "Asia/Muscat": 8,
     "Asia/Karachi": 1, "Asia/Dhaka": 1, "Asia/Singapore": 11,
-    "Asia/Kuala_Lumpur": 11, "Europe/Istanbul": 13, "Asia/Istanbul": 13,
+    "Asia/Kuala_Lumpur": 17, "Africa/Casablanca": 21, "Africa/Tunis": 18, "Africa/Algiers": 19, "Asia/Amman": 23, "Asia/Jakarta": 20, "Europe/Istanbul": 13, "Asia/Istanbul": 13,
     "Europe/Moscow": 14
   };
 
@@ -181,8 +181,8 @@ window.Ramadan = (function () {
       if (saved && saved !== "auto" && Number(saved) > 0) return Number(saved);
     } catch (e) { /* اختيار تلقائي */ }
     var cc = state.place && state.place.countryCode;
-    var byCountry = { AE: 16, EG: 5, SA: 4, QA: 8, KW: 8, BH: 8, OM: 8, PK: 1, BD: 1,
-      SG: 11, MY: 11, TR: 13, RU: 14, US: 2, CA: 2, ID: 20, MA: 21, TN: 18, DZ: 19 }[cc];
+    var byCountry = { AE: 16, EG: 5, SA: 4, QA: 10, KW: 9, BH: 8, OM: 8, PK: 1, BD: 1,
+      SG: 11, MY: 17, TR: 13, RU: 14, US: 2, CA: 2, ID: 20, MA: 21, TN: 18, DZ: 19, JO: 23, FR: 12, PT: 22 }[cc];
     if (byCountry) return byCountry;
     var tz = state.timezone || null; // طريقة حساب مكان الإمساكية لا جهاز المستخدم
     if (!tz) try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* بلا منطقة */ }

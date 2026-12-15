@@ -9,7 +9,7 @@
   var ORDER = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
   var CACHE_PREFIX = "azkar_monthly_prayer_v1_";
   var TZ_METHOD = { "Asia/Dubai": 16, "Africa/Cairo": 5, "Asia/Riyadh": 4,
-    "Asia/Qatar": 8, "Asia/Kuwait": 8, "Asia/Bahrain": 8, "Asia/Muscat": 8 };
+    "Asia/Qatar": 10, "Asia/Kuwait": 9, "Asia/Bahrain": 8, "Asia/Muscat": 8 };
   var WEEKDAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
   function pad(n) { return String(n).padStart(2, "0"); }
@@ -140,8 +140,8 @@
       if (saved && saved !== "auto") method = Number(saved);
     } catch (e) {}
     if (!method && place && place.countryCode) {
-      method = { AE: 16, EG: 5, SA: 4, QA: 8, KW: 8, BH: 8, OM: 8, PK: 1, BD: 1,
-        SG: 11, MY: 11, TR: 13, RU: 14, US: 2, CA: 2, ID: 20, MA: 21, TN: 18, DZ: 19 }[place.countryCode];
+      method = { AE: 16, EG: 5, SA: 4, QA: 10, KW: 9, BH: 8, OM: 8, PK: 1, BD: 1,
+        SG: 11, MY: 17, TR: 13, RU: 14, US: 2, CA: 2, ID: 20, MA: 21, TN: 18, DZ: 19, JO: 23, FR: 12, PT: 22 }[place.countryCode];
     }
     if (!method) {
       try {

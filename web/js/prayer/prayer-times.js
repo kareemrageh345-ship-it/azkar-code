@@ -21,21 +21,25 @@ window.Prayer = (function () {
   var LOC_STATE_KEY = "azkar_location_state"; // granted/later/manual فقط باختيار صريح؛ asked/denied القديمة لا تعني اختيارًا
   // طريقة حساب تلقائية حسب رمز الدولة من عكس الترميز (أرقام Aladhan)
   var COUNTRY_METHOD = {
-    AE: 16, EG: 5, SA: 4, QA: 8, KW: 8, BH: 8, OM: 8, PK: 1, BD: 1,
-    SG: 11, MY: 11, TR: 13, RU: 14, US: 2, CA: 2, ID: 20, MA: 21, TN: 18, DZ: 19
+    AE: 16, EG: 5, SA: 4, QA: 10, KW: 9, BH: 8, OM: 8, PK: 1, BD: 1,
+    SG: 11, MY: 17, TR: 13, RU: 14, US: 2, CA: 2, ID: 20, MA: 21, TN: 18, DZ: 19,
+    JO: 23, FR: 12, PT: 22
   };
   // طريقة حساب تلقائية حسب المنطقة الزمنية (أرقام Aladhan)
   var TZ_METHOD = {
     "Asia/Dubai": 16,            // دبي / الإمارات
     "Africa/Cairo": 5,           // الهيئة المصرية العامة للمساحة
     "Asia/Riyadh": 4,            // أم القرى
-    "Asia/Qatar": 8, "Asia/Kuwait": 8, "Asia/Bahrain": 8, "Asia/Muscat": 8, // الخليج
+    "Asia/Qatar": 10, "Asia/Kuwait": 9, "Asia/Bahrain": 8, "Asia/Muscat": 8, // قطر والكويت بطريقتيهما، والبحرين وعمان بالخليج
+    "Africa/Casablanca": 21, "Africa/Tunis": 18, "Africa/Algiers": 19, "Asia/Amman": 23,
     "Asia/Karachi": 1, "Asia/Dhaka": 1,
-    "Asia/Singapore": 11, "Asia/Kuala_Lumpur": 11,
+    "Asia/Singapore": 11, "Asia/Kuala_Lumpur": 17, "Asia/Jakarta": 20, "Europe/Paris": 12,
     "Europe/Istanbul": 13, "Asia/Istanbul": 13,
     "Europe/Moscow": 14
   };
-  var METHOD_NAMES = { 1: "كراتشي", 2: "أمريكا الشمالية ISNA", 3: "رابطة العالم الإسلامي", 4: "أم القرى", 5: "الهيئة المصرية", 8: "الخليج", 11: "سنغافورة", 13: "تركيا", 14: "روسيا", 15: "لجنة رؤية الهلال", 16: "دبي (الإمارات)", 18: "تونس", 19: "الجزائر", 20: "إندونيسيا", 21: "المغرب" };
+  var METHOD_NAMES = { 1: "كراتشي", 2: "أمريكا الشمالية ISNA", 3: "رابطة العالم الإسلامي", 4: "أم القرى", 5: "الهيئة المصرية", 8: "الخليج", 9: "الكويت", 10: "قطر", 11: "سنغافورة", 12: "فرنسا", 13: "تركيا", 14: "روسيا", 15: "لجنة رؤية الهلال", 16: "دبي (الإمارات)", 17: "ماليزيا", 18: "تونس", 19: "الجزائر", 20: "إندونيسيا", 21: "المغرب", 22: "البرتغال", 23: "الأردن" };
+  // أسماء دول يكتبها المستخدم يدويًا (عربي/إنجليزي) لطريقة بلدها مباشرة
+  var COUNTRY_NAME_METHOD = { "مصر": 5, "egypt": 5, "قطر": 10, "qatar": 10, "السعودية": 4, "المملكة العربية السعودية": 4, "saudi arabia": 4, "المغرب": 21, "morocco": 21, "الإمارات": 16, "الامارات": 16, "united arab emirates": 16, "uae": 16, "الكويت": 9, "kuwait": 9, "البحرين": 8, "bahrain": 8, "عمان": 8, "oman": 8, "الأردن": 23, "الاردن": 23, "jordan": 23, "تونس": 18, "tunisia": 18, "الجزائر": 19, "algeria": 19 };
 
   var state = {
     timings: null, rawTimings: null, label: "", timezone: null, method: null,
@@ -96,6 +100,8 @@ window.Prayer = (function () {
     // الدولة المعروفة من عكس الترميز أولى من تخمين المنطقة الزمنية
     var cc = state.place && state.place.countryCode;
     if (cc && COUNTRY_METHOD[cc]) return COUNTRY_METHOD[cc];
+    var cname = state.place && String(state.place.country || "").trim().toLowerCase();
+    if (cname && COUNTRY_NAME_METHOD[cname]) return COUNTRY_NAME_METHOD[cname];
     var tz = tzHint || state.timezone || deviceTz();
     if (tz && TZ_METHOD[tz]) return TZ_METHOD[tz];
     if (tz && /^(America|Canada)\//.test(tz)) return 2;
@@ -737,7 +743,7 @@ window.Prayer = (function () {
           if (gateActive()) gateMsg(msg, true);
         }
       },
-      { timeout: 10000, maximumAge: 600000, enableHighAccuracy: true }
+      { timeout: 15000, maximumAge: 0, enableHighAccuracy: true } // كشف طازج دائمًا: موقع هاتف مقفول لا يمر بإحداثيات قديمة
     );
   }
 

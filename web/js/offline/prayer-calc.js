@@ -17,12 +17,22 @@
     4:  { fajr: 18.5, ishaMinutes: 90 },             // أم القرى (120 في رمضان)
     5:  { fajr: 19.5, isha: 17.5 },                  // الهيئة المصرية
     7:  { fajr: 17.7, isha: 14, maghrib: 4.5 },      // طهران
-    8:  { fajr: 19.5, ishaMinutes: 90 },             // الخليج
+    8:  { fajr: 19.5, ishaMinutes: 90 },             // الخليج (البحرين وعمان)
+    9:  { fajr: 18,   isha: 17.5 },                  // الكويت
+    10: { fajr: 18,   ishaMinutes: 90 },             // قطر
+    12: { fajr: 12,   isha: 12 },                    // فرنسا
     11: { fajr: 20,   isha: 18 },                    // سنغافورة
     13: { fajr: 18,   isha: 17 },                    // تركيا (الشؤون الدينية)
     14: { fajr: 16,   isha: 15 },                    // روسيا
     15: { fajr: 18,   isha: 18 },                    // لجنة رؤية الهلال (تقريب منشور)
-    16: { fajr: 18.2, isha: 18.2, offsets: { Dhuhr: 3, Maghrib: 3 } } // دبي: إزاحة منشورة +3 للظهر والمغرب
+    16: { fajr: 18.2, isha: 18.2, offsets: { Dhuhr: 3, Maghrib: 3 } }, // دبي: إزاحة منشورة +3 للظهر والمغرب
+    17: { fajr: 20,   isha: 18 },                    // ماليزيا JAKIM
+    18: { fajr: 18,   isha: 18 },                    // تونس
+    19: { fajr: 18,   isha: 17 },                    // الجزائر
+    20: { fajr: 20,   isha: 18 },                    // إندونيسيا
+    21: { fajr: 19,   isha: 17, offsets: { Dhuhr: 5, Maghrib: 5 } }, // المغرب: إزاحة منشورة +5 للظهر والمغرب
+    22: { fajr: 18,   ishaMinutes: 77, maghribMinutes: 3 }, // البرتغال
+    23: { fajr: 18,   isha: 18, maghribMinutes: 5 }  // الأردن
   };
   var ORDER = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
 
@@ -133,7 +143,9 @@
       Sunrise: base - sunriseH,
       Dhuhr: base,
       Asr: base + hourAngle(asrAltitude),
-      Maghrib: base + (params.maghrib ? hourAngle(-params.maghrib) : sunriseH),
+      Maghrib: params.maghribMinutes
+        ? base + sunriseH + params.maghribMinutes / 60
+        : base + (params.maghrib ? hourAngle(-params.maghrib) : sunriseH),
       Isha: params.ishaMinutes
         ? base + sunriseH + (Number(opts.method) === 4 && isRamadan(year, month, day)
             ? 120 : params.ishaMinutes) / 60
