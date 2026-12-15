@@ -111,7 +111,7 @@
     avatarHTML($("profileAvatar"), draftPhoto,
       ($("profileFirst") && $("profileFirst").value.trim()) || (profile && profile.firstName) || "");
     var loc = $("profilePlaceLine");
-    if (loc) loc.textContent = "📍 " + (currentPlaceLabel() || "المكان هيتحدد من شاشة الموقع بعد التسجيل");
+    if (loc) loc.textContent = "📍 " + (currentPlaceLabel() || "لسه ما حددتش مكانك، تقدر تحدده من الرئيسية في أي وقت");
     var delPhoto = $("profileDeletePhotoBtn");
     if (delPhoto) delPhoto.hidden = !draftPhoto;
   }
@@ -248,7 +248,11 @@
       if (profile) { profile.place = currentPlaceLabel();
         try { localStorage.setItem(KEY, JSON.stringify(profile)); } catch (e) {} }
     });
-    if (!profile) openPage(false); // أول مرة: التسجيل قبل الرئيسية
+    // الترتيب: الموقع أولًا ثم التسجيل ثم الرئيسية
+    if (!profile && !document.documentElement.classList.contains("loc-required")) openPage(false);
+    window.addEventListener("azkar:loc-gate-done", function () {
+      if (!profile) openPage(false);
+    });
   }
   // زائر أجل التسجيل: دائرة فوق تفتح التسجيل متى شاء
   function showGuestChip() {

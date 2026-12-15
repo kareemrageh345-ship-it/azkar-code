@@ -653,22 +653,75 @@ window.Prayer = (function () {
     if (!state.place) renderNoPlace();
   }
 
+  // بوابة الموقع أولًا في أول فتح: الموقع ثم التسجيل ثم الرئيسية.
+  // فشل الإذن أو موقع الهاتف المقفول لا يحفظ رفضًا ولا يغلق البوابة:
+  // رسالة واضحة وزر «حاول تاني» حتى يفعّل المستخدم الموقع ويؤكد.
+  function gateActive() {
+    return document.documentElement.classList.contains("loc-required");
+  }
+  function gateMsg(msg, showRetry) {
+    var m = $("locGateMsg"); if (m) m.textContent = msg || "";
+    var r = $("locGateRetryBtn"); if (r) r.hidden = !showRetry;
+  }
+  function finishGate() {
+    document.documentElement.classList.remove("loc-required");
+    var g = $("locGate"); if (g) g.hidden = true;
+    try { window.dispatchEvent(new CustomEvent("azkar:loc-gate-done")); } catch (e) {}
+  }
+  // بعد نجاح التحديد: تأكيد بالمكان والمواقيت أن كله تمام، وبعدها التسجيل
+  function gateConfirmWait() {
+    if (!gateActive()) return;
+    gateMsg("تم تحديد موقعك، جارٍ جلب اسم المكان ومواقيت الصلاة…", false);
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      var label = placeLabel(state.place);
+      if (state.timings && label && label !== "حسب موقعك") {
+        clearInterval(timer);
+        var c = $("locGateConfirm"), ct = $("locGateConfirmText");
+        if (ct) ct.textContent = "✅ كله تمام: مكانك " + label +
+          " — الفجر " + state.timings.Fajr + "، الظهر " + state.timings.Dhuhr +
+          "، العصر " + state.timings.Asr + "، المغرب " + state.timings.Maghrib +
+          "، العشاء " + state.timings.Isha + ".";
+        if (c) c.hidden = false;
+        gateMsg("", false);
+        var allow = $("locGateAllowBtn"); if (allow) allow.hidden = true;
+      } else if (tries > 40) { // نحو 20 ثانية: لا تعليق للأبد
+        clearInterval(timer);
+        if (state.place) {
+          var c2 = $("locGateConfirm"), ct2 = $("locGateConfirmText");
+          if (ct2) ct2.textContent = "✅ تم حفظ مكانك" +
+            (label && label !== "حسب موقعك" ? " (" + label + ")" : "") +
+            "، والمواقيت هتظهر على الرئيسية وتتحدث مع الاتصال.";
+          if (c2) c2.hidden = false;
+          gateMsg("", false);
+          var allow2 = $("locGateAllowBtn"); if (allow2) allow2.hidden = true;
+        } else {
+          gateMsg("تعذر إتمام تحديد الموقع. فعّل الموقع من إعدادات تلفونك الأول، وبعدين دوس «حاول تاني».", true);
+        }
+      }
+    }, 500);
+  }
+
   // طلب إذن الموقع بضغطة المستخدم على «السماح» أو زر الرئيسية.
   // لا تُحفظ أي حالة سؤال/رفض هنا: الحظر دون طلب ظاهر ليس رفضًا نهائيًا،
   // فتبقى الشاشة ظاهرة ليختار المستخدم بنفسه (سماح/مدينة/ليس الآن).
   function loadByLocation(manual) {
     if (!navigator.geolocation) {
+      if (gateActive()) gateMsg("المتصفح لا يدعم تحديد الموقع. أدخل مدينتك يدويًا بالأسفل، أو اختر «ليس الآن».", false);
       if (!state.place) { renderNoPlace(); showLocSheet("المتصفح لا يدعم تحديد الموقع، أدخل مدينتك يدويًا أو اختر «ليس الآن»."); }
       setInfo("المتصفح لا يدعم تحديد الموقع، أدخل مدينتك أو إحداثياتك يدويًا بالأسفل.");
       return;
     }
     showLocSheet("جارٍ طلب إذن الموقع من جهازك…");
+    if (gateActive()) gateMsg("جارٍ طلب إذن الموقع من جهازك… لو ظهر طلب من تلفونك دوس سماح.", false);
     setStatus("جارٍ تحديد موقعك وجلب مواقيت مكانك… الموقع لمواقيت الصلاة والقبلة فقط ويُحفظ على جهازك.");
     navigator.geolocation.getCurrentPosition(
       function (pos) {
         setLocState("granted");
         var box = $("homeLocBox"); if (box) box.hidden = true;
         useCoords(pos.coords.latitude, pos.coords.longitude, manual ? "manual" : "auto", true);
+        gateConfirmWait();
         watchLocation(); // الإذن ممنوح الآن: تحديث هادئ عند تحرك معتبر فقط
       },
       function (err) {
@@ -677,10 +730,11 @@ window.Prayer = (function () {
         else {
           renderNoPlace();
           var msg = err && err.code === 1
-            ? "لم يصلنا إذن الموقع بعد. إن ظهر طلب من جهازك فاسمح به، أو فعّل الموقع لهذا البرنامج من إعدادات المتصفح، أو أدخل مدينتك يدويًا، أو اختر «ليس الآن». بقية البرنامج يعمل عاديًا دون اتصال."
-            : "تعذر تحديد موقعك الآن. جرّب «السماح بتحديد موقعي» ثانية، أو أدخل مدينتك يدويًا، أو اختر «ليس الآن».";
+            ? "إذن الموقع مرفوض أو محظوب. فعّل إذن الموقع لهذا البرنامج من إعدادات المتصفح أو تلفونك الأول، وبعدين دوس «حاول تاني» وأكّد السماح. أو أدخل مدينتك يدويًا، أو اختر «ليس الآن»."
+            : "تعذر الحصول على إحداثيات موقعك. غالبًا موقع الهاتف نفسه غير مفعل: فعّل الموقع (GPS) من إعدادات تلفونك الأول، وبعدين دوس «حاول تاني». أو أدخل مدينتك يدويًا، أو اختر «ليس الآن».";
           showLocSheet(msg);
           setInfo(msg);
+          if (gateActive()) gateMsg(msg, true);
         }
       },
       { timeout: 10000, maximumAge: 600000, enableHighAccuracy: true }
@@ -733,6 +787,7 @@ window.Prayer = (function () {
     announcePlace();
     try { localStorage.setItem("azkar_city", JSON.stringify({ city: city, country: country })); } catch (e) {}
     refresh("city");
+    gateConfirmWait();
   }
 
   var watching = false;
@@ -790,6 +845,24 @@ window.Prayer = (function () {
     if (homeUpdateBtn) homeUpdateBtn.addEventListener("click", function () { loadByLocation(true); });
     var laterBtn = $("homeLocLaterBtn");
     if (laterBtn) laterBtn.addEventListener("click", locNotNow);
+    // أزرار بوابة الموقع أولًا
+    if (gateActive()) { var gate = $("locGate"); if (gate) gate.hidden = false; }
+    var gateAllow = $("locGateAllowBtn");
+    if (gateAllow) gateAllow.addEventListener("click", function () { loadByLocation(true); });
+    var gateRetry = $("locGateRetryBtn");
+    if (gateRetry) gateRetry.addEventListener("click", function () { loadByLocation(true); });
+    var gateLater = $("locGateLaterBtn");
+    if (gateLater) gateLater.addEventListener("click", function () { locNotNow(); finishGate(); });
+    var gateContinue = $("locGateContinueBtn");
+    if (gateContinue) gateContinue.addEventListener("click", finishGate);
+    var gateCityBtn = $("locGateCityBtn");
+    if (gateCityBtn) gateCityBtn.addEventListener("click", function () {
+      var gc = $("locGateCity"), gco = $("locGateCountry");
+      if (!gc || !gc.value.trim()) { gateMsg("اكتب اسم المدينة الأول، أو اسمح بتحديد موقعك، أو اختر «ليس الآن».", false); return; }
+      if ($("homeCityInput")) $("homeCityInput").value = gc.value;
+      if ($("homeCountryInput")) $("homeCountryInput").value = gco ? gco.value : "";
+      loadByCity(true);
+    });
     var homeCityBtn = $("homeCityBtn");
     if (homeCityBtn) homeCityBtn.addEventListener("click", function () { loadByCity(true); });
     var clearBtn = $("clearPlaceBtn");
@@ -889,6 +962,6 @@ window.Prayer = (function () {
            _test: { asrSchool: asrSchool, tuneOffsets: tuneOffsets, shiftTime: shiftTime, applyTune: applyTune,
                     localTimings: localTimings, applyLocal: applyLocal, reverseGeocode: reverseGeocode,
                     placeLabel: placeLabel, renderNoPlace: renderNoPlace, useCoords: useCoords,
-                    queryPermission: queryPermission, locNotNow: locNotNow, locState: locState,
+                    queryPermission: queryPermission, locNotNow: locNotNow, locState: locState, gateActive: gateActive, finishGate: finishGate,
                     state: function () { return state; } } };
 })();

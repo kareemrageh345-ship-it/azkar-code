@@ -554,6 +554,29 @@
 <script src="js/ui/i18n.js"></script>
 <script src="js/profile/profile.js"></script>
 
+<!-- بوابة الموقع أولًا في أول فتح: الموقع ثم التسجيل ثم الرئيسية -->
+<section id="locGate" class="profile-page loc-gate" hidden aria-label="تحديد الموقع">
+  <div class="profile-card">
+    <div class="profile-avatar">📍</div>
+    <h2>أهلًا بيك 🌿</h2>
+    <p class="muted small center">أول حاجة نحدد موقعك عشان مواقيت الصلاة والأذان والقبلة تتظبط على مكانك بالظبط. الموقع بيتحفظ على جهازك بس.</p>
+    <p id="locGateMsg" class="muted small center" role="status"></p>
+    <div id="locGateConfirm" hidden>
+      <p id="locGateConfirmText" class="center"></p>
+      <div class="profile-actions"><button id="locGateContinueBtn" class="profile-save" type="button">تمام، كمّل التسجيل</button></div>
+    </div>
+    <div class="profile-actions">
+      <button id="locGateAllowBtn" class="profile-save" type="button">📍 السماح بتحديد موقعي</button>
+      <button id="locGateRetryBtn" class="profile-back" type="button" hidden>حاول تاني</button>
+    </div>
+    <div class="row">
+      <input id="locGateCity" type="text" placeholder="المدينة" aria-label="المدينة">
+      <input id="locGateCountry" type="text" placeholder="الدولة" aria-label="الدولة">
+      <button id="locGateCityBtn" type="button">إدخال مدينة يدويًا</button>
+    </div>
+    <div class="row"><button id="locGateLaterBtn" type="button">ليس الآن</button></div>
+  </div>
+</section>
 <!-- صفحة التسجيل الأولية بنفس فكرة Tkinter: Label وEntry وButton وBack -->
 <section id="profilePage" class="profile-page" hidden aria-label="تسجيل البيانات">
   <div class="profile-card">
