@@ -1,11 +1,12 @@
-// منطق التطبيق الرئيسي: العداد، الأقسام، المفضلة، المشاركة، الصوت الحقيقي، الإحصائيات، الإعدادات، المسبحة
+// منطق التطبيق الرئيسي: العداد، الأقسام، المفضلة، المشاركة، الصوت الحقيقي، الإحصائيات، الإعدادات
+// المسبحة في tasbih.js وبياناتها في tasbih-data.js.
 // أداء: عناصر مخزنة، تحديث نصي فقط عند العد، قوائم تُبنى عند تغيّر القسم/الإنجاز فقط،
 // حركات transform/opacity فقط، واستجابة لمس فورية على العداد.
 window.AzkarApp = (function () {
   "use strict";
   var DATA = Object.assign({}, window.AZKAR_DATA, window.EXTRA_AZKAR || {});
   var LS = { favs: "azkar_favs", stats: "azkar_stats", settings: "azkar_settings",
-             done: "azkar_done_today", tasbeeh: "azkar_tasbeeh" };
+             done: "azkar_done_today" };
   var section = defaultSection();
   var view = "main";
   var index = 0, count = 0;
@@ -232,32 +233,6 @@ window.AzkarApp = (function () {
     window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
   }
 
-  // ---------- المسبحة الحرة ----------
-  var tb = Object.assign({ text: "سبحان الله", target: 100, count: 0 }, load(LS.tasbeeh, {}));
-  function renderTasbeeh() {
-    if (document.activeElement !== el.tbText) el.tbText.value = tb.text;
-    if (document.activeElement !== el.tbTarget) el.tbTarget.value = tb.target;
-    el.tbBtn.textContent = tb.count + " / " + tb.target;
-    el.tbBar.style.transform = "scaleX(" + Math.min(1, tb.count / tb.target) + ")";
-    save(LS.tasbeeh, tb);
-  }
-  function initTasbeeh() {
-    press(el.tbBtn, function () {
-      if (tb.count < tb.target) {
-        tb.count++; if (navigator.vibrate) navigator.vibrate(12);
-        pulse(el.tbBtn);
-        if (tb.count >= tb.target) toast("أتممت المسبحة، تقبل الله منك 🌿");
-        renderTasbeeh();
-      }
-    });
-    el.tbReset.addEventListener("click", function () { tb.count = 0; renderTasbeeh(); });
-    el.tbText.addEventListener("change", function (e) { tb.text = e.target.value; renderTasbeeh(); });
-    el.tbTarget.addEventListener("change", function (e) {
-      tb.target = Math.max(1, Number(e.target.value) || 100); tb.count = 0; renderTasbeeh();
-    });
-    renderTasbeeh();
-  }
-
   // لمس فوري بدون تأخير النقر المزدوج، ومنع العد المكرر من click التالي
   function press(node, fn) {
     var last = 0;
@@ -305,7 +280,7 @@ window.AzkarApp = (function () {
     ["tabs", "streak", "todayPct", "todayCount", "sectionTitle", "zikrText", "zikrSource",
      "counterBtn", "bar", "zikrPos", "prevBtn", "resetBtn", "nextBtn", "speakBtn", "favBtn",
      "shareBtn", "zikrList", "zikrCard", "audioSource", "audioStatus", "reciterSelect",
-     "reciterSelectQuran", "tbText", "tbTarget", "tbBtn", "tbBar", "tbReset", "favList",
+     "reciterSelectQuran", "favList",
      "darkBtn", "fontUp", "fontDown", "toast", "afterPrayerBtn",
      "view-main", "view-quran", "view-tasbeeh", "view-kids", "view-more"].forEach(function (id) {
       el[id] = document.getElementById(id);
@@ -338,7 +313,7 @@ window.AzkarApp = (function () {
           !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); increment(); }
     }, { passive: false });
     applySettings();
-    initTasbeeh();
+    if (window.Tasbih) window.Tasbih.init(toast);
     show("main");
     renderZikr(false);
     updateStats();
