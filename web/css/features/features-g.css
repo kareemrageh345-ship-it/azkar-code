@@ -1,9 +1,29 @@
 /* صفحة التسجيل الأولية وMessage Box وشريحة الملف في الهيدر */
-.profile-chip{display:flex;align-items:center;gap:8px;background:var(--card,#fff);border:1px solid var(--border,#ddd);border-radius:999px;padding:4px 12px 4px 4px;cursor:pointer;color:inherit;font:inherit}
-.profile-chip .profile-avatar{width:38px;height:38px;font-size:1.05rem}
-.profile-chip-text{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
-.profile-chip-name{font-weight:700;font-size:.92rem}
-.profile-chip-place{font-size:.72rem;opacity:.75}
+/* شريحة مدمجة أفقيًا على الجنب: صورة صغيرة وجنبها الاسم وتحته الموقع،
+   بعرض محدود فلا تزاحم عنوان البرنامج ولا تغطي عليه على الفون */
+header{gap:8px}
+header h1{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-chip{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;max-width:172px;background:var(--card,#fff);border:1px solid var(--border,#ddd);border-radius:999px;padding:3px 10px 3px 3px;cursor:pointer;color:inherit;font:inherit;text-align:start}
+.profile-chip .profile-avatar{width:32px;height:32px;flex:0 0 32px;margin:0;border-width:1.5px;font-size:.9rem}
+.profile-chip-text{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;line-height:1.15}
+.profile-chip-name,.profile-chip-place{display:block;max-width:118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-chip-name{font-weight:700;font-size:.82rem}
+.profile-chip-place{font-size:.66rem;opacity:.75}
+.header-btns{flex:0 0 auto}
+.profile-chip[hidden]{display:none!important}
+@media (max-width:560px){
+  /* صفان على الفون: العنوان والأزرار فوق كاملين، والشريحة تحتها على الجنب */
+  header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title buttons" "chip chip";padding:8px 10px;gap:5px 6px}
+  header h1{grid-area:title;font-size:1.08rem}
+  .header-btns{grid-area:buttons}
+  .profile-chip{grid-area:chip;justify-self:start;max-width:180px;padding:2px 9px 2px 2px;gap:5px}
+  .profile-chip .profile-avatar{width:28px;height:28px;flex-basis:28px;font-size:.8rem}
+  .profile-chip-name,.profile-chip-place{max-width:132px}
+  .profile-chip-name{font-size:.78rem}
+  .profile-chip-place{font-size:.62rem}
+  .header-btns{gap:4px}
+  .header-btns button{padding:6px 8px;font-size:.82rem;border-radius:11px}
+}
 .profile-avatar{width:96px;height:96px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:700;background:var(--accent-soft,#e6f2ea);color:var(--accent,#0a6ebd);overflow:hidden;border:3px solid var(--border,#ddd)}
 .profile-avatar img{width:100%;height:100%;object-fit:cover}
 /* التسجيل صفحة كاملة وحدها: الرئيسية مخفية تمامًا لا تظهر ولا تُلمس */
