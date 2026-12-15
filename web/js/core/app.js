@@ -286,6 +286,7 @@ window.AzkarApp = (function () {
       if (window.Stories) window.Stories.init("storiesBox");
     } else if (v === "more") {
       if (window.AzkarAccessibility) window.AzkarAccessibility.init("accessibilityBox");
+      if (window.AzkarOffline) window.AzkarOffline.init("offlineBox");
       if (window.NotificationCenter) window.NotificationCenter.init("notificationCenterBox");
       if (window.AzkarBackup) window.AzkarBackup.init("backupBox");
       if (window.PowerSaver) window.PowerSaver.init("powerSaverBox");
@@ -604,6 +605,8 @@ window.AzkarApp = (function () {
     // التنبيهات الذكية وسهولة الوصول تعمل من أول فتح، لا بعد زيارة قسمها
     if (window.SmartAlerts) window.SmartAlerts.init("smartAlertsBox");
     if (window.AzkarAccessibility) window.AzkarAccessibility.init("accessibilityBox");
+    // وضع عدم الاتصال من أول فتح: حفظ الهيكل ومؤشر الاتصال، لا بعد زيارة القسم
+    if (window.AzkarOffline) window.AzkarOffline.init("offlineBox");
     if (window.Adhan) window.Adhan.init();
     if (window.Qibla) window.Qibla.init();
     if (window.Hijri) window.Hijri.init();

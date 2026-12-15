@@ -293,6 +293,9 @@
 
     <div class="card" id="accessibilityBox"></div>
 
+    <!-- تحميل النصوص الكبيرة باختيار المستخدم لتعمل دون اتصال، بلا أي صوت -->
+    <div class="card" id="offlineBox"></div>
+
     <div class="card">
       <h2>🕌 مواقيت الصلاة</h2>
       <p id="prayerInfo" class="muted"></p>
@@ -350,7 +353,12 @@
         <input id="countryInput" type="text" placeholder="الدولة">
         <button id="cityBtn">بحث</button>
       </div>
-      <p class="muted small">المواقيت من Aladhan API وتتحدث تلقائيًا عند فتح الموقع وعودة الاتصال وتغيّر اليوم أو المكان.</p>
+      <div class="row">
+        <input id="latInput" type="number" step="any" min="-90" max="90" placeholder="خط العرض" aria-label="خط العرض">
+        <input id="lonInput" type="number" step="any" min="-180" max="180" placeholder="خط الطول" aria-label="خط الطول">
+        <button id="coordsBtn">حفظ الإحداثيات</button>
+      </div>
+      <p class="muted small">المواقيت من Aladhan API وتتحدث تلقائيًا عند فتح الموقع وعودة الاتصال وتغيّر اليوم أو المكان. دون اتصال تُحسب على جهازك من آخر موقع أو إحداثيات محفوظة بنفس الطريقة والمذهب وتعديلات الدقائق.</p>
     </div>
 
     <div class="card">
@@ -459,6 +467,7 @@
 <script src="js/azkar/extra-azkar-data.js"></script>
 <script src="js/quran/surahs-data.js"></script>
 <script src="js/core/audio.js"></script>
+<script src="js/offline/prayer-calc.js"></script>
 <script src="js/prayer/prayer-times.js"></script>
 <script src="js/alerts/reminders.js"></script>
 <script src="js/quran/quran-reader.js"></script>
@@ -501,6 +510,7 @@
 <script src="js/quran/juz-nav.js"></script>
 <script src="js/quran/playback-controls.js"></script>
 <script src="js/quran/reading-modes.js"></script>
+<script src="js/offline/offline.js"></script>
 <script src="js/ui/router.js"></script>
 <script src="js/core/app.js"></script>
 <script src="js/ui/themes.js"></script>

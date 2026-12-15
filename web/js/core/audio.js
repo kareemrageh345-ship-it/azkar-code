@@ -152,7 +152,7 @@ window.AzkarAudio = (function () {
     audio.addEventListener("error", function () {
       playing = false;
       emit("error", navigator.onLine ? "تعذر تشغيل الصوت، حاول مرة أخرى" :
-        "لا يوجد اتصال بالإنترنت، الصوت يحتاج اتصالًا");
+        "الصوت يحتاج اتصالًا بالإنترنت");
     });
     audio.addEventListener("waiting", function () { emit("loading", "جارٍ تحميل الصوت…"); });
     audio.addEventListener("playing", function () { playing = true; pausedByClose = false; updateMediaSession("playing"); emit("playing"); });
@@ -172,7 +172,7 @@ window.AzkarAudio = (function () {
     if (p && p.catch) p.catch(function () {
       playing = false;
       emit("error", navigator.onLine ? "تعذر تشغيل الصوت، حاول مرة أخرى" :
-        "لا يوجد اتصال بالإنترنت، الصوت يحتاج اتصالًا");
+        "الصوت يحتاج اتصالًا بالإنترنت");
     });
   }
 
@@ -193,6 +193,12 @@ window.AzkarAudio = (function () {
       if (playing) { audio.pause(); return true; }
       var p = audio.play();
       if (p && p.catch) p.catch(function () { emit("error", "تعذر التشغيل"); });
+      return true;
+    }
+    // الصوت بث بالنت فقط بطلب كريم ولا يُحمَّل: دون اتصال رسالة بسيطة فورًا
+    // بلا تعليق أو خطأ تقني، وباقي البرنامج يكمل عادي.
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      emit("error", "الصوت يحتاج اتصالًا بالإنترنت", key);
       return true;
     }
     stop();

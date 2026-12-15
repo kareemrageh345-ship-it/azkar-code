@@ -248,6 +248,85 @@ window.Ramadan = (function () {
     };
   }
 
+  // ---------- إمساكية محسوبة على الجهاز دون اتصال ----------
+  // تاريخ ميلادي يوافق هجريًا معينًا بتقويم أم القرى في الجهاز (بحث ثنائي)،
+  // وقد يختلف يومًا عن رؤية الهلال في بلدك كما في ملحوظة القسم أصلًا.
+  function hijriOfGreg(ms) {
+    var parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+      day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC"
+    }).formatToParts(new Date(ms));
+    var m = {};
+    parts.forEach(function (p) { m[p.type] = Number(p.value); });
+    return m;
+  }
+  function gregMsForHijri(year, month, day) {
+    try {
+      var target = year * 372 + month * 31 + day;
+      var lo = Date.UTC(1900, 0, 1), hi = Date.UTC(2200, 0, 1);
+      while (hi - lo > 86400000) {
+        var mid = lo + Math.floor((hi - lo) / 2 / 86400000) * 86400000;
+        var h = hijriOfGreg(mid + 43200000);
+        var val = h.year * 372 + h.month * 31 + h.day;
+        if (val < target) lo = mid + 86400000; else hi = mid;
+      }
+      var found = hijriOfGreg(lo + 43200000);
+      if (found.year === year && found.month === month && found.day === day) return lo;
+      // ضبط بيوم واحد إن وقف البحث على الجار
+      var next = hijriOfGreg(lo + 86400000 + 43200000);
+      if (next.year === year && next.month === month && next.day === day) return lo + 86400000;
+      return null;
+    } catch (e) { return null; }
+  }
+  function localImsakiya() {
+    if (!state.place || state.place.type !== "coords" || !window.PrayerCalc) return null;
+    var startMs = gregMsForHijri(state.year, 9, 1);
+    var shawwalMs = gregMsForHijri(state.year, 10, 1);
+    if (!startMs || !shawwalMs) return null;
+    var count = Math.round((shawwalMs - startMs) / 86400000);
+    if (count < 29 || count > 30) return null;
+    var tz = state.timezone;
+    if (!tz) {
+      try {
+        var cache = JSON.parse(localStorage.getItem("azkar_prayer_cache_v2") || "null");
+        if (cache && cache.timezone) tz = cache.timezone;
+      } catch (e) {}
+    }
+    if (!tz) try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    var school = 0;
+    try { school = localStorage.getItem("azkar_asr_school") === "1" ? 1 : 0; } catch (e) {}
+    var days = [];
+    for (var i = 0; i < count; i++) {
+      var d = new Date(startMs + i * 86400000);
+      var iso = d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
+      var t = window.PrayerCalc.compute({
+        lat: state.place.lat, lon: state.place.lon, dateISO: iso,
+        timezone: tz, method: chosenMethod(), school: school
+      });
+      if (!t) return null;
+      // تعديلات الدقائق المختارة تسري هنا كما في الرئيسية
+      if (window.Prayer && window.Prayer._test) t = window.Prayer._test.applyTune(t);
+      days.push({
+        hijriDay: i + 1, gregISO: iso, weekdayAr: "",
+        timings: {
+          Imsak: window.PrayerCalc.imsakOf(t.Fajr), Fajr: t.Fajr, Sunrise: t.Sunrise,
+          Dhuhr: t.Dhuhr, Asr: t.Asr, Maghrib: t.Maghrib, Isha: t.Isha
+        }
+      });
+    }
+    return { days: days, timezone: tz };
+  }
+  function applyLocalImsakiya(statusText) {
+    var local = localImsakiya();
+    if (!local) return false;
+    state.days = local.days;
+    state.timezone = local.timezone || state.timezone;
+    state.placeLabel = placeLabel(state.place);
+    state.fromCache = false;
+    renderAll();
+    setStatus(statusText);
+    return true;
+  }
+
   // ---------- عدّادات الإفطار والسحور والأيام المتبقية ----------
   // يرجع أقرب إفطار (مغرب) وأقرب نهاية سحور (إمساك وإلا فجر) بعد لحظة معينة
   function nextEvents(days, timezone, nowMs) {
@@ -425,9 +504,13 @@ window.Ramadan = (function () {
       return Promise.resolve(false);
     }
     if (!navigator.onLine) {
+      if (!state.days.length && applyLocalImsakiya(
+          "غير متصل بالإنترنت — الإمساكية محسوبة على جهازك من آخر موقع محفوظ، وستتحقق من الخدمة فور عودة الاتصال.")) {
+        return Promise.resolve(true);
+      }
       setStatus(state.days.length
         ? "غير متصل بالإنترنت — تُعرض آخر إمساكية محفوظة، وستتحدث فور عودة الاتصال."
-        : "غير متصل بالإنترنت ولا توجد إمساكية محفوظة لهذا المكان بعد. اتصل بالإنترنت ثم اضغط التحديث.");
+        : "غير متصل بالإنترنت ولا توجد إمساكية محفوظة بعد. احفظ إحداثياتك مرة واحدة من قسم مواقيت الصلاة لتُحسب على جهازك.");
       return Promise.resolve(false);
     }
     setStatus(state.days.length ? "جارٍ تحديث الإمساكية…" : "جارٍ جلب إمساكية رمضان " + state.year + " هـ…");
@@ -449,6 +532,10 @@ window.Ramadan = (function () {
       return true;
     }).catch(function () {
       if (seq !== refreshSeq) return false;
+      if (!state.days.length && applyLocalImsakiya(
+          "تعذر الوصول للخدمة — الإمساكية محسوبة على جهازك من آخر موقع محفوظ.")) {
+        return true;
+      }
       if (state.days.length) {
         setStatus("تعذر التحديث الآن — تُعرض آخر إمساكية محفوظة" +
           (state.fetchedAt ? " من " + new Date(state.fetchedAt).toLocaleString("ar-EG") : "") +
@@ -543,7 +630,8 @@ window.Ramadan = (function () {
     // منطق نقي للاختبار الآلي دون واجهة
     _test: {
       normalize: normalize, targetYear: targetYear, nextEvents: nextEvents,
-      cleanTime: cleanTime, zonedEpoch: zonedEpoch
+      cleanTime: cleanTime, zonedEpoch: zonedEpoch,
+      gregMsForHijri: gregMsForHijri, localImsakiya: localImsakiya
     }
   };
 })();

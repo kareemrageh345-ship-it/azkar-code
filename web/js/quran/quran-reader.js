@@ -90,7 +90,18 @@ window.Quran = (function () {
         try { localStorage.removeItem(CACHE_PREFIX + n); } catch (e) {}
       }
     } catch (e) {}
-    return fetch("https://api.alquran.cloud/v1/surah/" + n + "/quran-uthmani")
+    // المصحف المحمّل كاملًا على الجهاز (IndexedDB) يسبق الشبكة دائمًا
+    var fromDownloaded = (window.AzkarOffline && window.AzkarOffline.getSurahText)
+      ? window.AzkarOffline.getSurahText(n).then(function (data) {
+          return isCompleteSurah(data, n) ? data : null;
+        }).catch(function () { return null; })
+      : Promise.resolve(null);
+    return fromDownloaded.then(function (downloaded) {
+      if (downloaded) return downloaded;
+      if (!navigator.onLine) {
+        throw new Error("offline: surah not downloaded");
+      }
+      return fetch("https://api.alquran.cloud/v1/surah/" + n + "/quran-uthmani")
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (j) {
         if (!j || !j.data || !Array.isArray(j.data.ayahs)) throw new Error("bad response");
@@ -103,6 +114,7 @@ window.Quran = (function () {
         try { localStorage.setItem(CACHE_PREFIX + n, JSON.stringify(data)); } catch (e) {}
         return data;
       });
+    });
   }
 
   function openSurah(n, gotoAyah) {
@@ -150,7 +162,7 @@ window.Quran = (function () {
       var p = document.createElement("p");
       p.className = "muted";
       p.textContent = navigator.onLine ? "تعذر جلب نص السورة، حاول مرة أخرى" :
-        "لا يوجد اتصال بالإنترنت، ولم تُحفظ هذه السورة بعد على جهازك";
+        "غير متصل بالإنترنت، وهذه السورة غير محمّلة على جهازك بعد. حمّل المصحف كاملًا من «المزيد ← تحميل النصوص للاستخدام دون اتصال» مرة واحدة بالإنترنت.";
       box.appendChild(p);
     });
   }

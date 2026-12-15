@@ -176,6 +176,45 @@
       "?city=" + encodeURIComponent(place.city) +
       "&country=" + encodeURIComponent(place.country || "") + "&method=" + method + "&school=" + asrSchool();
   }
+  // جدول شهر محسوب على الجهاز من الإحداثيات المحفوظة، بنفس الطريقة والمذهب.
+  // التاريخ الهجري من تقويم الجهاز (أم القرى) وقد يختلف يومًا عن رؤية بلدك.
+  var HIJRI_MONTHS = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى",
+    "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
+  function hijriLabel(iso) {
+    try {
+      var p = iso.split("-").map(Number);
+      var parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+        day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC"
+      }).formatToParts(new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)));
+      var m = {};
+      parts.forEach(function (x) { m[x.type] = x.value; });
+      return Number(m.day) + " " + (HIJRI_MONTHS[Number(m.month) - 1] || "") + " " + m.year + " هـ";
+    } catch (e) { return ""; }
+  }
+  function localRows(place, method, year, month) {
+    if (!place || place.type !== "coords" || !root.PrayerCalc) return null;
+    var tz = null;
+    try {
+      var cache = JSON.parse(root.localStorage.getItem("azkar_prayer_cache_v2") || "null");
+      if (cache && cache.timezone) tz = cache.timezone;
+    } catch (e) {}
+    if (!tz) try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    var rows = [];
+    for (var d = 1; d <= daysInMonth(year, month); d++) {
+      var iso = year + "-" + pad(month) + "-" + pad(d);
+      var timings = root.PrayerCalc.compute({
+        lat: place.lat, lon: place.lon, dateISO: iso,
+        timezone: tz, method: method, school: asrSchool()
+      });
+      if (!timings) return null;
+      rows.push({
+        iso: iso,
+        weekday: new Date(Date.UTC(year, month - 1, d)).getUTCDay(),
+        hijri: hijriLabel(iso), timings: timings, timezone: tz
+      });
+    }
+    return rows;
+  }
   function cacheKey(place, method, year, month) {
     var id = place.type === "coords"
       ? Number(place.lat).toFixed(2) + "," + Number(place.lon).toFixed(2)
@@ -299,7 +338,16 @@
         }
       } catch (e) {}
       if (!navigator.onLine) {
-        if (!rows) status.textContent = "غير متصل بالإنترنت، ولا توجد نسخة محفوظة لهذا الشهر بعد.";
+        var local = localRows(pm.place, pm.method, year, month);
+        if (local) {
+          rows = local; rowsMonth = monthInput.value;
+          renderTable();
+          status.textContent = "غير متصل بالإنترنت — جدول " + month + "/" + year +
+            " محسوب على جهازك من آخر موقع محفوظ، وقد يختلف دقيقة أو دقيقتين عن مسجدك.";
+        } else if (!rows) {
+          status.textContent = "غير متصل بالإنترنت، ولا توجد نسخة محفوظة لهذا الشهر بعد. " +
+            "احفظ إحداثياتك مرة واحدة من «المزيد ← مواقيت الصلاة» ليُحسب الجدول على جهازك.";
+        }
         return;
       }
       status.textContent = "جارٍ جلب مواقيت شهر " + month + "/" + year + "…";
@@ -321,6 +369,13 @@
         .catch(function () {
           if (timer) clearTimeout(timer);
           if (seq !== loadSeq) return;
+          var local = !rows && localRows(pm.place, pm.method, year, month);
+          if (local) {
+            rows = local; rowsMonth = year + "-" + pad(month);
+            renderTable();
+            status.textContent = "تعذر الوصول للخدمة — جدول الشهر محسوب على جهازك من آخر موقع محفوظ.";
+            return;
+          }
           status.textContent = rows
             ? "تعذر التحديث الآن — تُعرض النسخة المحفوظة."
             : "تعذر جلب جدول الشهر. تحقق من الاتصال ثم حاول ثانية.";
@@ -358,6 +413,7 @@
   root.MonthlyPrayer = {
     init: init,
     _test: { parseCalendar: parseCalendar, buildIcs: buildIcs, buildCsv: buildCsv,
-             zonedEpoch: zonedEpoch, calendarUrl: calendarUrl, daysInMonth: daysInMonth }
+             zonedEpoch: zonedEpoch, calendarUrl: calendarUrl, daysInMonth: daysInMonth,
+             localRows: localRows, hijriLabel: hijriLabel }
   };
 })(typeof window !== "undefined" ? window : globalThis);

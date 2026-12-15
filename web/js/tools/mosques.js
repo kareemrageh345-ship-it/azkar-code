@@ -238,6 +238,10 @@ window.Mosques = (function () {
     }
 
     searchBtn.addEventListener("click", function () {
+      if (navigator.onLine === false) {
+        setStatus("غير متصل بالإنترنت — البحث عن أقرب مسجد يحتاج اتصالًا لخدمة الخرائط، وباقي البرنامج يعمل دون اتصال.");
+        return;
+      }
       if (!navigator.geolocation) {
         setStatus("هذا الجهاز أو المتصفح لا يدعم تحديد الموقع.");
         return;

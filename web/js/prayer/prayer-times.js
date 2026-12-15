@@ -312,13 +312,59 @@ window.Prayer = (function () {
     return place.type === "coords" ? "حسب موقعك" : place.city;
   }
 
+  // حساب محلي على الجهاز من آخر موقع محفوظ، بنفس الطريقة والمذهب المختارين.
+  // المدينة وحدها بلا إحداثيات لا تُحسب فلكيًا، فيُطلب حفظ الإحداثيات مرة.
+  function localTimings(iso) {
+    if (!state.place || state.place.type !== "coords" || !window.PrayerCalc) return null;
+    var tz = state.timezone || deviceTz();
+    var method = chosenMethod(tz);
+    var timings = window.PrayerCalc.compute({
+      lat: state.place.lat, lon: state.place.lon, dateISO: iso,
+      timezone: tz, method: method, school: asrSchool()
+    });
+    if (!timings) return null;
+    return { timings: timings, timezone: tz, method: method, local: true };
+  }
+  function applyLocal(iso, statusText) {
+    var res = localTimings(iso);
+    if (!res) return false;
+    state.rawTimings = res.timings;
+    state.timings = applyTune(res.timings);
+    state.timezone = res.timezone || state.timezone;
+    state.method = res.method;
+    state.dateISO = iso;
+    state.label = placeLabel(state.place);
+    state.fromCache = false;
+    state.localCalc = true;
+    state.tomorrowFajrEpoch = null;
+    saveCache(); savePlace();
+    lastRenderSig = "";
+    render();
+    setStatus(statusText ||
+      "مواقيت محسوبة على جهازك من آخر موقع محفوظ" +
+      (METHOD_NAMES[state.method] ? " — طريقة الحساب: " + METHOD_NAMES[state.method] : "") +
+      "، وقد تختلف دقيقة أو دقيقتين عن مسجدك المحلي.");
+    return true;
+  }
+
   // الجلب الرئيسي: يحدّث الحالة والواجهة والكاش، ويرجع Promise<boolean>
   var pendingRefresh = false;
   function refresh(reason) {
     if (!state.place) return Promise.resolve(false);
     if (state.fetching) { pendingRefresh = true; return Promise.resolve(false); }
     if (!navigator.onLine) {
-      setStatus("غير متصل بالإنترنت — تُعرض آخر مواقيت محفوظة، وستتحدث فور عودة الاتصال.");
+      // دون اتصال: حساب فلكي محلي لليوم من آخر موقع محفوظ، لا مواقيت أمس
+      var isoOff = dateISOInTz(state.timezone);
+      if (applyLocal(isoOff,
+          "غير متصل بالإنترنت — مواقيت اليوم محسوبة على جهازك من آخر موقع محفوظ" +
+          (METHOD_NAMES[state.method] ? " (" + METHOD_NAMES[state.method] + ")" : "") +
+          "، وستتحقق من الخدمة فور عودة الاتصال.")) {
+        return Promise.resolve(true);
+      }
+      setStatus(state.place.type === "city"
+        ? "غير متصل بالإنترنت — لحساب المواقيت على جهازك احفظ إحداثيات مدينتك مرة واحدة بالأسفل، وتُعرض آخر مواقيت محفوظة الآن."
+        : "غير متصل بالإنترنت — تُعرض آخر مواقيت محفوظة، وستتحدث فور عودة الاتصال.");
+      if (state.timings) render();
       return Promise.resolve(false);
     }
     state.fetching = true;
@@ -347,6 +393,7 @@ window.Prayer = (function () {
       state.fetchedAt = Date.now();
       state.lastFetchAt = Date.now();
       state.fromCache = false;
+      state.localCalc = false;
       state.tomorrowFajrEpoch = null;
       saveCache(); savePlace();
       render();
@@ -357,6 +404,11 @@ window.Prayer = (function () {
         (asrSchool() === 1 ? " — العصر: حنفي (ظل مثليه)" : " — العصر: جمهور (ظل مثله)"));
       return true;
     }).catch(function () {
+      // فشل الخدمة لا يترك مواقيت أمس: احسب اليوم محليًا إن لم تكن عندنا مواقيت اليوم
+      if (state.dateISO !== reqIso && applyLocal(reqIso,
+          "تعذر الوصول لخدمة المواقيت — مواقيت اليوم محسوبة على جهازك من آخر موقع محفوظ، وستتحقق فور عودة الاتصال.")) {
+        return true;
+      }
       if (state.timings) {
         setStatus("تعذر التحديث الآن — تُعرض آخر مواقيت محفوظة" +
           (state.dateISO ? " بتاريخ " + state.dateISO : "") + "، وستتحدث فور عودة الاتصال.");
@@ -376,10 +428,20 @@ window.Prayer = (function () {
 
   var tomorrowFetching = false;
   function ensureTomorrowFajr() {
-    if (tomorrowFetching || !state.place || !navigator.onLine) return;
+    if (tomorrowFetching || !state.place) return;
     if (state.tomorrowFajrEpoch && state.tomorrowFajrEpoch > Date.now()) return;
-    tomorrowFetching = true;
     var iso = addDaysISO(dateISOInTz(state.timezone), 1);
+    if (!navigator.onLine) {
+      // فجر الغد يُحسب محليًا أيضًا، فيكمل العد التنازلي والأذان دون اتصال
+      var local = localTimings(iso);
+      if (local) {
+        state.tomorrowFajrEpoch = zonedEpoch(iso,
+          shiftTime(local.timings.Fajr, tuneOffsets().Fajr), local.timezone || state.timezone);
+        tickCountdown();
+      }
+      return;
+    }
+    tomorrowFetching = true;
     fetchTimings(state.place, iso).then(function (res) {
       state.tomorrowFajrEpoch = zonedEpoch(iso, shiftTime(res.timings.Fajr, tuneOffsets().Fajr), res.timezone || state.timezone);
       tickCountdown();
@@ -419,6 +481,18 @@ window.Prayer = (function () {
     );
   }
 
+  // إحداثيات يدوية محفوظة: بها تُحسب المواقيت والقبلة على الجهاز دون اتصال
+  function loadByCoords() {
+    var lat = Number($("latInput").value), lon = Number($("lonInput").value);
+    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180 ||
+        $("latInput").value.trim() === "" || $("lonInput").value.trim() === "") {
+      setInfo("اكتب خط عرض بين ‎-90 و90 وخط طول بين ‎-180 و180.");
+      return;
+    }
+    useCoords(lat, lon, "manual");
+    if (!navigator.onLine) refresh("coords");
+  }
+
   function loadByCity() {
     var city = $("cityInput").value.trim();
     var country = $("countryInput").value.trim();
@@ -453,6 +527,10 @@ window.Prayer = (function () {
         $("cityInput").value = state.place.city || "";
         $("countryInput").value = state.place.country || "";
       }
+      if (state.place && state.place.type === "coords" && $("latInput")) {
+        $("latInput").value = state.place.lat;
+        $("lonInput").value = state.place.lon;
+      }
       var sel = $("methodSelect");
       if (sel) sel.value = localStorage.getItem(METHOD_KEY) || "auto";
     } catch (e) {}
@@ -466,6 +544,7 @@ window.Prayer = (function () {
 
     $("locBtn").addEventListener("click", function () { loadByLocation(true); });
     $("cityBtn").addEventListener("click", loadByCity);
+    if ($("coordsBtn")) $("coordsBtn").addEventListener("click", loadByCoords);
     var refreshBtn = $("refreshBtn");
     if (refreshBtn) refreshBtn.addEventListener("click", function () {
       if (state.place && state.place.type === "coords") loadByLocation(true);
@@ -503,9 +582,7 @@ window.Prayer = (function () {
 
     // تحديث فوري عند عودة الإنترنت
     window.addEventListener("online", function () { refresh("online"); });
-    window.addEventListener("offline", function () {
-      setStatus("غير متصل بالإنترنت — تُعرض آخر مواقيت محفوظة، وستتحدث فور عودة الاتصال.");
-    });
+    window.addEventListener("offline", function () { refresh("offline"); });
     // تحديث عند رجوع الصفحة للواجهة إن مر وقت أو تغيّر اليوم
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && state.place &&
@@ -541,5 +618,6 @@ window.Prayer = (function () {
 
   return { init: init, loadByLocation: loadByLocation, loadByCity: loadByCity, refresh: refresh,
            schedule: schedule, place: place,
-           _test: { asrSchool: asrSchool, tuneOffsets: tuneOffsets, shiftTime: shiftTime, applyTune: applyTune } };
+           _test: { asrSchool: asrSchool, tuneOffsets: tuneOffsets, shiftTime: shiftTime, applyTune: applyTune,
+                    localTimings: localTimings, applyLocal: applyLocal } };
 })();

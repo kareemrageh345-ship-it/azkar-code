@@ -40,3 +40,15 @@ body.azkar-seniors a{text-decoration:underline}
 @media (prefers-reduced-motion:reduce){
   .us-results button,.nc-list li{transition:none}
 }
+
+/* وضع عدم الاتصال: مؤشر هادئ أسفل الشاشة وقائمة تحميل مصادر الحديث */
+.offline-indicator{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+  z-index:60;text-align:center;padding:10px 14px;border-radius:999px;
+  background:var(--card);color:var(--text);border:1px solid var(--border);
+  box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:.95rem}
+.offline-hadith-list{display:grid;gap:8px;margin:10px 0}
+.offline-hadith-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  border:1px solid var(--border);border-radius:16px;padding:10px 14px}
+.offline-hadith-row span{flex:1 1 180px;font-weight:700}
+.offline-hadith-row small{flex:1 1 130px}
+@media (prefers-reduced-motion:reduce){.offline-indicator{transition:none}}

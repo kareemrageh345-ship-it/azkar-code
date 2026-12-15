@@ -509,6 +509,26 @@ window.QuranSearch = (function () {
         return;
       }
 
+      // دون اتصال: البحث في المصحف المحمّل على الجهاز إن وُجد، بلا أي شبكة
+      if (!navigator.onLine) {
+        if (window.AzkarOffline && window.AzkarOffline.searchQuranLocal) {
+          setStatus("غير متصل — جارٍ البحث في المصحف المحمّل على جهازك…");
+          window.AzkarOffline.searchQuranLocal(query, 100).then(function (matches) {
+            if (seq !== state.seq) return;
+            if (matches.length) { showMatches(query, matches.length, matches, true, query); return; }
+            resultsBox.textContent = ""; moreBtn.hidden = true;
+            setStatus("غير متصل بالإنترنت، ولا نتائج في المصحف المحمّل على جهازك لهذه العبارة. " +
+              "إن لم تحمّل المصحف بعد، حمّله من «المزيد ← تحميل النصوص للاستخدام دون اتصال» مرة واحدة بالإنترنت.");
+          }).catch(function () {
+            if (seq !== state.seq) return;
+            setStatus("غير متصل بالإنترنت، والبحث يحتاج المصحف محمّلًا على جهازك أولًا.");
+          });
+        } else {
+          setStatus("غير متصل بالإنترنت، وهذا البحث غير محفوظ على جهازك بعد.");
+        }
+        return;
+      }
+
       setStatus("جارٍ البحث عن «" + query + "»…");
       var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
       state.controller = controller;

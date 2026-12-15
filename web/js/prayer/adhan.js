@@ -227,7 +227,10 @@ window.Adhan = (function () {
     playUrl(selectedVoice(resolvePrayer(settings, prayer.key).sound).url, "adhan:" + prayer.key);
     notify("حان وقت صلاة " + name, "تقبل الله منك — " + (prayer.time || ""));
     toast("حان وقت صلاة " + name);
-    setStatus("حان وقت صلاة " + name + " — يُشغَّل الأذان الآن، ودعاء بعد الأذان معروض بالأسفل.", "playing:" + prayer.key);
+    // المواقيت والإشعار والدعاء تعمل دون اتصال؛ صوت الأذان وحده يحتاج النت
+    setStatus(navigator.onLine === false
+      ? "حان وقت صلاة " + name + " — الصوت يحتاج اتصالًا بالإنترنت، ودعاء بعد الأذان معروض بالأسفل."
+      : "حان وقت صلاة " + name + " — يُشغَّل الأذان الآن، ودعاء بعد الأذان معروض بالأسفل.", "playing:" + prayer.key);
   }
 
   function preAlert(prayer, now) {

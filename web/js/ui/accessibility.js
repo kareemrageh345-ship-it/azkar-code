@@ -1,8 +1,8 @@
 // حلول مستخدمين: خصوصية واضحة، خط كبير وتباين عالٍ لكبار السن، إرشاد معايرة القبلة،
 // حالة الكاش والأوفلاين، وزر تفعيل واضح للأذان والإشعارات.
 // تشبيه بسيط: «لوحة مساعدة» تجمع ما يحتاجه من يتعثر: يكبّر، يوضّح، ويشرح بصراحة.
-// حدّ صادق: Cache API وحده بلا Service Worker يحفظ الأصول، لكنه لا يضمن فتح الصفحة
-// دون اتصال إن مسح المتصفح كاشه؛ ما قُرئ من أحاديث/سور يبقى محفوظًا محليًا كما هو.
+// الهيكل يحفظه Service Worker (sw.js) فيفتح البرنامج دون اتصال بعد أول زيارة؛
+// وإن منعت بيئة العرض العامل، يبقى هذا الحفظ اليدوي وكاش المتصفح بديلًا صادقًا.
 (function (root) {
   "use strict";
 
@@ -25,7 +25,8 @@
     "js/ui/quick-search.js", "js/ui/router.js", "js/ui/scroll-memory.js", "js/ui/themes.js",
     "js/worship/daily-wird.js", "js/worship/fasting-tracker.js", "js/worship/qada-tracker.js",
     "js/calendar/hijri-settings.js", "js/quran/juz-nav.js", "js/quran/playback-controls.js",
-    "js/tools/zakat-fitr.js", "js/ui/unified-search.js", "js/alerts/notification-center.js"
+    "js/tools/zakat-fitr.js", "js/ui/unified-search.js", "js/alerts/notification-center.js",
+    "js/offline/prayer-calc.js", "js/offline/offline.js", "sw.js"
   ];
 
   var STRINGS = {
@@ -55,8 +56,10 @@
     online: "أنت متصل بالإنترنت الآن",
     offline: "أنت غير متصل الآن؛ تُعرض المواقيت والسور والأحاديث المحفوظة على جهازك",
     cacheUnsupported: "هذا المتصفح لا يدعم Cache API، فيعتمد العمل دون اتصال على كاش المتصفح العادي",
-    cacheNote: "الحفظ هنا يخزّن ملفات البرنامج على جهازك، وما قرأته من سور وأحاديث محفوظ محليًا أيضًا. " +
-      "بدون Service Worker لا نعد بفتح الصفحة دون اتصال إن مسح المتصفح كاشه.",
+    cacheNote: "البرنامج يُحفظ على جهازك تلقائيًا بعد أول زيارة بالإنترنت فيفتح دون اتصال، " +
+      "وتحميل نص المصحف والأحاديث باختيارك من قسم «تحميل النصوص للاستخدام دون اتصال». " +
+      "الصوت وحده يبقى بالإنترنت ولا يُحمَّل. إن منعت بيئة العرض الحفظ التلقائي، " +
+      "افتح البرنامج مرة بالإنترنت من متصفح عادي.",
     activateTitle: "🔔 تفعيل الأذان والإشعارات",
     activate: "تفعيل الأذان والإشعارات الآن",
     activateNote: "المتصفحات تمنع تشغيل الصوت تلقائيًا قبل أن تلمس الصفحة (منع autoplay) حتى لا تفاجئك المواقع بأصوات. " +
