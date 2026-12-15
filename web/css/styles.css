@@ -170,3 +170,47 @@ input[type="checkbox"]{width:auto;margin-inline-end:8px;transform:scale(1.25)}
 .tb-item.active{background:var(--accent-soft);border-color:var(--accent);box-shadow:var(--shadow)}
 .tb-current{margin-top:14px;padding:8px 12px 2px;border-top:1px solid var(--border)}
 .tb-current .zikr{margin-bottom:4px}
+
+/* قسم الأحاديث النبوية */
+.hadith-sources{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.hadith-source{display:block;width:100%;text-align:right;border-radius:18px;padding:14px 15px;line-height:1.7;background:var(--card);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.hadith-source:active{transform:scale(.97)}
+.hadith-source span{display:block;font-size:1.08rem;font-weight:700}
+.hadith-source small{display:block;color:var(--muted);margin-top:2px}
+.hadith-card{border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin:10px 0;background:var(--card);animation:viewIn .4s var(--ease) both}
+.hadith-head{color:var(--accent);font-weight:700;margin:0 0 6px}
+.hadith-text{font-size:1.18rem;line-height:2;margin:0}
+
+/* الواجهة الرئيسية الزجاجية (glassmorphism ناعم بلا تهنيج) */
+.glass-hero,.glass-panel{
+  border:1px solid rgba(255,255,255,.55);border-radius:30px;padding:22px 18px;margin:14px 0;
+  background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(255,255,255,.38));
+  -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+  box-shadow:0 18px 42px rgba(28,60,38,.14),inset 0 1px 0 rgba(255,255,255,.8);
+  animation:viewIn .55s var(--ease) both;
+}
+body.dark .glass-hero,body.dark .glass-panel{
+  background:linear-gradient(160deg,rgba(38,54,43,.78),rgba(24,34,28,.55));
+  border-color:rgba(255,255,255,.14);
+  box-shadow:0 18px 42px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.glass-kicker{text-align:center;color:var(--accent);font-weight:700;margin:0}
+.home-next-name{text-align:center;font-size:2.2rem;margin:4px 0 0}
+.home-next-time{text-align:center;font-size:1.5rem;font-weight:700;margin:0;color:var(--accent)}
+.home-countdown{text-align:center;font-size:1.25rem;font-variant-numeric:tabular-nums;margin:2px 0 10px}
+.home-prayers{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:9px;margin-top:12px}
+.home-prayer{border:1px solid var(--border);border-radius:18px;padding:10px 6px;text-align:center;background:rgba(255,255,255,.45);transition:transform .25s var(--ease),background-color .25s var(--ease)}
+body.dark .home-prayer{background:rgba(255,255,255,.06)}
+.home-prayer b{display:block;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.home-prayer.next{background:var(--accent);color:#fff;border-color:var(--accent);transform:scale(1.04);box-shadow:var(--shadow)}
+.home-prayer.current{outline:2px solid var(--accent);outline-offset:-2px}
+.home-prayer.passed{opacity:.55}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
+.home-option{display:block;width:100%;text-align:center;border-radius:20px;padding:16px 10px;line-height:1.6;background:rgba(255,255,255,.5);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+body.dark .home-option{background:rgba(255,255,255,.06)}
+.home-option:active{transform:scale(.96)}
+.home-option-icon{display:block;font-size:1.7rem;margin-bottom:4px}
+@media (prefers-reduced-motion:reduce){
+  .glass-hero,.glass-panel,.view.enter,.hadith-card{animation:none}
+  *{transition:none!important;scroll-behavior:auto!important}
+}

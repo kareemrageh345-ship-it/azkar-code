@@ -160,6 +160,7 @@ window.Prayer = (function () {
       cell.appendChild(name); cell.appendChild(time);
       box.appendChild(cell);
     });
+    renderHome(now, next);
     var label = state.label ? state.label + " — " : "";
     if (next) {
       setInfo(label + "الصلاة القادمة: " + NAMES[next.key] + " الساعة " + next.time);
@@ -170,6 +171,36 @@ window.Prayer = (function () {
     tickCountdown();
   }
 
+
+  // الواجهة الرئيسية الزجاجية: الصلاة التالية بارزة وتحتها باقي الصلوات مرتبة
+  function renderHome(now, next) {
+    var nameEl = $("homeNextName"), timeEl = $("homeNextTime"), grid = $("homePrayers"), placeEl = $("homePlace");
+    if (!nameEl || !grid) return;
+    if (placeEl) placeEl.textContent = state.label || "";
+    if (next) {
+      nameEl.textContent = NAMES[next.key];
+      timeEl.textContent = "الأذان " + next.time;
+    } else {
+      nameEl.textContent = "الفجر";
+      timeEl.textContent = "غدًا بإذن الله";
+    }
+    grid.textContent = "";
+    var rows = prayerEpochs();
+    var currentKey = null;
+    rows.forEach(function (r) { if (r.key !== "Sunrise" && r.epoch <= now) currentKey = r.key; });
+    rows.forEach(function (r) {
+      var cell = document.createElement("div");
+      cell.className = "home-prayer" +
+        (next && r.key === next.key ? " next" : "") +
+        (r.key === currentKey ? " current" : "") +
+        (r.epoch <= now && r.key !== currentKey ? " passed" : "");
+      var name = document.createElement("div"); name.textContent = NAMES[r.key];
+      var time = document.createElement("b"); time.textContent = r.time;
+      cell.appendChild(name); cell.appendChild(time);
+      grid.appendChild(cell);
+    });
+    tickCountdown();
+  }
   function fmtCountdown(ms) {
     if (ms < 0) ms = 0;
     var s = Math.floor(ms / 1000);
@@ -191,6 +222,13 @@ window.Prayer = (function () {
       text = "";
     }
     if (el.textContent !== text) el.textContent = text; // كتابة DOM عند التغيّر فقط
+    var home = $("homeCountdown");
+    if (home) {
+      var homeText = next ? "متبقي على الأذان: " + fmtCountdown(next.epoch - now)
+        : (state.tomorrowFajrEpoch && state.tomorrowFajrEpoch > now
+            ? "متبقي على أذان الفجر: " + fmtCountdown(state.tomorrowFajrEpoch - now) : "");
+      if (home.textContent !== homeText) home.textContent = homeText;
+    }
   }
 
   function fetchTimings(place, iso) {

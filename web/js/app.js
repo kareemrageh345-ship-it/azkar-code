@@ -8,7 +8,7 @@ window.AzkarApp = (function () {
   var LS = { favs: "azkar_favs", stats: "azkar_stats", settings: "azkar_settings",
              done: "azkar_done_today" };
   var section = defaultSection();
-  var view = "main";
+  var view = "home";
   var index = 0, count = 0;
   var favs = load(LS.favs, []);
   var settings = Object.assign({ dark: false, font: 1.6 }, load(LS.settings, {}));
@@ -66,7 +66,7 @@ window.AzkarApp = (function () {
       b.addEventListener("click", function () { goSection(k); });
       frag.appendChild(b);
     });
-    [["quran", "📖 المصحف"], ["tasbeeh", "📿 المسبحة الحرة"], ["kids", "🧒 الأطفال"], ["more", "⚙️ المزيد"]].forEach(function (pair) {
+    [["home", "🏠 الرئيسية"], ["quran", "📖 المصحف"], ["hadith", "📚 الأحاديث"], ["tasbeeh", "📿 المسبحة الحرة"], ["kids", "🧒 الأطفال"], ["more", "⚙️ المزيد"]].forEach(function (pair) {
       var b = document.createElement("button");
       b.textContent = pair[1];
       b.setAttribute("data-view", pair[0]);
@@ -74,6 +74,36 @@ window.AzkarApp = (function () {
       frag.appendChild(b);
     });
     el.tabs.appendChild(frag);
+  }
+
+  // شبكة كل الخيارات في الواجهة الرئيسية الزجاجية
+  function buildHomeGrid() {
+    if (!el.homeGrid) return;
+    var options = [
+      ["🌅", "أذكار الصباح", function () { goSection("morning"); }],
+      ["🌇", "أذكار المساء", function () { goSection("evening"); }],
+      ["🕌", "أذكار بعد الصلاة", function () { goSection("afterPrayer"); }],
+      ["🌙", "أذكار قبل النوم", function () { goSection("sleep"); }],
+      ["📖", "المصحف الكريم", function () { show("quran"); }],
+      ["📚", "الأحاديث النبوية", function () { show("hadith"); }],
+      ["📿", "المسبحة", function () { show("tasbeeh"); }],
+      ["🛡️", "الرقية الشرعية", function () { goSection("ruqyah"); }],
+      ["🤲", "أدعية قرآنية", function () { goSection("rabbana"); }],
+      ["🧭", "أذكار اليوم والليلة", function () { goSection("daily"); }],
+      ["🧒", "وضع الأطفال", function () { show("kids"); }],
+      ["⚙️", "المزيد: قبلة وتقويم وختمة وأذان", function () { show("more"); }]
+    ];
+    var frag = document.createDocumentFragment();
+    options.forEach(function (o) {
+      var b = document.createElement("button");
+      b.className = "home-option";
+      var icon = document.createElement("span"); icon.className = "home-option-icon"; icon.textContent = o[0];
+      var label = document.createElement("span"); label.textContent = o[1];
+      b.appendChild(icon); b.appendChild(label);
+      b.addEventListener("click", function () { o[2](); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      frag.appendChild(b);
+    });
+    el.homeGrid.appendChild(frag);
   }
   function paintTabs() {
     el.tabs.querySelectorAll("button").forEach(function (b) {
@@ -84,7 +114,7 @@ window.AzkarApp = (function () {
   function show(v) {
     if (v !== view) window.AzkarAudio.stop();
     view = v;
-    ["main", "quran", "tasbeeh", "kids", "more"].forEach(function (x) {
+    ["home", "main", "quran", "hadith", "tasbeeh", "kids", "more"].forEach(function (x) {
       var node = el["view-" + x];
       var on = x === v;
       if (on && !node.classList.contains("show")) {
@@ -281,11 +311,12 @@ window.AzkarApp = (function () {
      "counterBtn", "bar", "zikrPos", "prevBtn", "resetBtn", "nextBtn", "speakBtn", "favBtn",
      "shareBtn", "zikrList", "zikrCard", "audioSource", "audioStatus", "reciterSelect",
      "reciterSelectQuran", "favList",
-     "darkBtn", "fontUp", "fontDown", "toast", "afterPrayerBtn",
-     "view-main", "view-quran", "view-tasbeeh", "view-kids", "view-more"].forEach(function (id) {
+     "darkBtn", "fontUp", "fontDown", "toast", "afterPrayerBtn", "homeGrid",
+     "view-home", "view-main", "view-quran", "view-hadith", "view-tasbeeh", "view-kids", "view-more"].forEach(function (id) {
       el[id] = document.getElementById(id);
     });
     buildTabs();
+    buildHomeGrid();
     buildReciterSelects();
     window.AzkarAudio.onState(onAudioState);
     press(el.counterBtn, increment);
@@ -314,7 +345,7 @@ window.AzkarApp = (function () {
     }, { passive: false });
     applySettings();
     if (window.Tasbih) window.Tasbih.init(toast);
-    show("main");
+    show("home"); // الواجهة الزجاجية أول ما يفتح البرنامج
     renderZikr(false);
     updateStats();
     renderFavs();

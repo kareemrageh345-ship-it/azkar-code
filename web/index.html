@@ -37,6 +37,22 @@
 </section>
 
 <main>
+  <!-- الواجهة الرئيسية الزجاجية: أول ما يراه المستخدم عند فتح البرنامج -->
+  <section id="view-home" class="view">
+    <div class="glass-hero">
+      <p class="glass-kicker">🕌 الصلاة التالية</p>
+      <h2 id="homeNextName" class="home-next-name">جارٍ جلب المواقيت…</h2>
+      <p id="homeNextTime" class="home-next-time"></p>
+      <p id="homeCountdown" class="home-countdown" role="status"></p>
+      <p id="homePlace" class="muted small center"></p>
+      <div id="homePrayers" class="home-prayers" aria-label="مواقيت الصلوات اليوم"></div>
+    </div>
+    <div class="glass-panel">
+      <h3 class="center">كل خيارات البرنامج</h3>
+      <div class="home-grid" id="homeGrid"></div>
+    </div>
+  </section>
+
   <!-- عرض الأذكار -->
   <section id="view-main" class="view">
     <div class="card zikr-card" id="zikrCard">
@@ -158,6 +174,39 @@
       <div class="row"><button id="tbReset">↺ تصفير</button></div>
       <label>ذكر مخصص منك <input id="tbText" type="text" placeholder="اكتب أي ذكر تريد عدّه"></label>
       <div class="row"><button id="tbUseCustom">استخدم الذكر المخصص</button></div>
+    </div>
+  </section>
+
+  <!-- الأحاديث النبوية: اختيار المصدر أولًا ثم تصفح أحاديثه -->
+  <section id="view-hadith" class="view">
+    <div class="card">
+      <h2>📚 الأحاديث النبوية</h2>
+      <p class="muted center">اختر المصدر وستفتح أحاديثه: البخاري أولًا، ثم مسلم، ثم بقية الكتب الستة حسب الشهرة، فالموطأ ورياض الصالحين والأربعون النووية والأحاديث القدسية.</p>
+      <div id="hadithDaily" class="sub-panel" hidden>
+        <h3>✨ حديث اليوم</h3>
+        <p id="hadithDailyText" class="hadith-text"></p>
+        <p id="hadithDailySource" class="source"></p>
+        <div class="row"><button id="hadithDailyShare">مشاركة واتساب</button></div>
+      </div>
+      <button id="hadithResume" class="resume" hidden></button>
+      <div id="hadithSources" class="hadith-sources" aria-label="مصادر الأحاديث"></div>
+      <p id="hadithStatus" class="muted" role="status"></p>
+      <p class="muted small">نصوص الأحاديث العربية من مشروع <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener">hadith-api</a> على jsDelivr، ورياض الصالحين من <a href="https://docs.islamic.app" target="_blank" rel="noopener">islamic.app API</a>، وتُعرض كما هي برقم الحديث وكتابه ودرجته إن وفرها المصدر. أول تحميل لكل مصدر يحتاج اتصالًا، وما قُرئ يُحفظ في جهازك.</p>
+    </div>
+    <div id="hadithBrowser" class="card" hidden>
+      <h2 id="hadithTitle"></h2>
+      <p id="hadithMeta" class="muted center"></p>
+      <input id="hadithSearch" type="search" placeholder="ابحث في نص الحديث أو اكتب رقمه…" aria-label="بحث في الأحاديث">
+      <label class="reciter-label">الكتاب / الباب
+        <select id="hadithBook" aria-label="اختر كتاب الحديث"></select>
+      </label>
+      <p id="hadithResultCount" class="muted small center"></p>
+      <div id="hadithList"></div>
+      <div class="row"><button id="hadithMore" hidden>عرض المزيد</button></div>
+    </div>
+    <div class="card">
+      <h3>⭐ أحاديثي المفضلة</h3>
+      <div id="hadithFavs"></div>
     </div>
   </section>
 
@@ -314,6 +363,7 @@
 <script src="js/share.js"></script>
 <script src="js/tasbih-data.js"></script>
 <script src="js/tasbih.js"></script>
+<script src="js/hadith.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
