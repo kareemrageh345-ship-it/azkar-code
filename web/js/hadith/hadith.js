@@ -425,7 +425,7 @@ window.AzkarHadith = (function () {
     shareBtn.textContent = "مشاركة واتساب";
     shareBtn.addEventListener("click", function () {
       var msg = h.text + "\n\n— " + src.title + "، حديث رقم " + h.number;
-      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
     });
     row.appendChild(favBtn); row.appendChild(shareBtn);
     card.appendChild(row);
@@ -473,7 +473,7 @@ window.AzkarHadith = (function () {
       el.hadithDailyText.textContent = h.text;
       el.hadithDailySource.textContent = "الأربعون النووية — حديث رقم " + h.number;
       el.hadithDailyShare.onclick = function () {
-        window.open("https://wa.me/?text=" + encodeURIComponent(h.text + "\n\n— الأربعون النووية، حديث رقم " + h.number), "_blank");
+        window.open("https://wa.me/?text=" + encodeURIComponent(h.text + "\n\n— الأربعون النووية، حديث رقم " + h.number), "_blank", "noopener,noreferrer");
       };
     }).catch(function () { el.hadithDaily.hidden = true; });
   }

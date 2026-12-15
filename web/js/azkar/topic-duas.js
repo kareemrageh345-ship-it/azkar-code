@@ -254,7 +254,7 @@
         shareBtn.type = "button";
         shareBtn.addEventListener("click", function () {
           global.open("https://wa.me/?text=" +
-            encodeURIComponent(shareText(entry.cat, entry.item)), "_blank");
+            encodeURIComponent(shareText(entry.cat, entry.item)), "_blank", "noopener,noreferrer");
         });
         actions.appendChild(shareBtn);
         card.appendChild(actions);

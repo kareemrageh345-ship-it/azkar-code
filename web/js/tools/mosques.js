@@ -172,7 +172,7 @@ window.Mosques = (function () {
     var creditLink = el("a", null, "OpenStreetMap");
     creditLink.href = "https://www.openstreetmap.org/copyright";
     creditLink.target = "_blank";
-    creditLink.rel = "noopener";
+    creditLink.rel = "noopener noreferrer";
     credit.appendChild(creditLink);
     credit.appendChild(document.createTextNode(" (ODbL)، وقد ينقصها مسجد أو اسم في منطقتك."));
     container.appendChild(credit);
@@ -204,12 +204,12 @@ window.Mosques = (function () {
         var actions = el("div", "fc-actions");
         var gmaps = el("a", "fc-btn", "الاتجاهات في Google Maps");
         gmaps.href = "https://www.google.com/maps/dir/?api=1&destination=" + m.lat + "," + m.lon;
-        gmaps.target = "_blank"; gmaps.rel = "noopener";
+        gmaps.target = "_blank"; gmaps.rel = "noopener noreferrer";
         actions.appendChild(gmaps);
 
         var osm = el("a", "fc-btn fc-btn-ghost", "على خريطة OpenStreetMap");
         osm.href = "https://www.openstreetmap.org/" + m.type + "/" + m.id;
-        osm.target = "_blank"; osm.rel = "noopener";
+        osm.target = "_blank"; osm.rel = "noopener noreferrer";
         actions.appendChild(osm);
 
         card.appendChild(actions);

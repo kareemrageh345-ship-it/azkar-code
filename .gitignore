@@ -1,0 +1,23 @@
+# أسرار لا تُرفع أبدًا: مفاتيح وبيانات دخول وملفات بيئة
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*secret*
+*credentials*
+service-account*.json
+
+# ملفات مؤقتة وناتج تشغيل
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
+
+# نسخ احتياطية شخصية من بيانات المستخدم
+azkar-backup-*.json

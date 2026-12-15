@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- سياسة أمان المحتوى: لا سكربتات إلا من نفس الموقع، ولا اتصال إلا بالمصادر
+     المستخدمة فعليًا (مواقيت/مصحف/أحاديث/مساجد)، والصوت من مصادره الموثقة فقط.
+     التفاصيل وسبب كل مصدر في docs/security-checklist-ar.md -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data: https://everyayah.com https://www.hisnmuslim.com https://cdn.aladhan.com; connect-src 'self' https://api.aladhan.com https://api.alquran.cloud https://cdn.jsdelivr.net https://api.islamic.app https://overpass-api.de https://maps.mail.ru https://overpass.private.coffee; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>الأذكار والمصحف</title>
 <link rel="stylesheet" href="css/base/styles.css">
 <link rel="stylesheet" href="css/themes/themes.css">
@@ -446,7 +451,10 @@
 </main>
 
 <div id="toast" role="status"></div>
+<!-- رسالة خطأ بسيطة عند أي عطل غير متوقع، بلا تفاصيل تقنية -->
+<p id="securityStatus" class="muted small center" role="alert" hidden></p>
 
+<script src="js/security/input-guard.js"></script>
 <script src="js/azkar/azkar-data.js"></script>
 <script src="js/azkar/extra-azkar-data.js"></script>
 <script src="js/quran/surahs-data.js"></script>

@@ -1,0 +1,9 @@
+# ترويسات أمان لاستضافة ثابتة تدعم ملف _headers (مثل Netlify وCloudflare Pages).
+# GitHub Pages يتجاهل هذا الملف؛ هناك تعمل سياسة CSP داخل index.html فقط،
+# وبقية الترويسات تحتاج خادمًا أو وسيطًا يضيفها. انظر docs/security-checklist-ar.md
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), microphone=(), camera=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains

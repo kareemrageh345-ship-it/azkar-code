@@ -506,7 +506,7 @@ window.AzkarApp = (function () {
   }
   function shareWhatsApp() {
     var text = items()[index].text + "\n\n— من برنامج الأذكار";
-    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
   }
 
   // لمس فوري بدون تأخير النقر المزدوج، ومنع العد المكرر من click التالي

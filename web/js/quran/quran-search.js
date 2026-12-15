@@ -299,7 +299,7 @@ window.QuranSearch = (function () {
       );
     } else {
       // آخر حل: واتساب كما في share.js
-      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
     }
   }
 

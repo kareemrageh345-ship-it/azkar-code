@@ -53,7 +53,8 @@
     for (var i = 0; i < keys.length; i++) {
       var key = keys[i];
       if (!isAzkarKey(key) || key === "__proto__" || key === "constructor") {
-        return { ok: false, error: "في النسخة مفتاح غريب (" + key + ")، فرفضناها كلها." };
+        // لا نعرض اسم المفتاح الغريب للمستخدم؛ يكفي أن النسخة مرفوضة كلها
+        return { ok: false, error: "في النسخة بيانات غريبة عن البرنامج، فرفضناها كلها." };
       }
       if (typeof obj.data[key] !== "string" || obj.data[key].length > 2 * 1024 * 1024) {
         return { ok: false, error: "في النسخة قيمة غير نصية، فرفضناها كلها." };
@@ -176,10 +177,13 @@
       importBtn.textContent = "⬆️ استيراد النسخة المختارة";
       var file = fileInput.files && fileInput.files[0];
       if (!file) return;
-      if (file.size > MAX_BYTES) {
-        status.textContent = "الملف أكبر من 5 ميغابايت، فرفضناه احتياطًا.";
-        return;
-      }
+      // فحص النوع والحجم قبل قراءة أي بايت من الملف
+      var fileCheck = root.AzkarSecurity
+        ? root.AzkarSecurity.checkImportFile(file, { maxBytes: MAX_BYTES, extensions: [".json"] })
+        : (file.size > MAX_BYTES
+          ? { ok: false, error: "الملف أكبر من 5 ميغابايت، فرفضناه احتياطًا." }
+          : { ok: true });
+      if (!fileCheck.ok) { status.textContent = fileCheck.error; return; }
       var reader = new FileReader();
       reader.onload = function () {
         var obj = null;

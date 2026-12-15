@@ -67,7 +67,7 @@ window.ShareZikr = (function () {
       (item.source ? "\n\nالمصدر: " + item.source : "") + "\n\n— من برنامج الأذكار";
   }
   function shareWhatsApp(item, heading) {
-    window.open("https://wa.me/?text=" + encodeURIComponent(formatText(item, heading)), "_blank");
+    window.open("https://wa.me/?text=" + encodeURIComponent(formatText(item, heading)), "_blank", "noopener,noreferrer");
   }
 
   // ---------- صورة canvas ‏1080×1080 ----------
