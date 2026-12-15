@@ -161,6 +161,7 @@ window.AzkarHadith = (function () {
   }
 
   function openSource(src) {
+    var yAtPress = window.ScrollMemory ? window.ScrollMemory.currentY() : 0;
     el.hadithStatus.textContent = "⏳ جارٍ تحميل " + src.title + "… أول مرة قد تأخذ لحظات حسب اتصالك.";
     el.hadithBrowser.hidden = true;
     return loadSource(src).then(function (data) {
@@ -174,7 +175,7 @@ window.AzkarHadith = (function () {
       el.hadithBrowser.hidden = false;
       applyFilter();
       buildSourceGridCounts();
-      el.hadithBrowser.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (window.ScrollMemory) window.ScrollMemory.restoreCurrent(yAtPress);
     }).catch(function () {
       el.hadithStatus.textContent = "⚠️ تعذر تحميل " + src.title + " الآن. تحقق من الاتصال ثم اضغط المصدر مرة أخرى؛ ما قُرئ سابقًا يبقى محفوظًا في جهازك.";
     });

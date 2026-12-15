@@ -71,6 +71,7 @@ window.Quran = (function () {
   }
 
   function openSurah(n, gotoAyah) {
+    var yAtPress = window.ScrollMemory ? window.ScrollMemory.currentY() : 0;
     current = n;
     var meta = surahMeta(n);
     $("surahListWrap").hidden = true;
@@ -83,15 +84,18 @@ window.Quran = (function () {
     var loading = document.createElement("p");
     loading.className = "muted"; loading.textContent = "جارٍ جلب نص السورة…";
     box.appendChild(loading);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (window.ScrollMemory && !(gotoAyah > 1)) window.ScrollMemory.restoreCurrent(yAtPress);
     fetchSurah(n).then(function (data) {
       if (current !== n) return;
       ayahs = data;
       renderAyahs();
       savePos(n, gotoAyah || 1);
       if (gotoAyah && gotoAyah > 1) {
+        // إكمال القراءة طلب صريح للذهاب لآية محددة، فهذا التمرير مقصود.
         var el = box.querySelector('[data-ayah="' + gotoAyah + '"]');
         if (el) setTimeout(function () { el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 80);
+      } else if (window.ScrollMemory) {
+        window.ScrollMemory.restoreCurrent(yAtPress);
       }
     }).catch(function () {
       if (current !== n) return;
@@ -168,10 +172,12 @@ window.Quran = (function () {
     var search = $("surahSearch");
     if (search) search.addEventListener("input", function () { renderList(search.value); }, { passive: true });
     $("surahBack").addEventListener("click", function () {
-      window.AzkarAudio.stop(); highlight(null);
-      $("surahView").hidden = true;
-      $("surahListWrap").hidden = false;
-      renderResume();
+      window.ScrollMemory.stay(function () {
+        window.AzkarAudio.stop(); highlight(null);
+        $("surahView").hidden = true;
+        $("surahListWrap").hidden = false;
+        renderResume();
+      });
     });
     $("playSurahBtn").addEventListener("click", function () { playFrom(1); });
     $("stopAudioBtn").addEventListener("click", function () {

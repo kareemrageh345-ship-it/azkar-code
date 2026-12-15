@@ -132,7 +132,6 @@ window.Tasbih = (function () {
     state.count = 0;
     resetArmed = false;
     render(); renderList();
-    el.tbCurrentText.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   function increment() {

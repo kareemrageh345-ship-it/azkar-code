@@ -100,7 +100,7 @@ window.AzkarApp = (function () {
       var icon = document.createElement("span"); icon.className = "home-option-icon"; icon.textContent = o[0];
       var label = document.createElement("span"); label.textContent = o[1];
       b.appendChild(icon); b.appendChild(label);
-      b.addEventListener("click", function () { o[2](); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      b.addEventListener("click", function () { o[2](); });
       frag.appendChild(b);
     });
     el.homeGrid.appendChild(frag);
@@ -111,9 +111,7 @@ window.AzkarApp = (function () {
       b.classList.toggle("active", view === "main" ? sec === section : v === view);
     });
   }
-  function show(v) {
-    if (v !== view) window.AzkarAudio.stop();
-    view = v;
+  function paintView(v) {
     ["home", "main", "quran", "hadith", "tasbeeh", "kids", "more"].forEach(function (x) {
       var node = el["view-" + x];
       var on = x === v;
@@ -123,12 +121,23 @@ window.AzkarApp = (function () {
         node.classList.remove("enter"); void node.offsetWidth; node.classList.add("enter");
       } else if (!on) node.classList.remove("show", "enter");
     });
-    paintTabs();
+  }
+  function show(v) {
+    if (v !== view) window.AzkarAudio.stop();
+    // كل عرض له علامة تمريره؛ أول زيارة تبقى عند موضع الضغطة.
+    window.ScrollMemory.switchTo(v === "main" ? "main:" + section : v, function () {
+      view = v;
+      paintView(v);
+      paintTabs();
+    });
   }
   function goSection(k) {
     window.AzkarAudio.stop();
-    section = k; index = 0; count = 0;
-    show("main"); renderZikr(true); paintTabs();
+    // كل قسم أذكار (صباح/مساء/رقية...) يحفظ موضعه مستقلًا عن بقية الأقسام.
+    window.ScrollMemory.switchTo("main:" + k, function () {
+      section = k; index = 0; count = 0; view = "main";
+      paintView("main"); renderZikr(true); paintTabs();
+    });
   }
 
   // ---------- عرض الذكر ----------
@@ -168,7 +177,6 @@ window.AzkarApp = (function () {
       btn.addEventListener("click", function () {
         window.AzkarAudio.stop();
         index = i; count = 0; renderZikr(true);
-        window.scrollTo({ top: 0, behavior: "smooth" });
       });
       li.appendChild(span); li.appendChild(btn); frag.appendChild(li);
     });
@@ -252,7 +260,6 @@ window.AzkarApp = (function () {
         window.AzkarAudio.stop();
         section = p[0]; index = Number(p[1]); count = 0;
         show("main"); renderZikr(true); paintTabs();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       });
       li.appendChild(span); li.appendChild(btn); frag.appendChild(li);
     });
@@ -334,7 +341,6 @@ window.AzkarApp = (function () {
     el.speakBtn.addEventListener("click", speak);
     el.afterPrayerBtn.addEventListener("click", function () {
       goSection("afterPrayer");
-      window.scrollTo({ top: 0, behavior: "smooth" });
     });
     el.darkBtn.addEventListener("click", function () { settings.dark = !settings.dark; applySettings(); });
     el.fontUp.addEventListener("click", function () { settings.font = Math.min(2.6, +(settings.font + 0.2).toFixed(1)); applySettings(); });
