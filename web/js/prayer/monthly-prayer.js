@@ -139,6 +139,10 @@
       var saved = root.localStorage.getItem("azkar_prayer_method");
       if (saved && saved !== "auto") method = Number(saved);
     } catch (e) {}
+    if (!method && place && place.countryCode) {
+      method = { AE: 16, EG: 5, SA: 4, QA: 8, KW: 8, BH: 8, OM: 8, PK: 1, BD: 1,
+        SG: 11, MY: 11, TR: 13, RU: 14, US: 2, CA: 2, ID: 20, MA: 21, TN: 18, DZ: 19 }[place.countryCode];
+    }
     if (!method) {
       try {
         var cache = JSON.parse(root.localStorage.getItem("azkar_prayer_cache_v2") || "null");
@@ -152,7 +156,16 @@
     return { place: place, method: method || 3 };
   }
   function placeLabel(place) {
-    return !place ? "" : place.type === "coords" ? "حسب موقعك" : place.city;
+    if (!place) return "";
+    if (place.label) return place.label;
+    if (place.type === "city") return place.country ? place.city + "، " + place.country : place.city;
+    var parts = [place.locality, place.city, place.region, place.country]
+      .filter(function (x, i, a) {
+        if (!x) return false;
+        var n = x.replace(/[\sً-ٟ]/g, "");
+        return a.findIndex(function (y) { return y && y.replace(/[\sً-ٟ]/g, "") === n; }) === i;
+      });
+    return parts.length ? parts.join("، ") : "حسب موقعك";
   }
   // مذهب العصر وتعديلات الدقائق من إعدادات المواقيت نفسها، حتى لا يختلف الجدول عن الرئيسية.
   function asrSchool() {
@@ -383,6 +396,12 @@
     }
     loadBtn.addEventListener("click", load);
     monthInput.addEventListener("change", load);
+    // المكان تغيّر أو مُسح: لا جدول قديم لمكان آخر، ويُعاد الجلب بالمكان الجديد
+    window.addEventListener("azkar:place-changed", function () {
+      rows = null; label = ""; rowsMonth = "";
+      renderTable();
+      load();
+    });
     icsBtn.addEventListener("click", function () {
       if (!rows) return;
       download("prayer-times-" + rowsMonth + ".ics",

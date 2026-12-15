@@ -6,7 +6,7 @@
 <!-- سياسة أمان المحتوى: لا سكربتات إلا من نفس الموقع، ولا اتصال إلا بالمصادر
      المستخدمة فعليًا (مواقيت/مصحف/أحاديث/مساجد)، والصوت من مصادره الموثقة فقط.
      التفاصيل وسبب كل مصدر في docs/security-checklist-ar.md -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data: https://everyayah.com https://www.hisnmuslim.com https://cdn.aladhan.com; connect-src 'self' https://api.aladhan.com https://api.alquran.cloud https://cdn.jsdelivr.net https://api.islamic.app https://overpass-api.de https://maps.mail.ru https://overpass.private.coffee; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data: https://everyayah.com https://www.hisnmuslim.com https://cdn.aladhan.com; connect-src 'self' https://api.aladhan.com https://api.alquran.cloud https://cdn.jsdelivr.net https://api.islamic.app https://overpass-api.de https://maps.mail.ru https://overpass.private.coffee https://api.bigdatacloud.net https://nominatim.openstreetmap.org; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>الأذكار والمصحف</title>
 <link rel="stylesheet" href="css/base/styles.css">
@@ -72,6 +72,11 @@
         <p id="homeNextTime" class="home-next-time"></p>
       </div>
       <p id="homeCountdown" class="home-countdown" role="status"></p>
+      <!-- بلا موقع محدد: لا مواقيت عشوائية، فقط دعوة هادئة لتحديد الموقع -->
+      <div id="homeLocBox" hidden>
+        <p class="muted small">الموقع لمواقيت الصلاة والقبلة فقط، ويُحفظ على جهازك. اسمح به مرة واحدة فيتظبط كل شيء على مكانك تلقائيًا.</p>
+        <div class="row"><button id="homeLocBtn">📍 تحديد موقعي</button></div>
+      </div>
       <!-- مواقيت الصلوات ظاهرة دائمًا تحت البطاقة، بلا زر وبلا ضغط للعرض -->
       <div id="homePrayers" class="home-prayers" aria-label="مواقيت الصلوات اليوم"></div>
     </div>
@@ -302,9 +307,11 @@
       <p id="prayerCountdown" class="countdown"></p>
       <div id="prayerTimes" class="prayer-grid"></div>
       <p id="prayerStatus" class="muted small" role="status"></p>
-      <p class="muted small">المكان وطريقة الحساب ظاهران في سطر الحالة أعلاه، ويمكنك تغيير الطريقة من القائمة التالية والتحقق من مسجدك المحلي.</p>
+      <p id="placeInfo" class="muted" role="status"></p>
+      <p class="muted small">المكان وطريقة الحساب ظاهران في سطر الحالة أعلاه، ويمكنك تغيير الطريقة من القائمة التالية والتحقق من مسجدك المحلي. إحداثياتك تُرسل فقط لخدمة المواقيت وخدمة اسم المكان عند الحاجة، بلا تتبع ولا حفظ خارجي، واسم المكان من BigDataCloud أو OpenStreetMap (© المساهمون).</p>
       <div class="row">
-        <button id="locBtn">📍 موقعي الحالي</button>
+        <button id="locBtn">📍 تحديد موقعي</button>
+        <button id="clearPlaceBtn">مسح الموقع المحفوظ</button>
         <button id="refreshBtn">↻ تحديث الآن</button>
         <button id="afterPrayerBtn">أذكار بعد الصلاة</button>
       </div>

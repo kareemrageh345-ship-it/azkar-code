@@ -159,7 +159,15 @@ window.Ramadan = (function () {
   }
   function placeLabel(place) {
     if (!place) return "";
-    return place.type === "coords" ? "حسب موقعك" : place.city;
+    if (place.label) return place.label;
+    if (place.type === "city") return place.country ? place.city + "، " + place.country : place.city;
+    var parts = [place.locality, place.city, place.region, place.country]
+      .filter(function (x, i, a) {
+        if (!x) return false;
+        var n = x.replace(/[\sً-ٟ]/g, "");
+        return a.findIndex(function (y) { return y && y.replace(/[\sً-ٟ]/g, "") === n; }) === i;
+      });
+    return parts.length ? parts.join("، ") : "حسب موقعك";
   }
   function placeSignature(place) {
     if (!place) return "none";
@@ -172,6 +180,10 @@ window.Ramadan = (function () {
       var saved = localStorage.getItem(METHOD_KEY);
       if (saved && saved !== "auto" && Number(saved) > 0) return Number(saved);
     } catch (e) { /* اختيار تلقائي */ }
+    var cc = state.place && state.place.countryCode;
+    var byCountry = { AE: 16, EG: 5, SA: 4, QA: 8, KW: 8, BH: 8, OM: 8, PK: 1, BD: 1,
+      SG: 11, MY: 11, TR: 13, RU: 14, US: 2, CA: 2, ID: 20, MA: 21, TN: 18, DZ: 19 }[cc];
+    if (byCountry) return byCountry;
     var tz = state.timezone || null; // طريقة حساب مكان الإمساكية لا جهاز المستخدم
     if (!tz) try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* بلا منطقة */ }
     if (tz && TZ_METHOD[tz]) return TZ_METHOD[tz];
@@ -553,6 +565,12 @@ window.Ramadan = (function () {
       setStatus("المتصفح لا يدعم تحديد الموقع. حدّد مدينتك في قسم مواقيت الصلاة أولًا.");
       return;
     }
+    // تحديد الموقع مركزي في قسم المواقيت: اسم المكان وحفظه وتظبيط كل الأقسام
+    if (window.Prayer && window.Prayer.loadByLocation) {
+      setStatus("جارٍ تحديد موقعك… وستتظبط الإمساكية على مكانك تلقائيًا.");
+      window.Prayer.loadByLocation(true);
+      return;
+    }
     setStatus("جارٍ تحديد موقعك وجلب الإمساكية…");
     navigator.geolocation.getCurrentPosition(
       function (pos) {
@@ -611,6 +629,26 @@ window.Ramadan = (function () {
     setStatus("جارٍ تجهيز إمساكية رمضان…");
 
     window.addEventListener("online", function () { if (state.year) refresh(false); });
+    // المكان تغيّر أو مُسح في قسم المواقيت: الإمساكية تتبعه فورًا بلا أرقام قديمة
+    window.addEventListener("azkar:place-changed", function () {
+      if (!state.year) return;
+      var before = placeSignature(state.place);
+      state.place = readPlace();
+      state.placeLabel = placeLabel(state.place);
+      if (placeSignature(state.place) === before && state.days.length) { renderAll(); return; }
+      state.days = []; state.timezone = null; state.fetchedAt = null;
+      els.tableWrap.textContent = "";
+      els.title.textContent = "إمساكية رمضان " + state.year + " هـ" +
+        (state.placeLabel ? " — " + state.placeLabel : "");
+      if (!state.place) {
+        setStatus("لا يوجد مكان محدد بعد، فلا تُعرض إمساكية حتى تحدد موقعك أو مدينتك في قسم مواقيت الصلاة.");
+        tick();
+        return;
+      }
+      var cached = loadCache();
+      if (cached) applyCache(cached);
+      refresh(false);
+    });
     window.addEventListener("offline", function () {
       setStatus(state.days.length
         ? "غير متصل بالإنترنت — تُعرض آخر إمساكية محفوظة، وستتحدث فور عودة الاتصال."

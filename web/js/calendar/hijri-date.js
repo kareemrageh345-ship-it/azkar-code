@@ -23,11 +23,18 @@ window.Hijri = (function () {
   }
 
   // أجزاء التاريخ الهجري (أم القرى) عبر Intl، أو null إن لم يدعمه المتصفح
+  // منطقة مكان المواقيت الزمنية إن حُدد، فالتاريخ الهجري على يوم مكانك لا جهازك فقط
+  function placeTz() {
+    try {
+      if (typeof window.PrayerTimezone === "function") return window.PrayerTimezone();
+    } catch (e) {}
+    return null;
+  }
   function hijriParts(date) {
     try {
-      var parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
-        day: "numeric", month: "numeric", year: "numeric"
-      }).formatToParts(date);
+      var opts = { day: "numeric", month: "numeric", year: "numeric" };
+      var tz = placeTz(); if (tz) opts.timeZone = tz;
+      var parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", opts).formatToParts(date);
       var m = {};
       parts.forEach(function (p) { m[p.type] = p.value; });
       var day = parseInt(m.day, 10), month = parseInt(m.month, 10), year = parseInt(m.year, 10);
@@ -59,10 +66,11 @@ window.Hijri = (function () {
     var el = $("hijriDate"); var homeEl = $("homeHijri");
     if (!el) return;
     var weekday = "";
-    try { weekday = date.toLocaleDateString("ar-EG", { weekday: "long" }); } catch (e) {}
+    var tz = placeTz();
+    try { weekday = date.toLocaleDateString("ar-EG", { weekday: "long", timeZone: tz || undefined }); } catch (e) {}
     var greg = "";
     try {
-      greg = date.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+      greg = date.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric", timeZone: tz || undefined });
     } catch (e) {}
     el.textContent = (weekday ? weekday + "، " : "") +
       h.day + " " + MONTHS[h.month - 1] + " " + h.year + " هـ" +
@@ -296,6 +304,8 @@ window.Hijri = (function () {
 
   function init() {
     renderAll();
+    // مكان جديد/منطقة زمنية جديدة: التاريخ والمواسم يتظبطان على مكانك فورًا
+    window.addEventListener("azkar:place-changed", renderAll);
     // إعادة العرض عند تغيّر اليوم والصفحة مفتوحة (فحص كل نصف ساعة وعند الرجوع للواجهة)
     setInterval(function () {
       var now = new Date();

@@ -173,6 +173,11 @@ window.Qibla = (function () {
     setStatus("جارٍ تحديد موقعك لحساب اتجاه القبلة…");
     navigator.geolocation.getCurrentPosition(
       function (pos) {
+        // الحفظ المركزي: اسم المكان والمواقيت وبقية الأقسام تتظبط مع القبلة
+        if (window.Prayer && window.Prayer._test && window.Prayer._test.useCoords) {
+          try { localStorage.setItem("azkar_location_state", "granted"); } catch (e) {}
+          window.Prayer._test.useCoords(pos.coords.latitude, pos.coords.longitude, "manual", true);
+        }
         setPlace(pos.coords.latitude, pos.coords.longitude,
           "حُسب الاتجاه من موقعك الحالي. دقة البوصلة تعتمد على الجهاز ومعايرته، " +
           "وأبعد الهاتف عن المعدن والمغناطيس، وحرّكه على شكل 8 للمعايرة عند الشك.");
@@ -199,6 +204,17 @@ window.Qibla = (function () {
       render();
       setStatus("اضغط الزر لتحديد موقعك وتفعيل البوصلة لحساب اتجاه القبلة.");
     }
+
+    // المكان تغيّر أو مُسح في قسم المواقيت: القبلة تتبعه فورًا، وبلا مكان لا درجة مخترعة
+    window.addEventListener("azkar:place-changed", function () {
+      var p = placeFromPrayer();
+      if (p) {
+        setPlace(p.lat, p.lon, "اتجاه ثابت من مكانك المحفوظ. اضغط الزر لتفعيل البوصلة.");
+      } else {
+        place = null; bearingDeg = null; render();
+        setStatus("لا يوجد مكان محدد بعد، فلا تُعرض درجة قبلة حتى تحدد موقعك في قسم مواقيت الصلاة أو بالزر هنا.");
+      }
+    });
 
     var btn = $("qiblaBtn");
     if (btn) {

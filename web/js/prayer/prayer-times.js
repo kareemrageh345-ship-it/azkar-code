@@ -1,6 +1,11 @@
-// مواقيت الصلاة عبر Aladhan API العالمي (مجاني، بدون مفتاح)
-// - عند فتح الصفحة: يعرض آخر مواقيت محفوظة فورًا، ثم يحدّث تلقائيًا من الموقع أو آخر مكان محفوظ.
-// - يتحدّث عند عودة الإنترنت، وتغيّر اليوم، وتحرّك الموقع بشكل ملحوظ، أو بزر التحديث.
+// مواقيت الصلاة عبر Aladhan API العالمي (مجاني، بدون مفتاح) مربوطة بموقع المستخدم
+// - أول فتح بلا مكان محفوظ: يُطلب إذن الموقع مرة واحدة مع شرح قصير، وعند السماح
+//   يُعرف البلد والمدينة والمكان بعكس ترميز مجاني، وتتظبط المواقيت والأذان والقبلة
+//   والتقويم والإمساكية وجدول الشهر على المكان نفسه، ويُحفظ فلا يُطلب الإذن ثانية.
+// - عند الرفض: البرنامج يفتح عاديًا بكل خدمات دون اتصال، لكن بلا أي مواقيت أو
+//   مكان أو عدّ تنازلي عشوائي، ولا يُطلب الإذن تلقائيًا ثانية؛ زر «تحديد موقعي»
+//   وحده يعيد الطلب، أو إدخال مدينة/إحداثيات يدويًا لمن يفضل.
+// - الإحداثيات تُرسل فقط لخدمتي المواقيت واسم المكان عند الحاجة، والحفظ على الجهاز.
 // - عدّاد تنازلي حي للصلاة القادمة محسوب بالمنطقة الزمنية الصحيحة من رد الـ API.
 window.Prayer = (function () {
   "use strict";
@@ -11,6 +16,12 @@ window.Prayer = (function () {
   var METHOD_KEY = "azkar_prayer_method";
   var SCHOOL_KEY = "azkar_asr_school"; // مذهب العصر: 0 جمهور (ظل مثله) / 1 حنفي (ظل مثليه)
   var TUNE_KEY = "azkar_prayer_tune"; // تعديل دقائق كل صلاة يدويًا لمطابقة مسجدك المحلي
+  var LOC_STATE_KEY = "azkar_location_state"; // asked/denied/granted: حتى لا يُطلب الإذن إلا مرة
+  // طريقة حساب تلقائية حسب رمز الدولة من عكس الترميز (أرقام Aladhan)
+  var COUNTRY_METHOD = {
+    AE: 16, EG: 5, SA: 4, QA: 8, KW: 8, BH: 8, OM: 8, PK: 1, BD: 1,
+    SG: 11, MY: 11, TR: 13, RU: 14, US: 2, CA: 2, ID: 20, MA: 21, TN: 18, DZ: 19
+  };
   // طريقة حساب تلقائية حسب المنطقة الزمنية (أرقام Aladhan)
   var TZ_METHOD = {
     "Asia/Dubai": 16,            // دبي / الإمارات
@@ -22,7 +33,7 @@ window.Prayer = (function () {
     "Europe/Istanbul": 13, "Asia/Istanbul": 13,
     "Europe/Moscow": 14
   };
-  var METHOD_NAMES = { 1: "كراتشي", 2: "أمريكا الشمالية ISNA", 3: "رابطة العالم الإسلامي", 4: "أم القرى", 5: "الهيئة المصرية", 8: "الخليج", 11: "سنغافورة", 13: "تركيا", 14: "روسيا", 15: "لجنة رؤية الهلال", 16: "دبي (الإمارات)" };
+  var METHOD_NAMES = { 1: "كراتشي", 2: "أمريكا الشمالية ISNA", 3: "رابطة العالم الإسلامي", 4: "أم القرى", 5: "الهيئة المصرية", 8: "الخليج", 11: "سنغافورة", 13: "تركيا", 14: "روسيا", 15: "لجنة رؤية الهلال", 16: "دبي (الإمارات)", 18: "تونس", 19: "الجزائر", 20: "إندونيسيا", 21: "المغرب" };
 
   var state = {
     timings: null, rawTimings: null, label: "", timezone: null, method: null,
@@ -80,6 +91,9 @@ window.Prayer = (function () {
     var saved = null;
     try { saved = localStorage.getItem(METHOD_KEY); } catch (e) {}
     if (saved && saved !== "auto" && METHOD_NAMES[Number(saved)]) return Number(saved);
+    // الدولة المعروفة من عكس الترميز أولى من تخمين المنطقة الزمنية
+    var cc = state.place && state.place.countryCode;
+    if (cc && COUNTRY_METHOD[cc]) return COUNTRY_METHOD[cc];
     var tz = tzHint || state.timezone || deviceTz();
     if (tz && TZ_METHOD[tz]) return TZ_METHOD[tz];
     if (tz && /^(America|Canada)\//.test(tz)) return 2;
@@ -147,13 +161,22 @@ window.Prayer = (function () {
       if (place && place.type === "coords" && isFinite(Number(place.lat)) &&
           isFinite(Number(place.lon)) && Math.abs(Number(place.lat)) <= 90 &&
           Math.abs(Number(place.lon)) <= 180) {
-        state.place = { type: "coords", lat: Number(place.lat), lon: Number(place.lon) };
+        state.place = { type: "coords", lat: Number(place.lat), lon: Number(place.lon),
+          city: typeof place.city === "string" ? place.city : "",
+          country: typeof place.country === "string" ? place.country : "",
+          countryCode: typeof place.countryCode === "string" ? place.countryCode : "",
+          region: typeof place.region === "string" ? place.region : "",
+          locality: typeof place.locality === "string" ? place.locality : "",
+          label: typeof place.label === "string" ? place.label : "" };
       } else if (place && place.type === "city" && typeof place.city === "string" && place.city) {
         state.place = { type: "city", city: place.city,
-          country: typeof place.country === "string" ? place.country : "" };
+          country: typeof place.country === "string" ? place.country : "",
+          countryCode: typeof place.countryCode === "string" ? place.countryCode : "",
+          label: typeof place.label === "string" ? place.label : "" };
       }
       var c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-      if (c && c.timings && typeof c.timings === "object" &&
+      // كاش بلا مكان محفوظ لا يُعرض أبدًا: لا مواقيت لمكان مجهول
+      if (state.place && c && c.timings && typeof c.timings === "object" &&
           typeof c.dateISO === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.dateISO) &&
           ORDER.every(function (k) { return cleanTime(c.timings[k]); })) {
         state.rawTimings = c.timings; state.timings = applyTune(c.timings); state.label = c.label || "";
@@ -204,6 +227,8 @@ window.Prayer = (function () {
       box.appendChild(cell);
     });
     renderHome(now, next);
+    var locBox = $("homeLocBox"); if (locBox) locBox.hidden = true;
+    renderPlaceInfo();
     var label = state.label ? state.label + " — " : "";
     if (next) {
       setInfo(label + "الصلاة القادمة: " + NAMES[next.key] + " الساعة " + next.time);
@@ -309,7 +334,127 @@ window.Prayer = (function () {
   }
 
   function placeLabel(place) {
-    return place.type === "coords" ? "حسب موقعك" : place.city;
+    if (!place) return "";
+    if (place.label) return place.label;
+    if (place.type === "city") return place.country ? place.city + "، " + place.country : place.city;
+    var parts = [place.locality, place.city, place.region, place.country]
+      .filter(function (x, i, a) {
+        if (!x) return false;
+        var n = x.replace(/[\sً-ٟ]/g, "");
+        return a.findIndex(function (y) { return y && y.replace(/[\sً-ٟ]/g, "") === n; }) === i;
+      });
+    return parts.length ? parts.join("، ") : "حسب موقعك";
+  }
+  function locState() {
+    try { return localStorage.getItem(LOC_STATE_KEY) || ""; } catch (e) { return ""; }
+  }
+  function setLocState(v) {
+    try { localStorage.setItem(LOC_STATE_KEY, v); } catch (e) {}
+  }
+  // إعلان تغيّر المكان/المنطقة الزمنية لبقية الأقسام (قبلة، إمساكية، شهر، هجري)
+  function announcePlace() {
+    try {
+      window.dispatchEvent(new CustomEvent("azkar:place-changed", {
+        detail: { place: state.place, timezone: state.timezone, label: placeLabel(state.place) }
+      }));
+    } catch (e) {}
+  }
+  function fetchJSON(url) {
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 10000) : null;
+    return fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (j) { if (timer) clearTimeout(timer); return j; })
+      .catch(function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+  // عكس ترميز مجاني بلا مفتاح: BigDataCloud للموقع الحي من المتصفح (سياسة استعمال
+  // عادل: إحداثيات الجهاز الحالية فقط)، وNominatim/OpenStreetMap بديلًا وللإحداثيات
+  // اليدوية/المحفوظة، بطلب واحد عند الحاجة فقط واحترام حد الطلب الواحد بالثانية.
+  function reverseGeocode(lat, lon, realtime) {
+    function fromBdc(j) {
+      if (!j || (!j.city && !j.locality && !j.countryName)) throw new Error("empty");
+      return { city: j.city || "", locality: j.locality || "",
+        region: j.principalSubdivision || "", country: j.countryName || "",
+        countryCode: (j.countryCode || "").toUpperCase() };
+    }
+    function fromNominatim(j) {
+      var a = (j && j.address) || {};
+      var city = a.city || a.town || a.village || a.municipality || a.county || "";
+      if (!city && !a.country) throw new Error("empty");
+      return { city: city, locality: a.suburb || a.neighbourhood || a.quarter || "",
+        region: a.state || "", country: a.country || "",
+        countryCode: (a.country_code || "").toUpperCase() };
+    }
+    function nominatim() {
+      return fetchJSON("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10" +
+        "&accept-language=ar&lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon))
+        .then(fromNominatim);
+    }
+    if (!realtime) return nominatim();
+    return fetchJSON("https://api.bigdatacloud.net/data/reverse-geocode-client" +
+      "?latitude=" + encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon) +
+      "&localityLanguage=ar").then(fromBdc).catch(nominatim);
+  }
+  // إثراء المكان المحفوظ باسمه الحقيقي (مدينة/دولة) وحفظه وإعادة العرض
+  var geocoding = false;
+  function enrichPlaceName(realtime) {
+    if (geocoding || !navigator.onLine) return Promise.resolve(false);
+    if (!state.place || state.place.type !== "coords" || state.place.city) return Promise.resolve(false);
+    geocoding = true;
+    var lat = state.place.lat, lon = state.place.lon;
+    return reverseGeocode(lat, lon, realtime).then(function (g) {
+      geocoding = false;
+      // المكان قد يكون تغيّر أثناء الطلب: لا نلصق اسمًا بمكان آخر
+      if (!state.place || state.place.type !== "coords" ||
+          state.place.lat !== lat || state.place.lon !== lon) return false;
+      state.place.city = g.city; state.place.locality = g.locality;
+      state.place.region = g.region; state.place.country = g.country;
+      state.place.countryCode = g.countryCode;
+      state.place.label = placeLabel(state.place);
+      state.label = state.place.label;
+      savePlace(); saveCache();
+      lastRenderSig = "";
+      if (state.timings) render(); else renderPlaceInfo();
+      announcePlace();
+      // دولة معروفة الآن وطريقة تلقائية: أعد الجلب بطريقة بلدها إن اختلفت
+      var savedMethod = null;
+      try { savedMethod = localStorage.getItem(METHOD_KEY); } catch (e) {}
+      if ((!savedMethod || savedMethod === "auto") && COUNTRY_METHOD[g.countryCode] &&
+          state.method && COUNTRY_METHOD[g.countryCode] !== state.method) refresh("country-method");
+      return true;
+    }).catch(function () { geocoding = false; return false; });
+  }
+  function renderPlaceInfo() {
+    var el = $("placeInfo");
+    if (el) {
+      el.textContent = state.place
+        ? "📍 مكانك المحفوظ: " + placeLabel(state.place) +
+          (state.timezone ? " — المنطقة الزمنية: " + state.timezone : "")
+        : "لا يوجد مكان محدد بعد، فلا تُعرض مواقيت حتى تحدد موقعك أو مدينتك.";
+    }
+    var locBtn = $("locBtn");
+    if (locBtn) locBtn.textContent = state.place ? "📍 تغيير موقعي" : "📍 تحديد موقعي";
+    var clearBtn = $("clearPlaceBtn");
+    if (clearBtn) clearBtn.hidden = !state.place;
+  }
+  // بلا مكان: لا مواقيت ولا عدّ ولا اسم مكان مخترع، والأساسيات تعمل عاديًا
+  function renderNoPlace() {
+    state.timings = null; state.rawTimings = null; state.label = "";
+    state.dateISO = null; state.tomorrowFajrEpoch = null;
+    lastRenderSig = "";
+    var nameEl = $("homeNextName"), timeEl = $("homeNextTime"),
+        grid = $("homePrayers"), placeEl = $("homePlace"), box = $("homeLocBox");
+    if (placeEl) placeEl.textContent = "";
+    if (nameEl) nameEl.textContent = "مواقيت الصلاة";
+    if (timeEl) timeEl.textContent = "حدّد موقعك لتظهر مواقيت مكانك";
+    if (grid) grid.textContent = "";
+    if (box) box.hidden = false;
+    var cd = $("homeCountdown"); if (cd) cd.textContent = "";
+    var pt = $("prayerTimes"); if (pt) pt.textContent = "";
+    var pc = $("prayerCountdown"); if (pc) pc.textContent = "";
+    setInfo("المواقيت تحتاج تحديد موقعك أولًا، حتى لا نعرض مواقيت مكان آخر.");
+    setStatus("بقية البرنامج يعمل عاديًا دون اتصال. اسمح بالموقع مرة واحدة أو أدخل مدينتك/إحداثياتك يدويًا بالأسفل.");
+    renderPlaceInfo();
   }
 
   // حساب محلي على الجهاز من آخر موقع محفوظ، بنفس الطريقة والمذهب المختارين.
@@ -340,6 +485,7 @@ window.Prayer = (function () {
     saveCache(); savePlace();
     lastRenderSig = "";
     render();
+    announcePlace();
     setStatus(statusText ||
       "مواقيت محسوبة على جهازك من آخر موقع محفوظ" +
       (METHOD_NAMES[state.method] ? " — طريقة الحساب: " + METHOD_NAMES[state.method] : "") +
@@ -397,6 +543,8 @@ window.Prayer = (function () {
       state.tomorrowFajrEpoch = null;
       saveCache(); savePlace();
       render();
+      announcePlace();
+      enrichPlaceName(false);
       var when = new Date(state.fetchedAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
       setStatus("محدّثة الآن (" + when + ")" +
         (state.timezone ? " — المنطقة الزمنية: " + state.timezone : "") +
@@ -456,29 +604,69 @@ window.Prayer = (function () {
     return 2 * R * Math.asin(Math.sqrt(x));
   }
 
-  function useCoords(lat, lon, reason) {
-    var moved = !state.place || state.place.type !== "coords" ||
-      distanceKm(state.place.lat, state.place.lon, lat, lon) > 10;
-    state.place = { type: "coords", lat: Number(lat.toFixed(4)), lon: Number(lon.toFixed(4)) };
+  function useCoords(lat, lon, reason, realtime) {
+    var prev = state.place;
+    var moved = !prev || prev.type !== "coords" ||
+      distanceKm(prev.lat, prev.lon, lat, lon) > 10;
+    var keep = (!moved && prev && prev.type === "coords") ? prev : {};
+    state.place = { type: "coords", lat: Number(lat.toFixed(4)), lon: Number(lon.toFixed(4)),
+      city: keep.city || "", country: keep.country || "", countryCode: keep.countryCode || "",
+      region: keep.region || "", locality: keep.locality || "", label: keep.label || "" };
+    state.label = placeLabel(state.place);
     savePlace();
+    renderPlaceInfo();
+    announcePlace();
+    enrichPlaceName(!!realtime);
     if (moved || reason === "manual" || !state.timings || state.fromCache) refresh(reason || "location");
+    else if (state.timings) { lastRenderSig = ""; render(); }
   }
 
-  function loadByLocation(manual) {
+  // طلب إذن الموقع: أول مرة فقط تلقائيًا، وبعدها بزر المستخدم وحده.
+  // manual=true من زر «تحديد موقعي»؛ autoFirst=true أول فتح بلا مكان ولا سجل سابق.
+  function loadByLocation(manual, autoFirst) {
     if (!navigator.geolocation) {
-      setInfo("المتصفح لا يدعم تحديد الموقع، أدخل مدينتك يدويًا بالأسفل.");
+      if (!state.place) renderNoPlace();
+      setInfo("المتصفح لا يدعم تحديد الموقع، أدخل مدينتك أو إحداثياتك يدويًا بالأسفل.");
       return;
     }
-    setStatus("جارٍ تحديد موقعك وجلب المواقيت…");
+    if (autoFirst) setLocState("asked"); // سُئل مرة: لا سؤال تلقائي ثانٍ أبدًا
+    var box = $("homeLocBox"); if (box && !state.place) box.hidden = false;
+    setStatus("جارٍ تحديد موقعك وجلب مواقيت مكانك… الموقع لمواقيت الصلاة والقبلة فقط ويُحفظ على جهازك.");
     navigator.geolocation.getCurrentPosition(
-      function (pos) { useCoords(pos.coords.latitude, pos.coords.longitude, manual ? "manual" : "auto"); },
-      function () {
-        if (state.place) { refresh("fallback"); }
-        else setInfo("تم رفض إذن الموقع. أدخل مدينتك يدويًا بالأسفل لتظهر المواقيت.");
-        if (!state.timings) setStatus("");
+      function (pos) {
+        setLocState("granted");
+        useCoords(pos.coords.latitude, pos.coords.longitude, manual ? "manual" : "auto", true);
+        watchLocation(); // الإذن ممنوح الآن: تحديث هادئ عند تحرك معتبر فقط
       },
-      { timeout: 10000, maximumAge: 600000 }
+      function (err) {
+        // رفض صريح يُحفظ فلا يُطلب تلقائيًا ثانية؛ الزر اليدوي وحده يعيد الطلب
+        if (err && err.code === 1) setLocState("denied");
+        if (state.place) { refresh("fallback"); }
+        else {
+          renderNoPlace();
+          setInfo(err && err.code === 1
+            ? "رفضت إذن الموقع، فلا تُعرض مواقيت حتى تحدد مكانك. بقية البرنامج يعمل عاديًا، ويمكنك السماح لاحقًا بزر «تحديد موقعي» أو إدخال مدينتك يدويًا."
+            : "تعذر تحديد موقعك الآن، فلا تُعرض مواقيت حتى تحدد مكانك. جرّب زر «تحديد موقعي» أو أدخل مدينتك يدويًا.");
+        }
+      },
+      { timeout: 10000, maximumAge: 600000, enableHighAccuracy: true }
     );
+  }
+
+  // مسح المكان المحفوظ: تعود حالة «بلا مكان» بلا مواقيت، وبلا طلب تلقائي جديد
+  function clearPlace() {
+    state.place = null; state.timezone = null; state.method = null;
+    setLocState("asked");
+    try {
+      localStorage.removeItem(PLACE_KEY);
+      localStorage.removeItem(CACHE_KEY);
+      localStorage.removeItem("azkar_city");
+    } catch (e) {}
+    ["cityInput", "countryInput", "latInput", "lonInput"].forEach(function (id) {
+      var el = $(id); if (el) el.value = "";
+    });
+    renderNoPlace();
+    announcePlace();
   }
 
   // إحداثيات يدوية محفوظة: بها تُحسب المواقيت والقبلة على الجهاز دون اتصال
@@ -497,26 +685,42 @@ window.Prayer = (function () {
     var city = $("cityInput").value.trim();
     var country = $("countryInput").value.trim();
     if (!city) { setInfo("اكتب اسم المدينة أولًا."); return; }
-    state.place = { type: "city", city: city, country: country };
+    state.place = { type: "city", city: city, country: country, countryCode: "",
+      label: country ? city + "، " + country : city };
+    state.label = state.place.label;
     savePlace();
+    renderPlaceInfo();
+    announcePlace();
     try { localStorage.setItem("azkar_city", JSON.stringify({ city: city, country: country })); } catch (e) {}
     refresh("city");
   }
 
-  function watchLocation() {
-    if (!navigator.geolocation || !navigator.geolocation.watchPosition) return;
+  var watching = false;
+  function startWatch() {
+    if (watching || !navigator.geolocation || !navigator.geolocation.watchPosition) return;
+    watching = true;
     navigator.geolocation.watchPosition(
       function (pos) {
-        // تحديث فقط عند تحرّك ملحوظ (أكثر من ~10 كم) حتى لا نستهلك البطارية/الطلبات
+        // تحديث هادئ فقط عند تحرّك معتبر (أكثر من ~10 كم): اسم ومواقيت المكان الجديد
         if (state.place && state.place.type === "coords") {
           if (distanceKm(state.place.lat, state.place.lon, pos.coords.latitude, pos.coords.longitude) > 10) {
-            useCoords(pos.coords.latitude, pos.coords.longitude, "moved");
+            useCoords(pos.coords.latitude, pos.coords.longitude, "moved", true);
           }
         }
       },
       function () {},
       { timeout: 20000, maximumAge: 900000 }
     );
+  }
+  // لا مراقبة إلا والإذن ممنوح أصلًا، حتى لا تظهر نافذة طلب جديدة في فتحات لاحقة
+  function watchLocation() {
+    if (watching) return;
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: "geolocation" }).then(function (st) {
+        if (st.state === "granted") startWatch();
+        st.onchange = function () { if (st.state === "granted") startWatch(); };
+      }).catch(function () { if (locState() === "granted") startWatch(); });
+    } else if (locState() === "granted") startWatch();
   }
 
   function init() {
@@ -543,12 +747,16 @@ window.Prayer = (function () {
     }
 
     $("locBtn").addEventListener("click", function () { loadByLocation(true); });
+    var homeLocBtn = $("homeLocBtn");
+    if (homeLocBtn) homeLocBtn.addEventListener("click", function () { loadByLocation(true); });
+    var clearBtn = $("clearPlaceBtn");
+    if (clearBtn) clearBtn.addEventListener("click", clearPlace);
     $("cityBtn").addEventListener("click", loadByCity);
     if ($("coordsBtn")) $("coordsBtn").addEventListener("click", loadByCoords);
     var refreshBtn = $("refreshBtn");
     if (refreshBtn) refreshBtn.addEventListener("click", function () {
-      if (state.place && state.place.type === "coords") loadByLocation(true);
-      else refresh("manual");
+      if (state.place) refresh("manual");
+      else loadByLocation(true);
     });
     var schoolSel = $("asrSchoolSelect");
     if (schoolSel) {
@@ -598,10 +806,18 @@ window.Prayer = (function () {
       if (state.place && state.dateISO && dateISOInTz(state.timezone) !== state.dateISO) refresh("newday");
     }, 60000);
 
-    // البدء التلقائي: آخر مكان محفوظ فورًا، وإلا طلب الموقع
-    if (state.place) refresh("init");
-    else loadByLocation(false);
-    watchLocation();
+    // البدء: مكان محفوظ فورًا بلا طلب إذن، وإلا طلب واحد أول مرة فقط،
+    // وبعد رفض/سؤال سابق لا طلب تلقائيًا أبدًا (الزر اليدوي وحده)
+    renderPlaceInfo();
+    if (state.place) {
+      var locBox = $("homeLocBox"); if (locBox) locBox.hidden = true;
+      refresh("init");
+      enrichPlaceName(false);
+      watchLocation();
+    } else {
+      renderNoPlace();
+      if (!locState()) loadByLocation(false, true);
+    }
   }
 
   // واجهة للأذان/القبلة: صلوات اليوم الخمس بمواعيد epoch، والمكان الحالي
@@ -615,9 +831,12 @@ window.Prayer = (function () {
   }
   window.PrayerSchedule = schedule;
   window.PrayerPlace = place;
+  window.PrayerTimezone = function () { return state.place ? state.timezone : null; };
 
   return { init: init, loadByLocation: loadByLocation, loadByCity: loadByCity, refresh: refresh,
-           schedule: schedule, place: place,
+           schedule: schedule, place: place, clearPlace: clearPlace,
            _test: { asrSchool: asrSchool, tuneOffsets: tuneOffsets, shiftTime: shiftTime, applyTune: applyTune,
-                    localTimings: localTimings, applyLocal: applyLocal } };
+                    localTimings: localTimings, applyLocal: applyLocal, reverseGeocode: reverseGeocode,
+                    placeLabel: placeLabel, renderNoPlace: renderNoPlace, useCoords: useCoords,
+                    state: function () { return state; } } };
 })();
