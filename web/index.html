@@ -17,10 +17,15 @@
 <link rel="stylesheet" href="css/features/features-d.css">
 <link rel="stylesheet" href="css/features/features-e.css">
 <link rel="stylesheet" href="css/features/features-f.css">
+<link rel="stylesheet" href="css/features/features-g.css">
 </head>
 <body>
 <header>
   <h1>🌿 الأذكار والمصحف</h1>
+  <button id="profileChip" class="profile-chip" hidden aria-label="بياناتي">
+    <span id="profileChipAvatar" class="profile-avatar"></span>
+    <span class="profile-chip-text"><span id="profileChipName" class="profile-chip-name"></span><span id="profileChipPlace" class="profile-chip-place"></span></span>
+  </button>
   <div class="header-btns">
     <button id="fontDown" title="تصغير الخط">A−</button>
     <button id="fontUp" title="تكبير الخط">A+</button>
@@ -546,5 +551,43 @@
 <script src="js/ui/i18n-plus-phrases.js"></script>
 <script src="js/ui/i18n-sync-phrases.js"></script>
 <script src="js/ui/i18n.js"></script>
+<script src="js/profile/profile.js"></script>
+
+<!-- صفحة التسجيل الأولية بنفس فكرة Tkinter: Label وEntry وButton وBack -->
+<section id="profilePage" class="profile-page" hidden aria-label="تسجيل البيانات">
+  <div class="profile-card">
+    <div id="profileAvatar" class="profile-avatar"></div>
+    <h2 id="profileTitle">أهلًا بيك 🌿</h2>
+    <p class="muted small center">بياناتك بتتحفظ على جهازك ده بس، من غير حساب ولا كلمة مرور.</p>
+    <label for="profileFirst">الاسم الأول</label>
+    <input id="profileFirst" type="text" autocomplete="given-name" maxlength="40" placeholder="اكتب اسمك الأول">
+    <p id="profileFirstErr" class="profile-err" hidden></p>
+    <label for="profileLast">الاسم الثاني</label>
+    <input id="profileLast" type="text" autocomplete="family-name" maxlength="40" placeholder="اكتب اسمك الثاني">
+    <p id="profileLastErr" class="profile-err" hidden></p>
+    <p id="profilePlaceLine" class="muted small"></p>
+    <div class="row">
+      <button id="profilePhotoBtn" type="button">🖼️ اختيار صورة</button>
+      <button id="profileDeletePhotoBtn" type="button" hidden>حذف الصورة</button>
+      <input id="profilePhotoInput" type="file" accept="image/*" hidden>
+    </div>
+    <div class="profile-actions">
+      <button id="profileSaveBtn" class="profile-save" type="button">حفظ ومتابعة</button>
+      <button id="profileBackBtn" class="profile-back" type="button">رجوع</button>
+    </div>
+    <div class="row"><button id="profileDeleteBtn" type="button" hidden>حذف بياناتي من الجهاز</button></div>
+  </div>
+</section>
+<!-- Message Box مصممة داخل البرنامج للرسائل التنبيهية -->
+<div id="msgBox" class="msgbox-overlay" hidden role="alertdialog" aria-modal="true" aria-labelledby="msgBoxText">
+  <div class="msgbox">
+    <div class="msgbox-icon">⚠️</div>
+    <p id="msgBoxText"></p>
+    <div class="row">
+      <button id="msgBoxOk" type="button">تمام</button>
+      <button id="msgBoxCancel" type="button" hidden>إلغاء</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>

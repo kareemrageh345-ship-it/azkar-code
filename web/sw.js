@@ -9,7 +9,7 @@
 // كاش المتصفح العادي والتخزين المحلي كما كان.
 "use strict";
 
-var VERSION = "v4";
+var VERSION = "v5";
 var SHELL_CACHE = "azkar-shell-" + VERSION;
 // كل ملفات البرنامج: الصفحة والتنسيقات والسكربتات (البيانات المدمجة داخلها)
 var ASSETS = [
@@ -18,6 +18,7 @@ var ASSETS = [
   "css/features/features-a.css", "css/features/features-b.css",
   "css/features/features-c.css", "css/features/features-d.css",
   "css/features/features-e.css", "css/features/features-f.css",
+  "css/features/features-g.css",
   "js/security/input-guard.js",
   "js/azkar/azkar-data.js", "js/azkar/extra-azkar-data.js",
   "js/quran/surahs-data.js", "js/core/audio.js",
@@ -45,7 +46,7 @@ var ASSETS = [
   "js/ui/router.js", "js/core/app.js", "js/ui/themes.js",
   "js/ui/i18n-translations.js", "js/ui/i18n-new-phrases.js",
   "js/ui/i18n-plus-phrases.js", "js/ui/i18n-sync-phrases.js",
-  "js/ui/i18n.js"
+  "js/ui/i18n.js", "js/profile/profile.js"
 ];
 
 self.addEventListener("install", function (event) {
