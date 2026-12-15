@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>الأذكار والمصحف</title>
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/themes.css">
 </head>
 <body>
 <header>
@@ -39,6 +40,11 @@
 <main>
   <!-- الواجهة الرئيسية الزجاجية: أول ما يراه المستخدم عند فتح البرنامج -->
   <section id="view-home" class="view">
+    <!-- خيار الثيمات فوق: المستخدم يبدّل مظهر البرنامج كله بضغطة -->
+    <div class="theme-picker" id="themePicker">
+      <h3>🎨 الثيمات</h3>
+      <div class="theme-row" id="themeRow" aria-label="اختر ثيم البرنامج"></div>
+    </div>
     <div class="glass-hero">
       <p class="glass-kicker">🕌 الصلاة التالية</p>
       <h2 id="homeNextName" class="home-next-name">جارٍ جلب المواقيت…</h2>
@@ -370,6 +376,7 @@
 <script src="js/hadith.js"></script>
 <script src="js/scroll.js"></script>
 <script src="js/app.js"></script>
+<script src="js/themes.js"></script>
 <script src="js/i18n.js"></script>
 </body>
 </html>
