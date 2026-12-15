@@ -1,10 +1,12 @@
 // مواقيت الصلاة عبر Aladhan API العالمي (مجاني، بدون مفتاح) مربوطة بموقع المستخدم
-// - أول فتح بلا مكان محفوظ: يُطلب إذن الموقع مرة واحدة مع شرح قصير، وعند السماح
+// - أول فتح بلا مكان محفوظ: تظهر شاشة شرح تحديد الموقع حتى يختار المستخدم بنفسه
+//   صراحة (سماح/مدينة يدويًا/ليس الآن)، ولا تُحفظ حالة سؤال أو رفض قبل اختياره،
+//   فحظر بيئة العرض دون طلب ظاهر لا يعامل كرفض. وعند السماح
 //   يُعرف البلد والمدينة والمكان بعكس ترميز مجاني، وتتظبط المواقيت والأذان والقبلة
 //   والتقويم والإمساكية وجدول الشهر على المكان نفسه، ويُحفظ فلا يُطلب الإذن ثانية.
-// - عند الرفض: البرنامج يفتح عاديًا بكل خدمات دون اتصال، لكن بلا أي مواقيت أو
-//   مكان أو عدّ تنازلي عشوائي، ولا يُطلب الإذن تلقائيًا ثانية؛ زر «تحديد موقعي»
-//   وحده يعيد الطلب، أو إدخال مدينة/إحداثيات يدويًا لمن يفضل.
+// - «ليس الآن» وحده يوقف الطلب التلقائي: البرنامج يفتح عاديًا بكل خدمات دون
+//   اتصال، لكن بلا أي مواقيت أو مكان أو عدّ تنازلي عشوائي؛ وزر «تحديد موقعي»
+//   الظاهر دائمًا على الرئيسية يعيد الطلب، أو إدخال مدينة/إحداثيات يدويًا.
 // - الإحداثيات تُرسل فقط لخدمتي المواقيت واسم المكان عند الحاجة، والحفظ على الجهاز.
 // - عدّاد تنازلي حي للصلاة القادمة محسوب بالمنطقة الزمنية الصحيحة من رد الـ API.
 window.Prayer = (function () {
@@ -16,7 +18,7 @@ window.Prayer = (function () {
   var METHOD_KEY = "azkar_prayer_method";
   var SCHOOL_KEY = "azkar_asr_school"; // مذهب العصر: 0 جمهور (ظل مثله) / 1 حنفي (ظل مثليه)
   var TUNE_KEY = "azkar_prayer_tune"; // تعديل دقائق كل صلاة يدويًا لمطابقة مسجدك المحلي
-  var LOC_STATE_KEY = "azkar_location_state"; // asked/denied/granted: حتى لا يُطلب الإذن إلا مرة
+  var LOC_STATE_KEY = "azkar_location_state"; // granted/later/manual فقط باختيار صريح؛ asked/denied القديمة لا تعني اختيارًا
   // طريقة حساب تلقائية حسب رمز الدولة من عكس الترميز (أرقام Aladhan)
   var COUNTRY_METHOD = {
     AE: 16, EG: 5, SA: 4, QA: 8, KW: 8, BH: 8, OM: 8, PK: 1, BD: 1,
@@ -434,6 +436,8 @@ window.Prayer = (function () {
     }
     var locBtn = $("locBtn");
     if (locBtn) locBtn.textContent = state.place ? "📍 تغيير موقعي" : "📍 تحديد موقعي";
+    var homeBtn = $("homeLocUpdateBtn");
+    if (homeBtn) { homeBtn.hidden = false; homeBtn.textContent = state.place ? "📍 تحديث موقعي" : "📍 تحديد موقعي"; }
     var clearBtn = $("clearPlaceBtn");
     if (clearBtn) clearBtn.hidden = !state.place;
   }
@@ -448,7 +452,7 @@ window.Prayer = (function () {
     if (nameEl) nameEl.textContent = "مواقيت الصلاة";
     if (timeEl) timeEl.textContent = "حدّد موقعك لتظهر مواقيت مكانك";
     if (grid) grid.textContent = "";
-    if (box) box.hidden = false;
+    if (box) box.hidden = locState() === "later"; // الشاشة تبقى حتى اختيار صريح، و«ليس الآن» وحده يخفيها
     var cd = $("homeCountdown"); if (cd) cd.textContent = "";
     var pt = $("prayerTimes"); if (pt) pt.textContent = "";
     var pc = $("prayerCountdown"); if (pc) pc.textContent = "";
@@ -621,32 +625,61 @@ window.Prayer = (function () {
     else if (state.timings) { lastRenderSig = ""; render(); }
   }
 
-  // طلب إذن الموقع: أول مرة فقط تلقائيًا، وبعدها بزر المستخدم وحده.
-  // manual=true من زر «تحديد موقعي»؛ autoFirst=true أول فتح بلا مكان ولا سجل سابق.
-  function loadByLocation(manual, autoFirst) {
+  // فحص إذن الموقع بمهلة قصيرة: بيئة لا تستجيب لا تعلّق الطلب،
+  // وغياب الرد يعامل كحالة غير معروفة لا كرفض.
+  function queryPermission(timeoutMs) {
+    return new Promise(function (resolve) {
+      if (!navigator.permissions || !navigator.permissions.query) { resolve("unknown"); return; }
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; resolve("unknown"); } }, timeoutMs || 1500);
+      try {
+        navigator.permissions.query({ name: "geolocation" }).then(function (st) {
+          if (!done) { done = true; clearTimeout(timer); resolve(st && st.state ? st.state : "unknown"); }
+        }).catch(function () {
+          if (!done) { done = true; clearTimeout(timer); resolve("unknown"); }
+        });
+      } catch (e) { if (!done) { done = true; clearTimeout(timer); resolve("unknown"); } }
+    });
+  }
+  function showLocSheet(msg) {
+    var box = $("homeLocBox"); if (box && !state.place) box.hidden = false;
+    var m = $("homeLocMsg"); if (m && msg) m.textContent = msg;
+  }
+  // «ليس الآن» اختيار صريح وحده يوقف الطلب التلقائي؛ الزر اليدوي يعيده
+  function locNotNow() {
+    setLocState("later");
+    var box = $("homeLocBox"); if (box) box.hidden = true;
+    if (!state.place) renderNoPlace();
+  }
+
+  // طلب إذن الموقع بضغطة المستخدم على «السماح» أو زر الرئيسية.
+  // لا تُحفظ أي حالة سؤال/رفض هنا: الحظر دون طلب ظاهر ليس رفضًا نهائيًا،
+  // فتبقى الشاشة ظاهرة ليختار المستخدم بنفسه (سماح/مدينة/ليس الآن).
+  function loadByLocation(manual) {
     if (!navigator.geolocation) {
-      if (!state.place) renderNoPlace();
+      if (!state.place) { renderNoPlace(); showLocSheet("المتصفح لا يدعم تحديد الموقع، أدخل مدينتك يدويًا أو اختر «ليس الآن»."); }
       setInfo("المتصفح لا يدعم تحديد الموقع، أدخل مدينتك أو إحداثياتك يدويًا بالأسفل.");
       return;
     }
-    if (autoFirst) setLocState("asked"); // سُئل مرة: لا سؤال تلقائي ثانٍ أبدًا
-    var box = $("homeLocBox"); if (box && !state.place) box.hidden = false;
+    showLocSheet("جارٍ طلب إذن الموقع من جهازك…");
     setStatus("جارٍ تحديد موقعك وجلب مواقيت مكانك… الموقع لمواقيت الصلاة والقبلة فقط ويُحفظ على جهازك.");
     navigator.geolocation.getCurrentPosition(
       function (pos) {
         setLocState("granted");
+        var box = $("homeLocBox"); if (box) box.hidden = true;
         useCoords(pos.coords.latitude, pos.coords.longitude, manual ? "manual" : "auto", true);
         watchLocation(); // الإذن ممنوح الآن: تحديث هادئ عند تحرك معتبر فقط
       },
       function (err) {
-        // رفض صريح يُحفظ فلا يُطلب تلقائيًا ثانية؛ الزر اليدوي وحده يعيد الطلب
-        if (err && err.code === 1) setLocState("denied");
+        // لا حفظ لرفض: قد تكون بيئة العرض حظرت الإذن دون طلب ظاهر أصلًا
         if (state.place) { refresh("fallback"); }
         else {
           renderNoPlace();
-          setInfo(err && err.code === 1
-            ? "رفضت إذن الموقع، فلا تُعرض مواقيت حتى تحدد مكانك. بقية البرنامج يعمل عاديًا، ويمكنك السماح لاحقًا بزر «تحديد موقعي» أو إدخال مدينتك يدويًا."
-            : "تعذر تحديد موقعك الآن، فلا تُعرض مواقيت حتى تحدد مكانك. جرّب زر «تحديد موقعي» أو أدخل مدينتك يدويًا.");
+          var msg = err && err.code === 1
+            ? "لم يصلنا إذن الموقع بعد. إن ظهر طلب من جهازك فاسمح به، أو فعّل الموقع لهذا البرنامج من إعدادات المتصفح، أو أدخل مدينتك يدويًا، أو اختر «ليس الآن». بقية البرنامج يعمل عاديًا دون اتصال."
+            : "تعذر تحديد موقعك الآن. جرّب «السماح بتحديد موقعي» ثانية، أو أدخل مدينتك يدويًا، أو اختر «ليس الآن».";
+          showLocSheet(msg);
+          setInfo(msg);
         }
       },
       { timeout: 10000, maximumAge: 600000, enableHighAccuracy: true }
@@ -656,7 +689,7 @@ window.Prayer = (function () {
   // مسح المكان المحفوظ: تعود حالة «بلا مكان» بلا مواقيت، وبلا طلب تلقائي جديد
   function clearPlace() {
     state.place = null; state.timezone = null; state.method = null;
-    setLocState("asked");
+    try { localStorage.removeItem(LOC_STATE_KEY); } catch (e) {} // تعود شاشة الاختيار صراحة
     try {
       localStorage.removeItem(PLACE_KEY);
       localStorage.removeItem(CACHE_KEY);
@@ -666,6 +699,7 @@ window.Prayer = (function () {
       var el = $(id); if (el) el.value = "";
     });
     renderNoPlace();
+    showLocSheet("");
     announcePlace();
   }
 
@@ -677,14 +711,19 @@ window.Prayer = (function () {
       setInfo("اكتب خط عرض بين ‎-90 و90 وخط طول بين ‎-180 و180.");
       return;
     }
+    setLocState("manual");
     useCoords(lat, lon, "manual");
     if (!navigator.onLine) refresh("coords");
   }
 
-  function loadByCity() {
-    var city = $("cityInput").value.trim();
-    var country = $("countryInput").value.trim();
-    if (!city) { setInfo("اكتب اسم المدينة أولًا."); return; }
+  function loadByCity(fromHome) {
+    var cityEl = fromHome && $("homeCityInput") ? $("homeCityInput") : $("cityInput");
+    var countryEl = fromHome && $("homeCountryInput") ? $("homeCountryInput") : $("countryInput");
+    var city = cityEl.value.trim();
+    var country = countryEl.value.trim();
+    if (!city) { setInfo("اكتب اسم المدينة أولًا."); showLocSheet("اكتب اسم المدينة أولًا، أو اسمح بتحديد موقعك، أو اختر «ليس الآن»."); return; }
+    setLocState("manual"); // إدخال المدينة اختيار صريح يوقف شاشة الطلب
+    var locBox = $("homeLocBox"); if (locBox) locBox.hidden = true;
     state.place = { type: "city", city: city, country: country, countryCode: "",
       label: country ? city + "، " + country : city };
     state.label = state.place.label;
@@ -715,12 +754,9 @@ window.Prayer = (function () {
   // لا مراقبة إلا والإذن ممنوح أصلًا، حتى لا تظهر نافذة طلب جديدة في فتحات لاحقة
   function watchLocation() {
     if (watching) return;
-    if (navigator.permissions && navigator.permissions.query) {
-      navigator.permissions.query({ name: "geolocation" }).then(function (st) {
-        if (st.state === "granted") startWatch();
-        st.onchange = function () { if (st.state === "granted") startWatch(); };
-      }).catch(function () { if (locState() === "granted") startWatch(); });
-    } else if (locState() === "granted") startWatch();
+    queryPermission(1500).then(function (perm) {
+      if (perm === "granted" || (perm === "unknown" && locState() === "granted")) startWatch();
+    });
   }
 
   function init() {
@@ -749,9 +785,15 @@ window.Prayer = (function () {
     $("locBtn").addEventListener("click", function () { loadByLocation(true); });
     var homeLocBtn = $("homeLocBtn");
     if (homeLocBtn) homeLocBtn.addEventListener("click", function () { loadByLocation(true); });
+    var homeUpdateBtn = $("homeLocUpdateBtn");
+    if (homeUpdateBtn) homeUpdateBtn.addEventListener("click", function () { loadByLocation(true); });
+    var laterBtn = $("homeLocLaterBtn");
+    if (laterBtn) laterBtn.addEventListener("click", locNotNow);
+    var homeCityBtn = $("homeCityBtn");
+    if (homeCityBtn) homeCityBtn.addEventListener("click", function () { loadByCity(true); });
     var clearBtn = $("clearPlaceBtn");
     if (clearBtn) clearBtn.addEventListener("click", clearPlace);
-    $("cityBtn").addEventListener("click", loadByCity);
+    $("cityBtn").addEventListener("click", function () { loadByCity(false); });
     if ($("coordsBtn")) $("coordsBtn").addEventListener("click", loadByCoords);
     var refreshBtn = $("refreshBtn");
     if (refreshBtn) refreshBtn.addEventListener("click", function () {
@@ -806,17 +848,25 @@ window.Prayer = (function () {
       if (state.place && state.dateISO && dateISOInTz(state.timezone) !== state.dateISO) refresh("newday");
     }, 60000);
 
-    // البدء: مكان محفوظ فورًا بلا طلب إذن، وإلا طلب واحد أول مرة فقط،
-    // وبعد رفض/سؤال سابق لا طلب تلقائيًا أبدًا (الزر اليدوي وحده)
+    // البدء: مكان محفوظ فورًا، وإذن ممنوح أصلًا يحدد تلقائيًا بلا شاشة،
+    // وإلا شاشة شرح تبقى حتى اختيار صريح (سماح/مدينة/ليس الآن)؛
+    // وحالات asked/denied القديمة لا تعني اختيارًا فتظهر الشاشة من جديد.
     renderPlaceInfo();
     if (state.place) {
       var locBox = $("homeLocBox"); if (locBox) locBox.hidden = true;
       refresh("init");
       enrichPlaceName(false);
       watchLocation();
+    } else if (locState() === "later") {
+      renderNoPlace(); // اختيار صريح سابق: لا طلب تلقائي، والزر اليدوي ظاهر
     } else {
       renderNoPlace();
-      if (!locState()) loadByLocation(false, true);
+      showLocSheet("");
+      queryPermission(1500).then(function (perm) {
+        if (state.place) return;
+        if (perm === "granted") loadByLocation(false); // ممنوح أصلًا: تلقائي بلا شاشة
+        else showLocSheet(""); // prompt/denied/غير معروف: الشاشة تبقى لاختيار المستخدم
+      });
     }
   }
 
@@ -838,5 +888,6 @@ window.Prayer = (function () {
            _test: { asrSchool: asrSchool, tuneOffsets: tuneOffsets, shiftTime: shiftTime, applyTune: applyTune,
                     localTimings: localTimings, applyLocal: applyLocal, reverseGeocode: reverseGeocode,
                     placeLabel: placeLabel, renderNoPlace: renderNoPlace, useCoords: useCoords,
+                    queryPermission: queryPermission, locNotNow: locNotNow, locState: locState,
                     state: function () { return state; } } };
 })();

@@ -74,11 +74,20 @@
       <p id="homeCountdown" class="home-countdown" role="status"></p>
       <!-- بلا موقع محدد: لا مواقيت عشوائية، فقط دعوة هادئة لتحديد الموقع -->
       <div id="homeLocBox" hidden>
-        <p class="muted small">الموقع لمواقيت الصلاة والقبلة فقط، ويُحفظ على جهازك. اسمح به مرة واحدة فيتظبط كل شيء على مكانك تلقائيًا.</p>
-        <div class="row"><button id="homeLocBtn">📍 تحديد موقعي</button></div>
+        <p class="muted small">📍 تحديد موقعك: الموقع لمواقيت الصلاة والقبلة فقط، ويُحفظ على جهازك. اسمح به مرة واحدة فيتظبط كل شيء على مكانك تلقائيًا، أو أدخل مدينتك يدويًا، أو اختر «ليس الآن» فيكمل البرنامج دون اتصال بلا مواقيت عشوائية.</p>
+        <div class="row"><button id="homeLocBtn">📍 السماح بتحديد موقعي</button></div>
+        <div class="row">
+          <input id="homeCityInput" type="text" placeholder="المدينة" aria-label="المدينة">
+          <input id="homeCountryInput" type="text" placeholder="الدولة" aria-label="الدولة">
+          <button id="homeCityBtn">إدخال مدينة يدويًا</button>
+        </div>
+        <div class="row"><button id="homeLocLaterBtn">ليس الآن</button></div>
+        <p id="homeLocMsg" class="muted small" role="status"></p>
       </div>
       <!-- مواقيت الصلوات ظاهرة دائمًا تحت البطاقة، بلا زر وبلا ضغط للعرض -->
       <div id="homePrayers" class="home-prayers" aria-label="مواقيت الصلوات اليوم"></div>
+      <!-- زر الموقع ظاهر دائمًا على الرئيسية حتى مع مكان محفوظ -->
+      <div class="row"><button id="homeLocUpdateBtn">📍 تحديد موقعي</button></div>
     </div>
     <!-- كل الأقسام في شريط الأيقونات الصغيرة العلوي، بلا بطاقات كبيرة -->
   </section>
