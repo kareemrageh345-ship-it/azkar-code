@@ -105,6 +105,11 @@ window.AzkarApp = (function () {
         var picker = document.getElementById("themePicker");
         if (picker) picker.scrollIntoView({ behavior: "smooth", block: "start" });
       }],
+      ["🌐", "لغة الواجهة", function () {
+        show("more");
+        var host = document.getElementById("langHost");
+        if (host) setTimeout(function () { host.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+      }],
       ["⚙️", "المزيد: قبلة وتقويم وختمة وأذان", function () { show("more"); }]
     ];
     var frag = document.createDocumentFragment();

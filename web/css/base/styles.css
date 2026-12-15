@@ -214,7 +214,9 @@ html[dir="ltr"] .progress>div{transform-origin:left}
 html[dir="ltr"] .list button,html[dir="ltr"] .tb-item,html[dir="ltr"] .hadith-source{text-align:left}
 
 /* بطاقة الصلاة المستطيلة (مرجع كريم): عريضة، تاريخ هجري أعلى، خيارات تحتها */
-.home-place{margin:10px 4px 0;font-weight:600}
+.home-place{margin:0 0 2px;font-weight:600}
+#view-home>.prayer-rect{margin-top:6px}
+#view-home .daily-card,#view-home .stats{max-width:none}
 .prayer-rect{border-radius:28px;text-align:start;padding:20px}
 .home-hijri{margin:0 0 6px;color:var(--muted);font-weight:600}
 .prayer-rect .glass-kicker{text-align:start}
