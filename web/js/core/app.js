@@ -55,6 +55,38 @@ window.AzkarApp = (function () {
     while (stats.days.indexOf(cur.toISOString().slice(0, 10)) !== -1) { streak++; cur.setDate(cur.getDate() - 1); }
     el.streak.textContent = streak;
   }
+  // إعادة تعيين الإحصائيات للصفر: أيام الذكر والسلسلة وإنجاز اليوم فقط،
+  // بلا مساس بالمفضلة أو العلامات المرجعية أو الثيم أو اللغة أو الإعدادات.
+  // التأكيد بضغطة ثانية داخل الصفحة بلا confirm، ورسالة تشجيع أن الرجوع بداية جديدة.
+  var resetArmed = false, resetTimer = null;
+  function resetStats() {
+    if (!resetArmed) {
+      resetArmed = true;
+      el.resetStatsBtn.classList.add("armed");
+      el.resetStatsBtn.textContent = "اضغط مرة أخرى للتأكيد";
+      el.resetStatsMsg.textContent = "سيُصفَّر عدد الأيام والسلسلة وإنجاز اليوم فقط";
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () {
+        resetArmed = false;
+        el.resetStatsBtn.classList.remove("armed");
+        el.resetStatsBtn.textContent = "↺ إعادة تعيين للصفر";
+        el.resetStatsMsg.textContent = "";
+        if (window.I18n) window.I18n.applyAll();
+      }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer); resetArmed = false;
+    save(LS.stats, { days: [] });
+    save(LS.done, { date: today(), keys: [] });
+    listSignature = ""; // إعادة بناء قائمة الأذكار بلا علامات إنجاز قديمة
+    el.resetStatsBtn.classList.remove("armed");
+    el.resetStatsBtn.textContent = "↺ إعادة تعيين للصفر";
+    el.resetStatsMsg.textContent = "بداية جديدة 🌿 الرجوع بعد الانتكاس توبة وفضل، ابدأ من اليوم";
+    updateStats();
+    renderZikr(false);
+    if (window.I18n) window.I18n.applyAll();
+    toast("بداية جديدة 🌿 تقبل الله منك");
+  }
 
   // ---------- شريط الأيقونات الصغيرة العلوي ----------
   // كل أقسام البرنامج هنا بأيقونة صغيرة واسم قصير، بلا بطاقات كبيرة في الرئيسية.
@@ -409,7 +441,7 @@ window.AzkarApp = (function () {
   function init() {
     if (initialized) return; // تهيئة مرة واحدة فقط
     initialized = true;
-    ["tabs", "streak", "todayPct", "todayCount", "sectionTitle", "zikrText", "zikrSource",
+    ["tabs", "streak", "todayPct", "todayCount", "resetStatsBtn", "resetStatsMsg", "sectionTitle", "zikrText", "zikrSource",
      "counterBtn", "bar", "zikrPos", "prevBtn", "resetBtn", "nextBtn", "speakBtn", "favBtn",
      "shareBtn", "zikrList", "zikrCard", "zikrStage", "prevArrowBtn", "nextArrowBtn", "audioSource", "audioStatus", "reciterSelect",
      "reciterSelectQuran", "favList",
@@ -428,6 +460,7 @@ window.AzkarApp = (function () {
     el.prevArrowBtn.addEventListener("click", goPrev);
     initZikrSwipe();
     el.resetBtn.addEventListener("click", function () { count = 0; renderCounter(); });
+    el.resetStatsBtn.addEventListener("click", resetStats);
     el.favBtn.addEventListener("click", toggleFav);
     el.shareBtn.addEventListener("click", shareWhatsApp);
     el.speakBtn.addEventListener("click", speak);
