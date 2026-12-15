@@ -68,6 +68,7 @@ window.AzkarAudio = (function () {
   // نية كريم بعد التصحيح: التصغير/الإخفاء لا يوقف الصوت، والإغلاق التام فقط يوقفه.
   // لذلك لا نستمع هنا إلى visibilitychange أو blur أو freeze بقصد الإيقاف.
   function saveCloseState() {
+    if (window.__azkarFactoryResetting) return; // بدء من جديد: لا نعيد حفظ شيء
     try {
       localStorage.setItem(CLOSE_STATE_KEY, JSON.stringify({
         key: currentKey, index: qIndex, title: currentTitle,

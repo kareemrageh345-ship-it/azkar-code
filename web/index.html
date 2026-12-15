@@ -378,6 +378,16 @@
     </div>
 
     <div class="card">
+      <h2>↺ بدء من جديد كأول مرة</h2>
+      <p class="muted small">لا يوجد حساب أو تسجيل في البرنامج أصلًا حتى يُلغى؛ كل بياناتك محفوظة على هذا الجهاز فقط. هذا الزر يمسح المكان المحفوظ وكل الإعدادات والتقدم والمفضلة والنصوص المحمّلة من هذا الجهاز، ويعيد البرنامج لحالة أول فتح تمامًا فتظهر شاشة تحديد الموقع من جديد. لا يمس بيانات أي موقع آخر، ولا يلغي إذن موقع المتصفح نفسه؛ فإن كان الإذن ممنوحًا أصلًا في المتصفح فقد يُحدَّد مكانك تلقائيًا بعد إعادة التحميل.</p>
+      <div class="row">
+        <button id="factoryResetBtn">↺ بدء من جديد كأول مرة</button>
+        <button id="factoryResetCancelBtn" hidden>إلغاء</button>
+      </div>
+      <p id="factoryResetStatus" class="muted small" role="status"></p>
+    </div>
+
+    <div class="card">
       <h2>📣 الأذان</h2>
       <label><input type="checkbox" id="adhanEnabled" style="width:auto"> تشغيل الأذان عند دخول كل صلاة</label>
       <label class="reciter-label">صوت الأذان
@@ -517,6 +527,7 @@
 <script src="js/worship/fasting-tracker.js"></script>
 <script src="js/prayer/monthly-prayer.js"></script>
 <script src="js/tools/backup.js"></script>
+<script src="js/tools/factory-reset.js"></script>
 <script src="js/ui/power-saver.js"></script>
 <script src="js/ui/quick-search.js"></script>
 <script src="js/ui/unified-search.js"></script>

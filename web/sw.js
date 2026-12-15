@@ -9,7 +9,7 @@
 // كاش المتصفح العادي والتخزين المحلي كما كان.
 "use strict";
 
-var VERSION = "v3";
+var VERSION = "v4";
 var SHELL_CACHE = "azkar-shell-" + VERSION;
 // كل ملفات البرنامج: الصفحة والتنسيقات والسكربتات (البيانات المدمجة داخلها)
 var ASSETS = [
@@ -36,7 +36,7 @@ var ASSETS = [
   "js/share/share-card.js", "js/ui/accessibility.js",
   "js/ui/scroll-memory.js", "js/calendar/date-converter.js",
   "js/worship/daily-wird.js", "js/worship/fasting-tracker.js",
-  "js/prayer/monthly-prayer.js", "js/tools/backup.js",
+  "js/prayer/monthly-prayer.js", "js/tools/backup.js", "js/tools/factory-reset.js",
   "js/ui/power-saver.js", "js/ui/quick-search.js",
   "js/ui/unified-search.js", "js/alerts/notification-center.js",
   "js/worship/qada-tracker.js", "js/tools/zakat-fitr.js",
