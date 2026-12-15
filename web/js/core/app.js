@@ -56,73 +56,54 @@ window.AzkarApp = (function () {
     el.streak.textContent = streak;
   }
 
-  // ---------- التبويبات والعروض ----------
+  // ---------- شريط الأيقونات الصغيرة العلوي ----------
+  // كل أقسام البرنامج هنا بأيقونة صغيرة واسم قصير، بلا بطاقات كبيرة في الرئيسية.
+  function goTo(v, hostId) {
+    show(v);
+    if (hostId) setTimeout(function () {
+      var host = document.getElementById(hostId);
+      if (host) host.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  }
   function buildTabs() {
-    var frag = document.createDocumentFragment();
+    // [الأيقونة، الاسم، الفعل، سمة التفعيل]
+    var entries = [["🏠", "الرئيسية", function () { show("home"); }, "data-view", "home"]];
     Object.keys(DATA).forEach(function (k) {
-      var b = document.createElement("button");
-      b.textContent = DATA[k].icon + " " + DATA[k].title;
-      b.setAttribute("data-sec", k);
-      b.addEventListener("click", function () { goSection(k); });
-      frag.appendChild(b);
+      entries.push([DATA[k].icon, DATA[k].title, function () { goSection(k); }, "data-sec", k]);
     });
-    [["home", "🏠 الرئيسية"], ["quran", "📖 المصحف"], ["hadith", "📚 الأحاديث"], ["tasbeeh", "📿 المسبحة الحرة"], ["worship", "🕌 العبادة والمتابعة"], ["tools", "🧰 الأدوات الإسلامية"], ["library", "🔎 المكتبة والبحث"], ["kids", "🧒 الأطفال"], ["more", "⚙️ المزيد"]].forEach(function (pair) {
+    [
+      ["📖", "المصحف", function () { show("quran"); }, "data-view", "quran"],
+      ["📚", "الأحاديث", function () { show("hadith"); }, "data-view", "hadith"],
+      ["📿", "المسبحة", function () { show("tasbeeh"); }, "data-view", "tasbeeh"],
+      ["✨", "أسماء الله الحسنى", function () { goTo("tools", "names99Host"); }],
+      ["💰", "حاسبة الزكاة", function () { goTo("tools", "zakatHost"); }],
+      ["🕌", "أقرب مسجد", function () { goTo("tools", "mosquesBox"); }],
+      ["🖼️", "بطاقة آية أو حديث", function () { goTo("tools", "shareCardBox"); }],
+      ["🔎", "البحث في القرآن الكريم", function () { goTo("library", "quranSearchBox"); }],
+      ["🤲", "أدعية مصنفة", function () { goTo("library", "topicDuasHost"); }],
+      ["📚", "قصص الأنبياء والسيرة", function () { goTo("library", "storiesBox"); }],
+      ["✅", "متتبع الصلوات", function () { goTo("worship", "prayerTrackerBox"); }],
+      ["🌙", "إمساكية رمضان", function () { goTo("worship", "ramadanBox"); }],
+      ["📅", "التقويم الهجري", function () { goTo("worship", "hijriCalendarBox"); }],
+      ["🔔", "التنبيهات الذكية", function () { goTo("worship", "smartAlertsBox"); }],
+      ["🧒", "الأطفال", function () { show("kids"); }, "data-view", "kids"],
+      ["🧭", "القبلة", function () { goTo("more", "qiblaBtn"); }],
+      ["🎨", "الثيمات", function () { goTo("home", "themePicker"); }],
+      ["🌐", "لغة الواجهة", function () { goTo("more", "langHost"); }],
+      ["⚙️", "المزيد", function () { show("more"); }, "data-view", "more"]
+    ].forEach(function (e) { entries.push(e); });
+    var frag = document.createDocumentFragment();
+    entries.forEach(function (e) {
       var b = document.createElement("button");
-      b.textContent = pair[1];
-      b.setAttribute("data-view", pair[0]);
-      b.addEventListener("click", function () { show(pair[0]); });
+      b.className = "tab-icon";
+      var icon = document.createElement("span"); icon.className = "tab-icon-glyph"; icon.textContent = e[0];
+      var label = document.createElement("span"); label.className = "tab-icon-label"; label.textContent = e[1];
+      b.appendChild(icon); b.appendChild(label);
+      if (e[3]) b.setAttribute(e[3], e[4]);
+      b.addEventListener("click", function () { e[2](); });
       frag.appendChild(b);
     });
     el.tabs.appendChild(frag);
-  }
-
-  // شبكة كل الخيارات في الواجهة الرئيسية الزجاجية
-  function buildHomeGrid() {
-    if (!el.homeGrid) return;
-    var options = [
-      ["🌅", "أذكار الصباح", function () { goSection("morning"); }],
-      ["🌇", "أذكار المساء", function () { goSection("evening"); }],
-      ["🕌", "أذكار بعد الصلاة", function () { goSection("afterPrayer"); }],
-      ["🌙", "أذكار قبل النوم", function () { goSection("sleep"); }],
-      ["📖", "المصحف الكريم", function () { show("quran"); }],
-      ["📚", "الأحاديث النبوية", function () { show("hadith"); }],
-      ["📿", "المسبحة", function () { show("tasbeeh"); }],
-      ["🛡️", "الرقية الشرعية", function () { goSection("ruqyah"); }],
-      ["🤲", "أدعية قرآنية", function () { goSection("rabbana"); }],
-      ["🧭", "أذكار اليوم والليلة", function () { goSection("daily"); }],
-      ["✨", "أسماء الله الحسنى", function () { show("tools"); }],
-      ["💰", "حاسبة الزكاة", function () { show("tools"); }],
-      ["🤲", "أدعية مصنفة", function () { show("library"); }],
-      ["🌙", "إمساكية رمضان", function () { show("worship"); }],
-      ["✅", "متتبع الصلوات", function () { show("worship"); }],
-      ["🔎", "البحث في القرآن الكريم", function () { show("library"); }],
-      ["🕌", "أقرب مسجد", function () { show("tools"); }],
-      ["📅", "التقويم الهجري", function () { show("worship"); }],
-      ["📚", "قصص الأنبياء والسيرة", function () { show("library"); }],
-      ["🧒", "وضع الأطفال", function () { show("kids"); }],
-      ["🧭", "القبلة", function () { show("more"); }],
-      ["🎨", "الثيمات", function () {
-        var picker = document.getElementById("themePicker");
-        if (picker) picker.scrollIntoView({ behavior: "smooth", block: "start" });
-      }],
-      ["🌐", "لغة الواجهة", function () {
-        show("more");
-        var host = document.getElementById("langHost");
-        if (host) setTimeout(function () { host.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
-      }],
-      ["⚙️", "المزيد: قبلة وتقويم وختمة وأذان", function () { show("more"); }]
-    ];
-    var frag = document.createDocumentFragment();
-    options.forEach(function (o) {
-      var b = document.createElement("button");
-      b.className = "home-option";
-      var icon = document.createElement("span"); icon.className = "home-option-icon"; icon.textContent = o[0];
-      var label = document.createElement("span"); label.textContent = o[1];
-      b.appendChild(icon); b.appendChild(label);
-      b.addEventListener("click", function () { o[2](); });
-      frag.appendChild(b);
-    });
-    el.homeGrid.appendChild(frag);
   }
   function paintTabs() {
     el.tabs.querySelectorAll("button").forEach(function (b) {
@@ -361,12 +342,11 @@ window.AzkarApp = (function () {
      "counterBtn", "bar", "zikrPos", "prevBtn", "resetBtn", "nextBtn", "speakBtn", "favBtn",
      "shareBtn", "zikrList", "zikrCard", "audioSource", "audioStatus", "reciterSelect",
      "reciterSelectQuran", "favList",
-     "darkBtn", "fontUp", "fontDown", "toast", "afterPrayerBtn", "homeGrid",
+     "darkBtn", "fontUp", "fontDown", "toast", "afterPrayerBtn",
      "view-home", "view-main", "view-quran", "view-hadith", "view-tasbeeh", "view-worship", "view-tools", "view-library", "view-kids", "view-more"].forEach(function (id) {
       el[id] = document.getElementById(id);
     });
     buildTabs();
-    buildHomeGrid();
     // مواقيت الصلوات ظاهرة دائمًا أسفل البطاقة المستطيلة، بلا زر وبلا ضغط للعرض
     buildReciterSelects();
     window.AzkarAudio.onState(onAudioState);

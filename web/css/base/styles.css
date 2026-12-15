@@ -41,6 +41,10 @@ nav#tabs{
 }
 nav#tabs::-webkit-scrollbar{display:none}
 nav#tabs button{white-space:nowrap;border-radius:999px;padding:8px 16px}
+/* أيقونات صغيرة علوية: أيقونة واسم قصير تحتها، أبسط وأحسن من البطاقات الكبيرة */
+nav#tabs .tab-icon{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 auto;min-width:62px;max-width:84px;border-radius:18px;padding:8px 6px 7px;background:var(--surface-soft)}
+nav#tabs .tab-icon-glyph{font-size:1.3rem;line-height:1.15}
+nav#tabs .tab-icon-label{font-size:.72rem;line-height:1.3;white-space:normal;text-align:center}
 main{max-width:760px;margin:0 auto;padding:8px 14px 40px}
 .card{
   background:var(--card);border:1px solid var(--border);border-radius:24px;
@@ -199,11 +203,6 @@ input[type="checkbox"]{width:auto;margin-inline-end:8px;transform:scale(1.25)}
 .home-prayer.next{background:var(--hero-accent-bg);color:var(--hero-accent-text);border-color:var(--accent);transform:scale(1.04);box-shadow:var(--shadow)}
 .home-prayer.current{outline:2px solid var(--accent);outline-offset:-2px}
 .home-prayer.passed{opacity:.55}
-/* خيارات الرئيسية مدمجة: أيقونات أصغر وصفوف أكثر حتى لا تطول الصفحة */
-.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin-top:10px}
-.home-option{display:block;width:100%;min-height:76px;text-align:center;border-radius:16px;padding:10px 5px;font-size:.92rem;line-height:1.35;background:var(--surface-soft);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
-.home-option:active{transform:scale(.96)}
-.home-option-icon{display:block;font-size:1.35rem;line-height:1.2;margin-bottom:3px}
 @media (prefers-reduced-motion:reduce){
   .glass-hero,.glass-panel,.view.enter,.hadith-card{animation:none}
   *{transition:none!important;scroll-behavior:auto!important}
@@ -224,4 +223,3 @@ html[dir="ltr"] .list button,html[dir="ltr"] .tb-item,html[dir="ltr"] .hadith-so
 .prayer-rect .home-next-name{text-align:start;font-size:2.4rem;margin:2px 0}
 .prayer-rect .home-next-time{text-align:end;font-size:2rem;margin:0;font-variant-numeric:tabular-nums}
 .prayer-rect .home-countdown{text-align:start;margin:4px 0 12px}
-#view-home .home-grid{margin:4px 0 14px}
