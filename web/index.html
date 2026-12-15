@@ -23,12 +23,36 @@
 
 <nav id="tabs" aria-label="الأقسام"></nav>
 
+<section class="card daily-card" id="dailyZikrCard">
+  <h2>✨ ذكر اليوم</h2>
+  <p id="dailyZikrText" class="zikr"></p>
+  <p id="dailyZikrSource" class="source"></p>
+  <p id="hijriDate" class="muted center"></p>
+  <p id="ramadanCountdown" class="muted center"></p>
+  <div id="seasonBox"></div>
+  <div class="row">
+    <button id="dailyShareBtn">مشاركة واتساب</button>
+    <button id="dailyImageBtn">🖼️ صورة للذكر</button>
+  </div>
+</section>
+
+<section class="stats card">
+  <div><b id="streak">0</b><span>أيام متتالية 🔥</span></div>
+  <div><b id="todayPct">0%</b><span id="todayCount">0 / 0 ذكرًا اليوم</span></div>
+</section>
+
 <main>
   <!-- الواجهة الرئيسية الزجاجية: أول ما يراه المستخدم عند فتح البرنامج -->
   <section id="view-home" class="view">
-    <!-- أول حاجة في الرئيسية: بطاقة توقيت الصلاة فوق خالص، وكل الخيارات تحتها -->
+    <!-- خيار الثيمات فوق: المستخدم يبدّل مظهر البرنامج كله بضغطة -->
+    <div class="theme-picker" id="themePicker">
+      <h3>🎨 الثيمات</h3>
+      <div class="theme-row" id="themeRow" aria-label="اختر ثيم البرنامج"></div>
+    </div>
+    <!-- الموقع أعلى الشاشة كما في مرجع كريم -->
+    <p id="homePlace" class="home-place muted small"></p>
+    <!-- بطاقة الصلاة التالية: مستطيلة عريضة بزوايا مستديرة -->
     <div class="glass-hero prayer-rect">
-      <p id="homePlace" class="home-place muted small"></p>
       <p id="homeHijri" class="home-hijri"></p>
       <p class="glass-kicker">🕌 الصلاة التالية</p>
       <div class="home-next-row">
@@ -36,33 +60,11 @@
         <p id="homeNextTime" class="home-next-time"></p>
       </div>
       <p id="homeCountdown" class="home-countdown" role="status"></p>
-      <!-- كل مواقيت الصلوات ظاهرة على طول تحت البطاقة، بلا زر وبلا ضغط للعرض -->
-      <div id="homePrayers" class="home-prayers" aria-label="مواقيت الصلوات اليوم"></div>
+      <button id="homeMorePrayers" class="home-more-prayers" aria-expanded="false" aria-controls="homePrayers">المزيد من مواقيت الصلاة ⌄</button>
+      <div id="homePrayers" class="home-prayers" aria-label="مواقيت الصلوات اليوم" hidden></div>
     </div>
-    <!-- خيار الثيمات تحت بطاقة الصلاة: المستخدم يبدّل مظهر البرنامج كله بضغطة -->
-    <div class="theme-picker" id="themePicker">
-      <h3>🎨 الثيمات</h3>
-      <div class="theme-row" id="themeRow" aria-label="اختر ثيم البرنامج"></div>
-    </div>
-    <!-- شبكة كل الخيارات تحت البطاقة والثيمات -->
+    <!-- الخيارات تحت البطاقة مباشرة بأيقونات وأسماء -->
     <div class="home-grid" id="homeGrid" aria-label="كل خيارات البرنامج"></div>
-  <section class="card daily-card" id="dailyZikrCard">
-    <h2>✨ ذكر اليوم</h2>
-    <p id="dailyZikrText" class="zikr"></p>
-    <p id="dailyZikrSource" class="source"></p>
-    <p id="hijriDate" class="muted center"></p>
-    <p id="ramadanCountdown" class="muted center"></p>
-    <div id="seasonBox"></div>
-    <div class="row">
-      <button id="dailyShareBtn">مشاركة واتساب</button>
-      <button id="dailyImageBtn">🖼️ صورة للذكر</button>
-    </div>
-  </section>
-
-  <section class="stats card">
-    <div><b id="streak">0</b><span>أيام متتالية 🔥</span></div>
-    <div><b id="todayPct">0%</b><span id="todayCount">0 / 0 ذكرًا اليوم</span></div>
-  </section>
   </section>
 
   <!-- عرض الأذكار -->

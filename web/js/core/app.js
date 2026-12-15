@@ -367,7 +367,17 @@ window.AzkarApp = (function () {
     });
     buildTabs();
     buildHomeGrid();
-    // مواقيت الصلوات ظاهرة دائمًا تحت بطاقة التوقيت، بلا زر وبلا ضغط للعرض
+    // «المزيد من مواقيت الصلاة» يفتح باقي الصلوات مرتبة أسفل البطاقة المستطيلة
+    var morePrayersBtn = document.getElementById("homeMorePrayers");
+    var prayersGrid = document.getElementById("homePrayers");
+    if (morePrayersBtn && prayersGrid) {
+      morePrayersBtn.addEventListener("click", function () {
+        var open = prayersGrid.hidden;
+        prayersGrid.hidden = !open;
+        morePrayersBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        morePrayersBtn.textContent = open ? "إخفاء مواقيت الصلاة ⌃" : "المزيد من مواقيت الصلاة ⌄";
+      });
+    }
     buildReciterSelects();
     window.AzkarAudio.onState(onAudioState);
     press(el.counterBtn, increment);
