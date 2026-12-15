@@ -45,12 +45,13 @@
       text: "#eef1ff", muted: "#aeb9e8", accent: "#f59e0b", frame: "rgba(245,158,11,.55)" },
     { id: "mint-clean", name: "النعناعية النظيفة", bg: ["#ecfdf5", "#d1fae5", "#a7e8c8"],
       text: "#064e3b", muted: "#2f5f4f", accent: "#065f46", frame: "rgba(6,95,70,.45)" },
-    { id: "royal-purple", name: "الملكية البنفسجية", bg: ["#2e1065", "#4c1d95", "#7c2d12"],
-      text: "#fff7ed", muted: "#e7d3ff", accent: "#fbbf24", frame: "rgba(253,224,171,.6)" }
+    { id: "apple-sky-blue", name: "أزرق آبل السماوي", bg: ["#f2f9ff", "#d9eefe", "#bfe3fb"],
+      text: "#0b3556", muted: "#3d647f", accent: "#0a6ebd", frame: "rgba(10,110,189,.5)" }
   ];
   function themeById(id) {
     for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i];
-    return THEMES[0];
+    // مسودة محفوظة بثيم لم يعد موجودًا تأخذ الثيم الأزرق الذي حلّ مكانه
+    return id ? THEMES[THEMES.length - 1] : THEMES[0];
   }
   function currentThemeId() {
     try {

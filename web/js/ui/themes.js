@@ -9,12 +9,18 @@ window.Themes = (function () {
     { id: "sand-gold", name: "الرملية الذهبية" },
     { id: "ramadan-night", name: "ليلة رمضان" },
     { id: "mint-clean", name: "النعناعية النظيفة" },
-    { id: "royal-purple", name: "الملكية البنفسجية" }
+    { id: "apple-sky-blue", name: "أزرق آبل السماوي" }
   ];
   var current = THEMES[0].id;
   try {
     var saved = localStorage.getItem(KEY);
     if (THEMES.some(function (t) { return t.id === saved; })) current = saved;
+    else if (saved) {
+      // اختيار محفوظ لثيم لم يعد موجودًا (الأخير المحذوف) يتحول للثيم
+      // الأزرق الجديد الذي حلّ مكانه في الترتيب نفسه، ويُحفظ التحويل.
+      current = THEMES[THEMES.length - 1].id;
+      try { localStorage.setItem(KEY, current); } catch (e2) {}
+    }
   } catch (e) {}
 
   // تطبيق الثيم لا يلمس التمرير ولا يعيد بناء الصفحة، فلا يقفز موضع المستخدم

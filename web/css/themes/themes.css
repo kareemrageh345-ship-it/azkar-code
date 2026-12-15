@@ -58,15 +58,18 @@ body.dark[data-theme="mint-clean"]{--bg:#06231a;--card:#0c3527;--text:#e6fff3;--
   --glass-bg:linear-gradient(160deg,rgba(17,71,52,.85),rgba(6,35,26,.7));--glass-border:#1d5c43;
   --surface-soft:rgba(255,255,255,.07)}
 
-/* 5) الملكية البنفسجية */
-body[data-theme="royal-purple"]{--bg:#2e1065;--card:#3b1a73;--text:#fff7ed;--muted:#e7d3ff;
-  --accent:#fbbf24;--accent-soft:#4c1d95;--on-accent:#2e1065;--accent-deep:#e5a90c;--border:rgba(253,224,171,.38);
-  --bg-grad:linear-gradient(170deg,#2e1065,#4c1d95 60%,#7c2d12);
-  --glass-bg:linear-gradient(160deg,rgba(255,237,213,.16),rgba(255,255,255,.07));
-  --glass-border:rgba(253,224,171,.55);--surface-soft:rgba(255,255,255,.1);
-  --shadow:0 14px 34px rgba(20,5,45,.45)}
-body.dark[data-theme="royal-purple"]{--bg:#1d0842;--card:#2a1154;--accent-soft:#3b1a73;
-  --bg-grad:linear-gradient(170deg,#1d0842,#341266 60%,#571f0d)}
+/* 5) أزرق آبل السماوي: سماوي فاتح نظيف وأبيض مزرق ولمسات زرقاء هادئة */
+body[data-theme="apple-sky-blue"]{--bg:#dceefb;--card:#f7fbff;--text:#0b3556;--muted:#3d647f;
+  --accent:#0a6ebd;--accent-soft:#d6ecfd;--on-accent:#ffffff;--accent-deep:#085a9c;--border:#a9d3f2;
+  --bg-grad:linear-gradient(170deg,#f2f9ff,#d9eefe 55%,#bfe3fb);
+  --glass-bg:linear-gradient(160deg,rgba(255,255,255,.92),rgba(230,244,255,.66));
+  --glass-border:rgba(255,255,255,.92);--surface-soft:rgba(255,255,255,.8);
+  --shadow:0 12px 30px rgba(10,110,189,.16)}
+body.dark[data-theme="apple-sky-blue"]{--bg:#071a2c;--card:#0d2a44;--text:#eaf6ff;--muted:#a9cde8;
+  --accent:#6fc3ff;--accent-soft:#123a5c;--on-accent:#04263f;--accent-deep:#57b3f2;--border:#1f4d73;
+  --bg-grad:linear-gradient(170deg,#0a243d,#071a2c 60%,#04111e);
+  --glass-bg:linear-gradient(160deg,rgba(18,58,92,.88),rgba(7,26,44,.72));--glass-border:#1f4d73;
+  --surface-soft:rgba(234,246,255,.08);--shadow:0 14px 34px rgba(0,0,0,.42)}
 
 /* خيار الثيمات فوق في الرئيسية: معاينة مصغرة لكل ثيم */
 .theme-picker{margin:14px 0 4px}
@@ -83,6 +86,6 @@ body.dark[data-theme="royal-purple"]{--bg:#1d0842;--card:#2a1154;--accent-soft:#
 .theme-preview-sand-gold{background:linear-gradient(170deg,#faf3e3,#e8cf9a)}
 .theme-preview-ramadan-night{background:linear-gradient(170deg,#0b1026 55%,#f97316 130%)}
 .theme-preview-mint-clean{background:linear-gradient(170deg,#ecfdf5,#6ee7b7)}
-.theme-preview-royal-purple{background:linear-gradient(170deg,#2e1065,#7c2d12)}
+.theme-preview-apple-sky-blue{background:linear-gradient(170deg,#f2f9ff,#8fcdf7 70%,#4aa3e8)}
 .theme-name{display:block;font-weight:700;font-size:.92rem;line-height:1.5}
 @media (prefers-reduced-motion:reduce){.theme-option{transition:none}}
