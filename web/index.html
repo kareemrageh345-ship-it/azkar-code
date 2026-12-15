@@ -4,8 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>الأذكار والمصحف</title>
-<link rel="stylesheet" href="css/styles.css">
-<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/base/styles.css">
+<link rel="stylesheet" href="css/themes/themes.css">
+<link rel="stylesheet" href="css/features/features-a.css">
+<link rel="stylesheet" href="css/features/features-b.css">
+<link rel="stylesheet" href="css/features/features-c.css">
+<link rel="stylesheet" href="css/features/features-d.css">
 </head>
 <body>
 <header>
@@ -220,6 +224,29 @@
     </div>
   </section>
 
+  <!-- العبادة والمتابعة: صلوات ورمضان وتقويم وتنبيهات ذكية -->
+  <section id="view-worship" class="view">
+    <div class="card" id="prayerTrackerBox"></div>
+    <div class="card" id="ramadanBox"></div>
+    <div class="card" id="hijriCalendarBox"></div>
+    <div class="card" id="smartAlertsBox"></div>
+  </section>
+
+  <!-- الأدوات الإسلامية -->
+  <section id="view-tools" class="view">
+    <div class="card" id="names99Host"></div>
+    <div class="card" id="zakatHost"></div>
+    <div class="card" id="mosquesBox"></div>
+    <div class="card" id="shareCardBox"></div>
+  </section>
+
+  <!-- المكتبة والبحث -->
+  <section id="view-library" class="view">
+    <div class="card" id="quranSearchBox"></div>
+    <div class="card" id="topicDuasHost"></div>
+    <div class="card" id="storiesBox"></div>
+  </section>
+
   <!-- وضع الأطفال -->
   <section id="view-kids" class="view">
     <div class="card kids-card">
@@ -237,12 +264,15 @@
       <h2>🌐 لغة الواجهة</h2>
     </div>
 
+    <div class="card" id="accessibilityBox"></div>
+
     <div class="card">
       <h2>🕌 مواقيت الصلاة</h2>
       <p id="prayerInfo" class="muted"></p>
       <p id="prayerCountdown" class="countdown"></p>
       <div id="prayerTimes" class="prayer-grid"></div>
       <p id="prayerStatus" class="muted small" role="status"></p>
+      <p class="muted small">المكان وطريقة الحساب ظاهران في سطر الحالة أعلاه، ويمكنك تغيير الطريقة من القائمة التالية والتحقق من مسجدك المحلي.</p>
       <div class="row">
         <button id="locBtn">📍 موقعي الحالي</button>
         <button id="refreshBtn">↻ تحديث الآن</button>
@@ -304,7 +334,7 @@
       <p id="qiblaDist" class="muted center"></p>
       <div class="row"><button id="qiblaBtn">🧭 تفعيل البوصلة والموقع</button></div>
       <p id="qiblaStatus" class="muted small" role="status"></p>
-      <p class="muted small">الاتجاه محسوب من موقعك إلى الكعبة المشرفة. دقة البوصلة تعتمد على جهازك؛ حرّك الهاتف على شكل 8 لمعايرتها، وابتعد عن المعادن والمغناطيس.</p>
+      <p class="muted small">الاتجاه محسوب من موقعك إلى الكعبة المشرفة. دقة البوصلة تعتمد على جهازك؛ حرّك الهاتف على شكل 8 لمعايرتها، وابتعد عن المعادن والمغناطيس. الدرجة الثابتة أعلاه بديل موثوق عند اضطراب البوصلة.</p>
     </div>
 
     <div class="card">
@@ -353,6 +383,8 @@
         نص المصحف العثماني والتفسير الميسر من <a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a>،
         ومواقيت الصلاة وأصوات الأذان والتقويم الهجري من <a href="https://aladhan.com" target="_blank" rel="noopener">Aladhan</a>.
         اتجاه القبلة محسوب من إحداثيات موقعك إلى الكعبة المشرفة.
+        بحث القرآن من AlQuran Cloud، وبيانات المساجد من مساهمي OpenStreetMap (ODbL) عبر Overpass عند ضغط زر البحث فقط.
+        البرنامج لوجه الله تعالى: بلا إعلانات وبلا عضوية، ولا يجمع بياناتك؛ الحفظ على جهازك.
       </p>
     </div>
   </section>
@@ -360,27 +392,41 @@
 
 <div id="toast" role="status"></div>
 
-<script src="js/data.js"></script>
-<script src="js/extra-data.js"></script>
-<script src="js/surahs.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/prayer.js"></script>
-<script src="js/reminders.js"></script>
-<script src="js/quran.js"></script>
-<script src="js/adhan.js"></script>
-<script src="js/qibla.js"></script>
-<script src="js/hijri.js"></script>
-<script src="js/hifz.js"></script>
-<script src="js/tafsir.js"></script>
-<script src="js/khatmah.js"></script>
-<script src="js/kids.js"></script>
-<script src="js/share.js"></script>
-<script src="js/tasbih-data.js"></script>
-<script src="js/tasbih.js"></script>
-<script src="js/hadith.js"></script>
-<script src="js/scroll.js"></script>
-<script src="js/app.js"></script>
-<script src="js/themes.js"></script>
-<script src="js/i18n.js"></script>
+<script src="js/azkar/azkar-data.js"></script>
+<script src="js/azkar/extra-azkar-data.js"></script>
+<script src="js/quran/surahs-data.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/prayer/prayer-times.js"></script>
+<script src="js/alerts/reminders.js"></script>
+<script src="js/quran/quran-reader.js"></script>
+<script src="js/prayer/adhan.js"></script>
+<script src="js/prayer/qibla.js"></script>
+<script src="js/calendar/hijri-date.js"></script>
+<script src="js/quran/hifz.js"></script>
+<script src="js/quran/tafsir.js"></script>
+<script src="js/quran/khatmah.js"></script>
+<script src="js/azkar/kids.js"></script>
+<script src="js/share/share-zikr.js"></script>
+<script src="js/azkar/tasbih-data.js"></script>
+<script src="js/azkar/tasbih.js"></script>
+<script src="js/hadith/hadith.js"></script>
+<script src="js/tools/names99.js"></script>
+<script src="js/tools/zakat.js"></script>
+<script src="js/azkar/topic-duas.js"></script>
+<script src="js/prayer/ramadan.js"></script>
+<script src="js/prayer/prayer-tracker.js"></script>
+<script src="js/calendar/hijri-calendar.js"></script>
+<script src="js/quran/quran-search.js"></script>
+<script src="js/tools/mosques.js"></script>
+<script src="js/library/stories.js"></script>
+<script src="js/alerts/smart-alerts.js"></script>
+<script src="js/share/share-card.js"></script>
+<script src="js/ui/accessibility.js"></script>
+<script src="js/ui/scroll-memory.js"></script>
+<script src="js/core/app.js"></script>
+<script src="js/ui/themes.js"></script>
+<script src="js/ui/i18n-translations.js"></script>
+<script src="js/ui/i18n-new-phrases.js"></script>
+<script src="js/ui/i18n.js"></script>
 </body>
 </html>
