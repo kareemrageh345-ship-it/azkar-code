@@ -1,4 +1,5 @@
 :root{
+  color-scheme:light;
   --zikr-size:1.6rem; --quran-size:1.85rem;
   --bg:#f4f7f2; --card:#ffffff; --text:#1c2b1f; --muted:#5f6f62;
   --accent:#2e7d4f; --accent-soft:#f0f7f1; --on-accent:#ffffff; --accent-deep:#256b42; --border:#e2eae1;
@@ -8,12 +9,16 @@
   --motion-tap:.1s; --motion-fast:.14s; --motion-page:.18s;
 }
 body.dark{
+  color-scheme:dark;
   --bg:#101612; --card:#1a221c; --text:#e8f0e9; --muted:#9db3a2;
   --accent:#5fbf85; --accent-soft:#22392a; --on-accent:#0d2415; --accent-deep:#4da873; --border:#2a362d;
   --shadow:0 10px 30px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:auto} /* القفزات فورية؛ التمرير الناعم صريح فقط حيث يفيد */
+/* منع تضخيم النص التلقائي في WebView أندرويد حتى يطابق التطبيق المثبت
+   نسخة المساحة بالملي: نفس الترتيب واللمعة والأحجام */
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img{max-width:100%}
 body{
   margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
   background:var(--bg-grad);

@@ -12,6 +12,8 @@ import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.Settings;
+import android.graphics.Color;
+import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
@@ -58,7 +60,31 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(webView);
 
+        // مطابقة نسخة المساحة/المتصفح حرفيًا: بلا هذه الإعدادات يتجاهل
+        // WebView وسم viewport ويضخّم النصوص تلقائيًا (text autosizing)
+        // فتتبهدل البطاقات والترتيب رغم سلامة نفس الملفات.
+        webView.setBackgroundColor(Color.parseColor("#07332E"));
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
+
         WebSettings s = webView.getSettings();
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
+        s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        s.setDefaultFontSize(16);
+        s.setMinimumFontSize(1);
+        // لا تعتيم قسري: التطبيق له وضعه الليلي بنفسه، والتعتيم الآلي
+        // يبهدل الألوان واللمعة glossy إذا كان الهاتف في الوضع الداكن.
+        if (Build.VERSION.SDK_INT >= 33) {
+            s.setAlgorithmicDarkeningAllowed(false);
+        } else if (Build.VERSION.SDK_INT >= 29) {
+            s.setForceDark(WebSettings.FORCE_DARK_OFF);
+        }
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
