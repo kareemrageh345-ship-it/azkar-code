@@ -1,0 +1,380 @@
+package com.rafiqalmumin.app;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.NotificationManager;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.provider.Settings;
+import android.view.ViewGroup;
+import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * «رفيق المؤمن» — تغليف أندرويد أصيل خفيف حول نفس نسخة الويب الأخيرة.
+ * الأصول تُقدَّم من داخل التطبيق على نطاق آمن خاص، فتعمل الخدمات الأساسية
+ * دون اتصال، والصلاحيات تُطلب في وقتها: الموقع عند تحديده، والإشعارات
+ * والأذان الدقيق عند تفعيلهما، وصورة التسجيل عبر منتقي النظام.
+ */
+public class MainActivity extends Activity {
+    private static final String HOST = "rafiq.app";
+    private static final String START_URL = "https://" + HOST + "/index.html";
+    private static final int REQ_LOCATION = 101;
+    private static final int REQ_NOTIFICATIONS = 102;
+    private static final int REQ_FILE = 103;
+
+    private WebView webView;
+    private GeolocationPermissions.Callback geoCallback;
+    private String geoOrigin;
+    private ValueCallback<Uri[]> fileCallback;
+    private boolean exactAlarmPrompted;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        AdhanReceiver.ensureChannel(this);
+
+        webView = new WebView(this);
+        webView.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(webView);
+
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setGeolocationEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(true);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setTextZoom(100);
+        if (Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(true);
+
+        webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        webView.setWebViewClient(new Client());
+        webView.setWebChromeClient(new Chrome());
+        webView.loadUrl(START_URL);
+    }
+
+    /** جسر أصيل: إشعارات، اهتزاز، وجدولة أذان تعمل والتطبيق مغلق. */
+    public class Bridge {
+        @JavascriptInterface
+        public boolean isNative() { return true; }
+
+        @JavascriptInterface
+        public String notificationPermission() {
+            if (Build.VERSION.SDK_INT < 33) return "granted";
+            return checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    == PackageManager.PERMISSION_GRANTED ? "granted"
+                    : (getSharedPreferences("rafiq", MODE_PRIVATE)
+                            .getBoolean("notif_asked", false) ? "denied" : "default");
+        }
+
+        @JavascriptInterface
+        public void requestNotifications() {
+            runOnUiThread(new Runnable() { public void run() {
+                if (Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                                != PackageManager.PERMISSION_GRANTED) {
+                    getSharedPreferences("rafiq", MODE_PRIVATE)
+                            .edit().putBoolean("notif_asked", true).apply();
+                    requestPermissions(
+                            new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                            REQ_NOTIFICATIONS);
+                }
+            } });
+        }
+
+        @JavascriptInterface
+        public void notify(String title, String body) {
+            runOnUiThread(new Runnable() { public void run() {
+                AdhanReceiver.ensureChannel(MainActivity.this);
+                NotificationManager nm = (NotificationManager)
+                        getSystemService(NOTIFICATION_SERVICE);
+                if (nm != null) {
+                    nm.notify((int) (System.currentTimeMillis() % 100000),
+                            AdhanReceiver.buildNotification(
+                                    MainActivity.this,
+                                    title == null ? "رفيق المؤمن" : title,
+                                    body == null ? "" : body, false));
+                }
+            } });
+        }
+
+        @JavascriptInterface
+        public void vibrate(int ms) {
+            try {
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator()) return;
+                int dur = Math.max(1, Math.min(ms, 500));
+                if (Build.VERSION.SDK_INT >= 26) {
+                    v.vibrate(VibrationEffect.createOneShot(
+                            dur, VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    v.vibrate(dur);
+                }
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void scheduleAdhan(final String json) {
+            AlarmScheduler.saveAndSchedule(MainActivity.this, json);
+            runOnUiThread(new Runnable() { public void run() {
+                maybePromptExactAlarm(json);
+            } });
+        }
+    }
+
+    /** صلاحية المنبه الدقيق تُطلب مرة واحدة عند تفعيل الأذان فعلًا. */
+    private void maybePromptExactAlarm(String json) {
+        if (exactAlarmPrompted || Build.VERSION.SDK_INT < 31) return;
+        if (json == null || json.length() < 10) return; // لا أذان مفعّلًا
+        AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
+        if (am == null || am.canScheduleExactAlarms()) return;
+        exactAlarmPrompted = true;
+        Toast.makeText(this,
+                "فعّل «المنبهات والتذكيرات» لرفيق المؤمن ليؤذن في وقته بالضبط",
+                Toast.LENGTH_LONG).show();
+        try {
+            Intent i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.parse("package:" + getPackageName()));
+            startActivity(i);
+        } catch (Exception ignored) {}
+    }
+
+    private class Client extends WebViewClient {
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view,
+                                                          WebResourceRequest request) {
+            Uri uri = request.getUrl();
+            if (uri == null || !HOST.equals(uri.getHost())) return null;
+            String path = uri.getPath();
+            if (path == null || path.equals("/")) path = "/index.html";
+            // لا Service Worker داخل التطبيق: الأصول محلية أصلًا، ومنعها يضمن
+            // أن أي تحديث قادم للملف لا يعلق على نسخة مخزنة قديمة.
+            if (path.equals("/sw.js")) {
+                return response("application/javascript",
+                        "// native app: assets are local\n");
+            }
+            try {
+                InputStream in = getAssets().open("web" + path);
+                return new WebResourceResponse(mime(path), "UTF-8", in);
+            } catch (Exception e) {
+                return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
+                        new HashMap<>(),
+                        new ByteArrayInputStream("".getBytes(StandardCharsets.UTF_8)));
+            }
+        }
+
+        private WebResourceResponse response(String mime, String body) {
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Cache-Control", "no-store");
+            return new WebResourceResponse(mime, "UTF-8", 200, "OK", headers,
+                    new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8)));
+        }
+
+        private String mime(String path) {
+            if (path.endsWith(".html")) return "text/html";
+            if (path.endsWith(".css")) return "text/css";
+            if (path.endsWith(".js")) return "application/javascript";
+            if (path.endsWith(".json")) return "application/json";
+            if (path.endsWith(".svg")) return "image/svg+xml";
+            if (path.endsWith(".png")) return "image/png";
+            if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg";
+            if (path.endsWith(".webp")) return "image/webp";
+            if (path.endsWith(".woff2")) return "font/woff2";
+            if (path.endsWith(".mp3")) return "audio/mpeg";
+            return "application/octet-stream";
+        }
+
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            Uri uri = request.getUrl();
+            if (uri == null) return false;
+            if (HOST.equals(uri.getHost())) return false;
+            String scheme = uri.getScheme();
+            if ("https".equals(scheme) || "http".equals(scheme)
+                    || "mailto".equals(scheme) || "tel".equals(scheme)
+                    || "geo".equals(scheme)) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                } catch (Exception ignored) {}
+                return true;
+            }
+            return true;
+        }
+
+        @Override
+        public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+            injectBridgeShim(view);
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            injectBridgeShim(view);
+        }
+    }
+
+    /**
+     * يربط واجهات الويب (Notification/اهتزاز) بالجسر الأصيل، ويزامن منبهات
+     * الأذان من مواقيت التطبيق وإعداداته كل دقيقة، فتعمل والتطبيق مغلق.
+     */
+    private void injectBridgeShim(WebView view) {
+        String js = "(function(){"
+            + "if(window.__rafiqNative)return;window.__rafiqNative=true;"
+            + "try{Object.defineProperty(window,'Notification',{configurable:true,value:"
+            + "function(t,o){try{AndroidBridge.notify(String(t||'رفيق المؤمن'),"
+            + "String((o&&o.body)||''));}catch(e){}}});"
+            + "Object.defineProperty(window.Notification,'permission',"
+            + "{get:function(){try{return AndroidBridge.notificationPermission();}"
+            + "catch(e){return 'default';}}});"
+            + "window.Notification.requestPermission=function(){"
+            + "try{AndroidBridge.requestNotifications();}catch(e){}"
+            + "return new Promise(function(r){setTimeout(function(){"
+            + "try{r(AndroidBridge.notificationPermission());}catch(e){r('default');}},600);});};"
+            + "}catch(e){}"
+            + "try{navigator.vibrate=function(p){try{var ms=Array.isArray(p)?p[0]:p;"
+            + "AndroidBridge.vibrate(Math.round(Number(ms)||10));return true;}"
+            + "catch(e){return false;}};}catch(e){}"
+            + "var VOICES={a9:'https://cdn.aladhan.com/audio/adhans/a9.mp3',"
+            + "a1:'https://cdn.aladhan.com/audio/adhans/a1.mp3',"
+            + "a2:'https://cdn.aladhan.com/audio/adhans/a2.mp3',"
+            + "a3:'https://cdn.aladhan.com/audio/adhans/a3.mp3',"
+            + "a4:'https://cdn.aladhan.com/audio/adhans/a4.mp3'};"
+            + "function sync(){try{"
+            + "var cfg={};try{cfg=JSON.parse(localStorage.getItem('azkar_adhan')||'{}');}catch(e){}"
+            + "if(!cfg||!cfg.enabled){AndroidBridge.scheduleAdhan('[]');return;}"
+            + "if(typeof window.PrayerSchedule!=='function')return;"
+            + "var rows=window.PrayerSchedule()||[];var now=Date.now();var out=[];"
+            + "rows.forEach(function(p){if(!p||!p.key||typeof p.epoch!=='number')return;"
+            + "var per=(cfg.perPrayer&&cfg.perPrayer[p.key])||{};"
+            + "if(per.enabled===false)return;"
+            + "var sound=(per.sound&&per.sound!=='default')?per.sound:(cfg.sound||'a9');"
+            + "var pre=(per.pre!==undefined&&per.pre!=='default')?Number(per.pre)"
+            + ":Number(cfg.pre===undefined?15:cfg.pre);"
+            + "if(p.epoch>now)out.push({at:p.epoch,kind:'adhan',"
+            + "title:'حان وقت صلاة '+(p.name||''),"
+            + "body:'الله أكبر، الله أكبر — حان الآن وقت صلاة '+(p.name||''),"
+            + "url:VOICES[sound]||VOICES.a9});"
+            + "if(pre>0&&p.epoch-pre*60000>now)out.push({at:p.epoch-pre*60000,kind:'pre',"
+            + "title:'تنبيه قبل الصلاة',"
+            + "body:'بقي نحو '+pre+' دقيقة على صلاة '+(p.name||''),url:''});});"
+            + "AndroidBridge.scheduleAdhan(JSON.stringify(out));"
+            + "}catch(e){}}"
+            + "setTimeout(sync,4000);setInterval(sync,60000);"
+            + "document.addEventListener('visibilitychange',function(){"
+            + "if(!document.hidden)setTimeout(sync,500);});"
+            + "})();";
+        view.evaluateJavascript(js, null);
+    }
+
+    private class Chrome extends WebChromeClient {
+        @Override
+        public void onGeolocationPermissionsShowPrompt(
+                String origin, GeolocationPermissions.Callback callback) {
+            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                            == PackageManager.PERMISSION_GRANTED
+                    || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                            == PackageManager.PERMISSION_GRANTED) {
+                callback.invoke(origin, true, false);
+                return;
+            }
+            geoCallback = callback;
+            geoOrigin = origin;
+            requestPermissions(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
+        }
+
+        @Override
+        public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                         FileChooserParams params) {
+            if (fileCallback != null) fileCallback.onReceiveValue(null);
+            fileCallback = callback;
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("image/*");
+            try {
+                startActivityForResult(
+                        Intent.createChooser(intent, "اختر صورة"), REQ_FILE);
+                return true;
+            } catch (Exception e) {
+                fileCallback = null;
+                return false;
+            }
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                           int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        boolean granted = grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        if (requestCode == REQ_LOCATION && geoCallback != null) {
+            geoCallback.invoke(geoOrigin, granted, false);
+            geoCallback = null;
+            geoOrigin = null;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_FILE && fileCallback != null) {
+            Uri[] result = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                result = new Uri[]{data.getData()};
+            }
+            fileCallback.onReceiveValue(result);
+            fileCallback = null;
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            // تصغير لا إغلاق: الصوت يكمل في الخلفية، والإغلاق الكامل من
+            // قائمة التطبيقات الحديثة يعيد شاشة البداية عند الفتح التالي.
+            moveTaskToBack(true);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.onResume();
+            injectBridgeShim(webView);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        // لا نوقف WebView: التلاوة والأذان يكملان عند التصغير حيث يسمح النظام
+        super.onPause();
+    }
+}

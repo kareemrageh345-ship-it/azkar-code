@@ -21,3 +21,14 @@ Thumbs.db
 
 # نسخ احتياطية شخصية من بيانات المستخدم
 azkar-backup-*.json
+
+# أندرويد: مفتاح التوقيع وناتج البناء لا يُرفعان أبدًا
+android-app/keystore/
+android-app/build/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# أصول الويب داخل التطبيق تُزامن من ../web وقت البناء
+android-app/app/src/main/assets/web/
