@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="css/features/features-e.css">
 <link rel="stylesheet" href="css/features/features-f.css">
 <link rel="stylesheet" href="css/features/features-g.css">
+<link rel="stylesheet" href="css/features/features-h.css">
 <script src="js/profile/profile-boot.js"></script>
 </head>
 <body>
@@ -37,12 +38,17 @@
     <span id="profileChipAvatar" class="profile-avatar"></span>
     <span id="profileChipName" class="profile-chip-name"></span>
   </button>
+  <button id="topSearchBtn" class="top-search-btn" aria-label="بحث سريع في التطبيق" title="بحث">🔍</button>
   <div class="header-btns">
     <button id="fontDown" title="تصغير الخط">A−</button>
     <button id="fontUp" title="تكبير الخط">A+</button>
     <button id="darkBtn">🌙 الوضع الليلي</button>
   </div>
 </header>
+<div id="topSearchPanel" class="top-search-panel card" hidden>
+  <input id="topSearchInput" type="search" placeholder="ابحث في التطبيق… مثال: صباح" aria-label="بحث سريع في التطبيق">
+  <div id="topSearchResults" role="listbox" aria-label="نتائج البحث"></div>
+</div>
 
 <nav id="tabs" aria-label="الأقسام"></nav>
 
@@ -511,8 +517,64 @@
       </p>
     </div>
   </section>
+
+  <!-- صفحة الصلاة: المؤقت فوق، وبطاقات المواقيت والأذان والقبلة والمتابعات تحت -->
+  <section id="view-prayerpage" class="view">
+    <div class="card prayer-hero">
+      <p id="prayerPagePlace" class="muted small"></p>
+      <h2 id="prayerPageNextName" class="home-next-name">جارٍ جلب المواقيت…</h2>
+      <p id="prayerPageNextTime" class="home-next-time"></p>
+      <p id="prayerPageCountdown" class="home-countdown" role="status"></p>
+    </div>
+  </section>
+
+  <!-- صفحة أنت: الصورة والاسم ولوحة البيانات والإعدادات -->
+  <section id="view-you" class="view">
+    <div class="card">
+      <div class="you-head">
+        <span id="youAvatar" class="you-avatar"></span>
+        <div>
+          <p id="youName" class="you-name"></p>
+          <button id="youEditBtn">✏️ تغيير الاسم والصورة</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>📊 بياناتي اليوم</h2>
+      <p id="youTodayPrayers" class="muted"></p>
+      <div id="youStatsDay" class="you-stats"></div>
+      <h3>هذا الشهر</h3>
+      <div id="youStatsMonth" class="you-stats"></div>
+      <h3>هذه السنة</h3>
+      <div id="youStatsYear" class="you-stats"></div>
+      <div class="row"><button id="youResetStatsBtn">↺ تصفير الإحصائيات من الأول</button></div>
+      <p id="youResetStatsMsg" class="muted small" role="status"></p>
+    </div>
+    <div class="card">
+      <button id="youSettingsBtn" class="settings-entry"><span>⚙️ الإعدادات</span><span>‹</span></button>
+      <p class="muted small">السمات والاسم والصورة واللغة وتوفير الطاقة وكل المزيد.</p>
+    </div>
+  </section>
+
+  <!-- صفحة الإعدادات: السمات والاسم واللغة وتوفير الطاقة والمزيد كله -->
+  <section id="view-settings" class="view">
+    <div class="card">
+      <h2>⚙️ الإعدادات</h2>
+      <div class="row"><button id="settingsEditProfileBtn">✏️ تغيير الاسم والصورة</button></div>
+    </div>
+    <div id="settingsThemesHost"></div>
+    <div id="settingsMoreHost"></div>
+  </section>
 </main>
 
+
+<!-- لوحة التحكم السفلية: الرئيسية والصلاة وأنت، واللمعة على المفتوح حاليًا -->
+<nav id="bottomNav" class="bottom-nav" aria-label="لوحة التحكم">
+  <span id="bottomNavGloss" class="bottom-nav-gloss" aria-hidden="true"></span>
+  <button type="button" data-page="home"><span class="bn-icon">🏠</span><span>الرئيسية</span></button>
+  <button type="button" data-page="prayerpage"><span class="bn-icon">🕌</span><span>الصلاة</span></button>
+  <button type="button" data-page="you"><span class="bn-icon bn-avatar" id="bottomNavAvatar">👤</span><span>أنت</span></button>
+</nav>
 <div id="toast" role="status"></div>
 <!-- رسالة خطأ بسيطة عند أي عطل غير متوقع، بلا تفاصيل تقنية -->
 <p id="securityStatus" class="muted small center" role="alert" hidden></p>
@@ -576,6 +638,13 @@
 <script src="js/ui/i18n-sync-phrases.js"></script>
 <script src="js/ui/i18n.js"></script>
 <script src="js/profile/profile.js"></script>
+<script src="js/pages/stats-log.js"></script>
+<script src="js/pages/home-page.js"></script>
+<script src="js/pages/prayer-page.js"></script>
+<script src="js/pages/you-page.js"></script>
+<script src="js/pages/settings-page.js"></script>
+<script src="js/pages/bottom-nav.js"></script>
+<script src="js/pages/pages-init.js"></script>
 
 <!-- بوابة الموقع أولًا في أول فتح: الموقع ثم التسجيل ثم الرئيسية -->
 <section id="locGate" class="profile-page loc-gate" hidden aria-label="تحديد الموقع">

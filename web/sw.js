@@ -9,7 +9,7 @@
 // كاش المتصفح العادي والتخزين المحلي كما كان.
 "use strict";
 
-var VERSION = "v14";
+var VERSION = "v15";
 var SHELL_CACHE = "azkar-shell-" + VERSION;
 // كل ملفات البرنامج: الصفحة والتنسيقات والسكربتات (البيانات المدمجة داخلها)
 var ASSETS = [
@@ -19,7 +19,7 @@ var ASSETS = [
   "css/features/features-a.css", "css/features/features-b.css",
   "css/features/features-c.css", "css/features/features-d.css",
   "css/features/features-e.css", "css/features/features-f.css",
-  "css/features/features-g.css",
+  "css/features/features-g.css", "css/features/features-h.css",
   "js/security/input-guard.js",
   "js/azkar/azkar-data.js", "js/azkar/extra-azkar-data.js",
   "js/quran/surahs-data.js", "js/core/audio.js",
@@ -47,7 +47,10 @@ var ASSETS = [
   "js/ui/router.js", "js/core/app.js", "js/ui/themes.js",
   "js/ui/i18n-translations.js", "js/ui/i18n-new-phrases.js",
   "js/ui/i18n-plus-phrases.js", "js/ui/i18n-sync-phrases.js",
-  "js/ui/i18n.js", "js/profile/profile-boot.js", "js/profile/profile.js"
+  "js/ui/i18n.js", "js/profile/profile-boot.js", "js/profile/profile.js",
+  "js/pages/stats-log.js", "js/pages/home-page.js", "js/pages/prayer-page.js",
+  "js/pages/you-page.js", "js/pages/settings-page.js", "js/pages/bottom-nav.js",
+  "js/pages/pages-init.js"
 ];
 
 self.addEventListener("install", function (event) {

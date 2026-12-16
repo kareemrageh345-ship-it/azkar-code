@@ -1,0 +1,83 @@
+// لوحة التحكم السفلية الثابتة، مثل التطبيقات الكبيرة: ثلاثة أزرار فقط.
+// «الرئيسية» الصفحة الحالية كما هي، «الصلاة» كل ما يخص الصلاة،
+// و«أنت» بصورة المستخدم الصغيرة وتحتها كلمة أنت.
+// كل زر يفتح صفحته المستقلة، واللوحة تختفي أثناء بوابتي الموقع والتسجيل.
+window.BottomNav = (function () {
+  "use strict";
+  var PAGES = ["home", "prayerpage", "you"];
+
+  function profile() {
+    try {
+      var p = JSON.parse(localStorage.getItem("azkar_profile_v1") || "null");
+      return p && typeof p === "object" ? p : null;
+    } catch (e) { return null; }
+  }
+
+  function paintAvatar() {
+    var slot = document.getElementById("bottomNavAvatar");
+    if (!slot) return;
+    var p = profile();
+    slot.textContent = "";
+    if (p && p.photo && String(p.photo).indexOf("data:image/") === 0) {
+      var img = document.createElement("img");
+      img.src = p.photo; img.alt = "";
+      slot.appendChild(img);
+    } else {
+      slot.textContent = p && p.firstName ? p.firstName.charAt(0) : "👤";
+    }
+  }
+
+  function currentPage() {
+    for (var i = 0; i < PAGES.length; i++) {
+      var node = document.getElementById("view-" + PAGES[i]);
+      if (node && node.classList.contains("show")) return PAGES[i];
+    }
+    var settings = document.getElementById("view-settings");
+    if (settings && settings.classList.contains("show")) return "you";
+    return "";
+  }
+
+  function paint() {
+    var nav = document.getElementById("bottomNav");
+    if (!nav) return;
+    // أثناء بوابة الموقع أو صفحة التسجيل لا لوحة تحت، فالصفحة الأولى وحدها.
+    var locGate = document.getElementById("locGate");
+    var profileGate = document.querySelector(".profile-gate:not([hidden])");
+    nav.hidden = !!((locGate && !locGate.hidden) || profileGate);
+    var current = currentPage();
+    var gloss = document.getElementById("bottomNavGloss");
+    nav.querySelectorAll("button[data-page]").forEach(function (btn) {
+      var on = btn.getAttribute("data-page") === current;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-current", on ? "page" : "false");
+      // اللمعة تنزلق لمكان الزر المفتوح بعرضه نفسه، بحركة ناعمة واحدة.
+      if (on && gloss) {
+        gloss.style.left = btn.offsetLeft + "px";
+        gloss.style.width = btn.offsetWidth + "px";
+        gloss.style.opacity = "1";
+      }
+    });
+    if (!current && gloss) gloss.style.opacity = "0";
+    paintAvatar();
+  }
+
+  function go(page) {
+    if (window.AzkarApp) window.AzkarApp.show(page);
+    if (page === "you" && window.YouPage) window.YouPage.paint();
+    if (page === "prayerpage" && window.PrayerPage) window.PrayerPage.paintTimer();
+    setTimeout(paint, 60);
+  }
+
+  function init() {
+    var nav = document.getElementById("bottomNav");
+    if (!nav) return;
+    nav.querySelectorAll("button[data-page]").forEach(function (btn) {
+      btn.addEventListener("click", function () { go(btn.getAttribute("data-page")); });
+    });
+    paint();
+    setInterval(paint, 1200);
+    window.addEventListener("resize", paint);
+  }
+
+  return { init: init, go: go, paint: paint };
+})();
