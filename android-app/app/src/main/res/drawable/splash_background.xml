@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- وجه فتح واحد: نفس شاشة بداية المساحة (أيقونة واسم وجملة وخط ذهبي)
+     من أول إطار أندرويد حتى شاشة الصفحة، بلا وجهين مختلفين. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/emerald_dark" />
-    <item
-        android:width="168dp"
-        android:height="168dp"
-        android:gravity="center">
-        <bitmap android:src="@drawable/splash_icon" android:gravity="fill" />
+    <item>
+        <bitmap android:src="@drawable/splash_full" android:gravity="fill" />
     </item>
 </layer-list>

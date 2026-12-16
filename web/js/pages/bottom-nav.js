@@ -47,7 +47,7 @@ window.BottomNav = (function () {
     if (!nav) return;
     // أثناء بوابة الموقع أو صفحة التسجيل لا لوحة تحت، فالصفحة الأولى وحدها.
     var locGate = document.getElementById("locGate");
-    var profileGate = document.querySelector(".profile-gate:not([hidden])");
+    var profileGate = document.querySelector(".profile-page:not([hidden])");
     nav.hidden = !!((locGate && !locGate.hidden) || profileGate);
     var current = currentPage();
     var gloss = document.getElementById("bottomNavGloss");
@@ -57,13 +57,11 @@ window.BottomNav = (function () {
       btn.setAttribute("aria-current", on ? "page" : "false");
       // اللمعة تنزلق لمكان الزر المفتوح بعرضه نفسه، بحركة ناعمة واحدة.
       if (on && gloss) {
-        // القياس مرة واحدة لكل عرض شاشة، وبعدها transform فقط
-        var key = window.innerWidth + ":" + current;
-        // لا قياس واللوحة مخفية أثناء البوابات حتى لا تتخزن لمعة بعرض صفر
+        // قياس حي كل رسم: التخزين كان يثبّت لمعة بعرض أو موضع قديم
+        // بعد البوابات أو تحميل الخطوط فتختفي من أول فتح.
         if (!btn.offsetWidth) { gloss.style.opacity = "0"; return; }
-        if (!glossGeom[key] || !glossGeom[key].w) glossGeom[key] = { w: btn.offsetWidth, x: btn.offsetLeft };
-        gloss.style.width = glossGeom[key].w + "px";
-        gloss.style.transform = "translateX(" + glossGeom[key].x + "px)";
+        gloss.style.width = btn.offsetWidth + "px";
+        gloss.style.transform = "translateX(" + btn.offsetLeft + "px)";
         gloss.style.opacity = "1";
       }
     });
@@ -97,9 +95,13 @@ window.BottomNav = (function () {
     });
     var gate = document.getElementById("locGate");
     if (gate) obs.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
-    var profileGate = document.querySelector(".profile-gate");
+    var profileGate = document.querySelector(".profile-page");
     if (profileGate) obs.observe(profileGate, { attributes: true, attributeFilter: ["hidden"] });
+    // بوابتا أول فتح تفتحان وتغلقان بكلاسات على html: نرسم اللمعة بعدها
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("resize", function () { glossGeom = {}; paint(); });
+    window.addEventListener("load", function () { requestAnimationFrame(paint); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { paint(); });
   }
 
   return { init: init, go: go, paint: paint };

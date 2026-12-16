@@ -195,3 +195,41 @@ nav#tabs .tab-icon.extra-tab{display:none}
 .zikr-arrow{direction:ltr;top:auto;bottom:0;transform:none}
 .zikr-arrow:active{transform:scale(.92)}
 .zikr-stage{padding-bottom:52px}
+
+/* مطابقة نهائية مع المساحة 2026-12-17: خطوطها نفسها مضمّنة،
+   شاشة فتح واحدة، ولوحة سفلية بمقاسات المساحة حرفيًا. */
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("../../fonts/IBMPlexSansArabic-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("../../fonts/IBMPlexSansArabic-Medium.ttf") format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("../../fonts/IBMPlexSansArabic-SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("../../fonts/IBMPlexSansArabic-Bold.ttf") format("truetype");font-weight:700 900;font-display:swap}
+@font-face{font-family:"Amiri";src:url("../../fonts/Amiri-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Amiri";src:url("../../fonts/Amiri-Bold.ttf") format("truetype");font-weight:700 900;font-display:swap}
+body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+button,input,select,textarea{font-family:inherit}
+.zikr,.daily-card .zikr,#dailyZikrText{font-family:"Amiri","Traditional Arabic",serif}
+.splash-name{font-family:"Amiri","Traditional Arabic",serif}
+/* شاشة البداية تسبق بوابتي الموقع والتسجيل دائمًا: خصوصية أعلى من قاعدة
+   إخفاء كل شيء أثناء البوابة، فلا يظهر وجه فتح مختلف أول مرة. */
+html.loc-required body>#splashPage:not(#locGate):not(#msgBox),
+html.profile-required body>#splashPage:not(#profilePage):not(#msgBox){
+  display:flex!important;z-index:3000}
+html.loc-required body>#splashPage.splash-leaving:not(#locGate):not(#msgBox),
+html.profile-required body>#splashPage.splash-leaving:not(#profilePage):not(#msgBox){
+  opacity:0;visibility:hidden;pointer-events:none}
+/* اللوحة السفلية بمقاسات المساحة: عرض min(560px,100%-20px)، زجاج blur(14px)،
+   أزرار 58px وأيقونات SVG ‏24px، ولمعة منزلقة بعرض الزر. */
+.bottom-nav{inset-inline:10px;max-width:560px;padding:6px;
+  -webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35)}
+.bottom-nav button{min-height:58px;padding:6px 4px 5px;font-size:.8rem}
+.bottom-nav button .bn-icon{height:28px}
+.bottom-nav button .bn-icon svg{width:24px;height:24px}
+.bottom-nav .bn-avatar{width:28px;height:28px}
+.bottom-nav .bn-avatar svg{width:24px;height:24px}
+.bottom-nav-gloss{top:6px;bottom:6px;z-index:0}
+/* شبكة الأقسام: تسميات أقصر سطرًا حتى لا تتفاوت ارتفاعات الصفوف */
+nav#tabs .tab-icon-label{font-size:.64rem;line-height:1.3}
+nav#tabs .tab-icon-glyph svg{width:23px;height:23px}
+/* بطاقة الصلاة التالية: الاسم والوقت في عمود واحد متوازن بلا تزاحم */
+.prayer-next-row,.home-next-row{flex-direction:column;align-items:flex-start;gap:2px}
+.prayer-hero .home-next-name,.home-next-name{font-size:2.2rem;line-height:1.35}
+.prayer-hero .home-next-time,.home-next-time{font-size:1.55rem;line-height:1.6}
