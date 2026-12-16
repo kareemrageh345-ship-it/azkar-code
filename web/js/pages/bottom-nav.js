@@ -13,10 +13,14 @@ window.BottomNav = (function () {
     } catch (e) { return null; }
   }
 
+  var avatarSig = null;
   function paintAvatar() {
     var slot = document.getElementById("bottomNavAvatar");
     if (!slot) return;
     var p = profile();
+    var sig = p ? (p.photo || "") + "|" + (p.firstName || "") : "";
+    if (sig === avatarSig) return; // لا إعادة إنشاء صورة بلا تغيير
+    avatarSig = sig;
     slot.textContent = "";
     if (p && p.photo && String(p.photo).indexOf("data:image/") === 0) {
       var img = document.createElement("img");
@@ -52,8 +56,9 @@ window.BottomNav = (function () {
       btn.setAttribute("aria-current", on ? "page" : "false");
       // اللمعة تنزلق لمكان الزر المفتوح بعرضه نفسه، بحركة ناعمة واحدة.
       if (on && gloss) {
-        gloss.style.left = btn.offsetLeft + "px";
+        // transform فقط: لا إعادة تخطيط في كل إطار من الحركة
         gloss.style.width = btn.offsetWidth + "px";
+        gloss.style.transform = "translateX(" + btn.offsetLeft + "px)";
         gloss.style.opacity = "1";
       }
     });
@@ -65,7 +70,7 @@ window.BottomNav = (function () {
     if (window.AzkarApp) window.AzkarApp.show(page);
     if (page === "you" && window.YouPage) window.YouPage.paint();
     if (page === "prayerpage" && window.PrayerPage) window.PrayerPage.paintTimer();
-    setTimeout(paint, 60);
+    requestAnimationFrame(paint);
   }
 
   function init() {
@@ -75,7 +80,18 @@ window.BottomNav = (function () {
       btn.addEventListener("click", function () { go(btn.getAttribute("data-page")); });
     });
     paint();
-    setInterval(paint, 1200);
+    // بلا مؤقت دوري: نرسم عند تغير الصفحة الظاهرة فقط، مجمعًا في إطار واحد.
+    var queued = false;
+    var obs = new MutationObserver(function () {
+      if (queued) return; queued = true;
+      requestAnimationFrame(function () { queued = false; paint(); });
+    });
+    PAGES.concat(["settings"]).forEach(function (id) {
+      var node = document.getElementById("view-" + id);
+      if (node) obs.observe(node, { attributes: true, attributeFilter: ["class"] });
+    });
+    var gate = document.getElementById("locGate");
+    if (gate) obs.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
     window.addEventListener("resize", paint);
   }
 

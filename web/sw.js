@@ -9,7 +9,7 @@
 // كاش المتصفح العادي والتخزين المحلي كما كان.
 "use strict";
 
-var VERSION = "v15";
+var VERSION = "v16";
 var SHELL_CACHE = "azkar-shell-" + VERSION;
 // كل ملفات البرنامج: الصفحة والتنسيقات والسكربتات (البيانات المدمجة داخلها)
 var ASSETS = [

@@ -17,13 +17,15 @@ window.YouPage = (function () {
     var avatar = document.getElementById("youAvatar");
     var name = document.getElementById("youName");
     if (!avatar || !name) return;
-    avatar.textContent = "";
+    var sig = p ? (p.photo || "") + "|" + (p.firstName || "") + "|" + (p.lastName || "") : "";
+    if (sig !== paintProfile._sig) { paintProfile._sig = sig; avatar.textContent = "";
     if (p && p.photo && String(p.photo).indexOf("data:image/") === 0) {
       var img = document.createElement("img");
       img.src = p.photo; img.alt = "";
       avatar.appendChild(img);
     } else {
       avatar.textContent = p && p.firstName ? p.firstName.charAt(0) : "؟";
+    }
     }
     name.textContent = p && p.firstName
       ? p.firstName + (p.lastName ? " " + p.lastName : "") : "سجّل بياناتك";
@@ -64,9 +66,10 @@ window.YouPage = (function () {
 
   function init() {
     paint();
-    document.addEventListener("azkar:activity", paintStats);
-    // الصورة والاسم قد يتغيران من صفحة التعديل، فنعيد الرسم عند العودة.
-    setInterval(paintProfile, 3000);
+    document.addEventListener("azkar:activity", function () {
+      var view = document.getElementById("view-you");
+      if (view && view.classList.contains("show")) paintStats();
+    });
 
     var settingsBtn = document.getElementById("youSettingsBtn");
     if (settingsBtn) settingsBtn.addEventListener("click", function () {

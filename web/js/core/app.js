@@ -252,16 +252,20 @@ window.AzkarApp = (function () {
       var node = el["view-" + x];
       var on = x === v;
       if (on && !node.classList.contains("show")) {
-        node.classList.add("show");
-        // إعادة تشغيل حركة الدخول بسلاسة
-        node.classList.remove("enter"); void node.offsetWidth; node.classList.add("enter");
+        node.classList.add("show", "enter");
       } else if (!on) node.classList.remove("show", "enter");
     });
   }
   var lazyDone = {};
-  // تحميل كسول: الأقسام الجديدة تُهيأ أول مرة تُفتح فقط حتى تبقى الرئيسية خفيفة.
+  // تحميل كسول مؤجل: التهيئة الثقيلة لا تحدث في إطار الضغطة نفسه حتى لا
+  // يتجمد التنقل، بل بعد رسم الصفحة وفي وقت خامل على دفعات صغيرة.
   function initLazy(v) {
     if (lazyDone[v]) return; lazyDone[v] = true;
+    var run = function () { initLazyNow(v); };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 800 });
+    else setTimeout(run, 60);
+  }
+  function initLazyNow(v) {
     if (v === "worship") {
       if (window.DailyWird) window.DailyWird.init("dailyWirdBox");
       if (window.FastingTracker) window.FastingTracker.init("fastingBox");
@@ -300,7 +304,7 @@ window.AzkarApp = (function () {
       if (window.AzkarBackup) window.AzkarBackup.init("backupBox");
       if (window.PowerSaver) window.PowerSaver.init("powerSaverBox");
     }
-    if (window.I18n) window.I18n.applyAll();
+    if (window.I18n && window.I18n.current !== "ar") window.I18n.applyAll();
   }
   // عرض صفحة بلا دفع جديد في المكدس (يستخدمه الرجوع أيضًا)
   function applyShow(v, direction) {

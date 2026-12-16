@@ -38,7 +38,10 @@ window.PrayerPage = (function () {
      "prayerTrackerBox", "monthlyPrayerBox", "ramadanBox", "qadaBox"]
       .forEach(function (id) { moveCard(id, host); });
     paintTimer();
-    setInterval(paintTimer, 1000);
+    setInterval(function () {
+      var view = document.getElementById("view-prayerpage");
+      if (!document.hidden && view && view.classList.contains("show")) paintTimer();
+    }, 1000);
     document.addEventListener("azkar:place-changed", paintTimer);
   }
 
