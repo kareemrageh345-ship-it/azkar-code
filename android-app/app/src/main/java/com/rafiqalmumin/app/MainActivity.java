@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
     private String geoOrigin;
     private ValueCallback<Uri[]> fileCallback;
     private boolean exactAlarmPrompted;
+    private boolean swCleanupReloaded;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -165,6 +166,16 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
         }
 
+        /** بعد إلغاء عامل خدمة قديم: إعادة تحميل واحدة فقط في العملية. */
+        @JavascriptInterface
+        public void swCleanedReload() {
+            runOnUiThread(new Runnable() { public void run() {
+                if (swCleanupReloaded || webView == null) return;
+                swCleanupReloaded = true;
+                webView.loadUrl(START_URL);
+            } });
+        }
+
         @JavascriptInterface
         public void scheduleAdhan(final String json) {
             AlarmScheduler.saveAndSchedule(MainActivity.this, json);
@@ -199,30 +210,25 @@ public class MainActivity extends Activity {
             if (uri == null || !HOST.equals(uri.getHost())) return null;
             String path = uri.getPath();
             if (path == null || path.equals("/")) path = "/index.html";
-            // لا Service Worker داخل التطبيق: الأصول محلية أصلًا، ومنعها يضمن
-            // أن أي تحديث قادم للملف لا يعلق على نسخة مخزنة قديمة.
+            // فك ترميز المسار (مسافات/عربي) ومنع الخروج من مجلد الأصول
+            path = Uri.decode(path);
+            if (path.contains("..")) path = "/index.html";
+            // لا Service Worker داخل التطبيق أبدًا: أي طلب sw.js يرد
+            // بسكربت فارغ لا يفعل شيئًا، فلا عامل يسيطر ولا حلقة تحميل.
+            // إلغاء العامل القديم يتم من الجسر الأصيل في injectBridgeShim.
             if (path.equals("/sw.js")) {
-                // عامل إلغاء: يلغي أي عامل خدمة قديم كان يكسر تحميل
-                // CSS والصور، ويمسح كاشه، ويعيد تحميل الصفحة نظيفة.
-                return response("application/javascript",
-                        "self.addEventListener('install',function(e){"
-                        + "self.skipWaiting();});"
-                        + "self.addEventListener('activate',function(e){"
-                        + "e.waitUntil((async function(){"
-                        + "try{var ks=await caches.keys();"
-                        + "await Promise.all(ks.map(function(k){"
-                        + "return caches.delete(k);}));}catch(err){}"
-                        + "try{await self.registration.unregister();}catch(err){}"
-                        + "try{var cs=await self.clients.matchAll("
-                        + "{type:'window'});"
-                        + "cs.forEach(function(c){c.navigate(c.url);});}"
-                        + "catch(err){}})());});\n");
+                return response("application/javascript", "/* no service worker in app */\n");
             }
             try {
                 InputStream in = getAssets().open("web" + path);
                 Map<String, String> headers = new HashMap<>();
                 headers.put("Cache-Control", "no-store");
-                return new WebResourceResponse(mime(path), "UTF-8", 200,
+                String type = mime(path);
+                // الترميز للنصوص فقط؛ الثنائيات (صور) بلا charset
+                String charset = (type.startsWith("text/")
+                        || type.contains("javascript") || type.contains("json")
+                        || type.contains("svg")) ? "UTF-8" : null;
+                return new WebResourceResponse(type, charset, 200,
                         "OK", headers, in);
             } catch (Exception e) {
                 return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
@@ -287,6 +293,25 @@ public class MainActivity extends Activity {
     private void injectBridgeShim(WebView view) {
         String js = "(function(){"
             + "if(window.__rafiqNative)return;window.__rafiqNative=true;"
+            // إلغاء أي عامل خدمة قديم يسيطر على الصفحة ويحجب CSS/الصور
+            // عن اعتراض الأصول، ثم إعادة تحميل واحدة محروسة أصيلًا.
+            // يعمل هذا حتى لو فشل تحميل سكربتات الصفحة نفسها، لأن
+            // evaluateJavascript ينفذ من الأصيل مباشرة.
+            + "try{if('serviceWorker' in navigator){"
+            + "var hadController=!!navigator.serviceWorker.controller;"
+            + "navigator.serviceWorker.getRegistrations().then(function(regs){"
+            + "if(!regs.length&&!hadController)return;"
+            + "return Promise.all(regs.map(function(r){return r.unregister();}))"
+            + ".then(function(){try{return caches.keys().then(function(ks){"
+            + "return Promise.all(ks.filter(function(k){"
+            + "return k.indexOf('azkar-shell-')===0;})"
+            + ".map(function(k){return caches.delete(k);}));});}catch(e){}})"
+            + ".then(function(){try{AndroidBridge.swCleanedReload();}catch(e){}});"
+            + "}).catch(function(){});}}catch(e){}"
+            // شبكة أمان: شاشة البداية تنسحب حتمًا بعد 4.5 ثانية حتى لو
+            // تعطل أي سكربت، فلا شاشة خضراء فارغة أبدًا.
+            + "setTimeout(function(){try{var sp=document.getElementById('splashPage');"
+            + "if(sp&&sp.parentNode)sp.parentNode.removeChild(sp);}catch(e){}},4500);"
             + "try{Object.defineProperty(window,'Notification',{configurable:true,value:"
             + "function(t,o){try{AndroidBridge.notify(String(t||'رفيق المؤمن'),"
             + "String((o&&o.body)||''));}catch(e){}}});"

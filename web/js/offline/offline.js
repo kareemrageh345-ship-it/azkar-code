@@ -237,10 +237,15 @@
     if (nativeApp) {
       swState.supported = false;
       try {
-        if ("serviceWorker" in navigator) {
-          // داخل التطبيق يُقدَّم sw.js كعامل إلغاء: تسجيله يستبدل أي
-          // عامل قديم مكسور، فيمسح كاشه ويلغي نفسه ويعيد التحميل نظيفًا
-          navigator.serviceWorker.register("sw.js").catch(function () {});
+        if ("serviceWorker" in navigator &&
+            navigator.serviceWorker.getRegistrations) {
+          // لا تسجيل لأي عامل داخل التطبيق أبدًا: تسجيل عامل إلغاء كل
+          // فتح كان يعيد تفعيله وإعادة تحميل الصفحة في حلقة لا تنتهي،
+          // وسيطرته تحجب CSS والصور عن اعتراض الأصول الأصيل فتظهر
+          // الواجهة سوداء مكسورة. نلغي أي عامل قديم فقط، بلا تسجيل.
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            regs.forEach(function (r) { r.unregister().catch(function () {}); });
+          }).catch(function () {});
         }
         if (root.caches && root.caches.keys) {
           root.caches.keys().then(function (names) {
