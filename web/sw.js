@@ -9,7 +9,7 @@
 // كاش المتصفح العادي والتخزين المحلي كما كان.
 "use strict";
 
-var VERSION = "v24";
+var VERSION = "v25";
 var SHELL_CACHE = "azkar-shell-" + VERSION;
 // كل ملفات البرنامج: الصفحة والتنسيقات والسكربتات (البيانات المدمجة داخلها)
 var ASSETS = [
@@ -20,7 +20,7 @@ var ASSETS = [
   "css/features/features-c.css", "css/features/features-d.css",
   "css/features/features-e.css", "css/features/features-f.css",
   "css/features/features-g.css", "css/features/features-h.css",
-  "css/pages/splash-page.css",
+  "css/pages/splash-page.css", "css/pages/space-match.css",
   "js/security/input-guard.js",
   "js/azkar/azkar-data.js", "js/azkar/extra-azkar-data.js",
   "js/quran/surahs-data.js", "js/core/audio.js",

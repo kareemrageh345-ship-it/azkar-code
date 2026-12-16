@@ -28,7 +28,7 @@ window.BottomNav = (function () {
       img.src = p.photo; img.alt = "";
       slot.appendChild(img);
     } else {
-      slot.textContent = p && p.firstName ? p.firstName.charAt(0) : "👤";
+      slot.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg>';
     }
   }
 

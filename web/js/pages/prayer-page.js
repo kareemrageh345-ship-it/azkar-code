@@ -22,12 +22,22 @@ window.PrayerPage = (function () {
     var pairs = [["prayerPageNextName", "homeNextName"],
                  ["prayerPageNextTime", "homeNextTime"],
                  ["prayerPageCountdown", "homeCountdown"],
-                 ["prayerPagePlace", "homePlace"]];
+                 ["prayerPagePlace", "homePlace"],
+                 ["prayerPageHijri", "homeHijri"]];
     pairs.forEach(function (pair) {
       var target = document.getElementById(pair[0]);
       var source = document.getElementById(pair[1]);
       if (target && source) target.textContent = source.textContent;
     });
+    // مواقيت اليوم بنفس بطاقات الرئيسية، تُنسخ كما هي فلا اختلاف
+    var times = document.getElementById("prayerPageTimes");
+    var homeTimes = document.getElementById("homePrayers");
+    if (times && homeTimes && times.innerHTML !== homeTimes.innerHTML) {
+      times.innerHTML = homeTimes.innerHTML;
+    }
+    var meta = document.getElementById("prayerPageMeta");
+    var info = document.getElementById("prayerInfo");
+    if (meta && info) meta.textContent = info.textContent;
   }
 
   function init() {
@@ -37,6 +47,30 @@ window.PrayerPage = (function () {
     ["prayerInfo", "adhanEnabled", "qiblaBtn",
      "prayerTrackerBox", "monthlyPrayerBox", "ramadanBox", "qadaBox"]
       .forEach(function (id) { moveCard(id, host); });
+    var locBtn = document.getElementById("prayerPageLocBtn");
+    if (locBtn) locBtn.addEventListener("click", function () {
+      var b = document.getElementById("homeLocUpdateBtn") || document.getElementById("locBtn");
+      if (b) b.click();
+    });
+    var detailsBtn = document.getElementById("prayerPageDetailsBtn");
+    if (detailsBtn) detailsBtn.addEventListener("click", function () {
+      var card = cardOf("prayerInfo");
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    document.querySelectorAll("[data-prayer-target]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-prayer-target");
+        if (id === "mosquesBox" && window.AzkarApp) {
+          window.AzkarApp.goTo("tools", "mosquesBox", "أقرب مسجد"); return;
+        }
+        if (id === "afterPrayerBtn") {
+          var b = document.getElementById("afterPrayerBtn");
+          if (b) { b.click(); return; }
+        }
+        var card = cardOf(id);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
     paintTimer();
     setInterval(function () {
       var view = document.getElementById("view-prayerpage");

@@ -27,7 +27,7 @@ window.HomePage = (function () {
     document.querySelectorAll("#tabs button[data-tab-label]").forEach(function (btn) {
       list.push({
         label: btn.getAttribute("data-tab-label"),
-        icon: (btn.querySelector(".tab-icon-glyph") || {}).textContent || "🌿",
+        icon: "🌿",
         go: function () { btn.click(); }
       });
     });
@@ -53,6 +53,20 @@ window.HomePage = (function () {
   }
 
   function init() {
+    var seniors = document.getElementById("seniorsBtn");
+    if (seniors) seniors.addEventListener("click", function () {
+      if (window.AzkarApp) window.AzkarApp.goTo("settings", "accessibilityBox", "وضع كبار السن");
+    });
+    var net = document.getElementById("netStatus");
+    var netText = document.getElementById("netStatusText");
+    function paintNet() {
+      var on = navigator.onLine !== false;
+      if (net) net.classList.toggle("offline", !on);
+      if (netText) netText.textContent = on ? "متصل بالإنترنت" : "غير متصل — الأساسيات تعمل دون اتصال";
+    }
+    paintNet();
+    window.addEventListener("online", paintNet);
+    window.addEventListener("offline", paintNet);
     var btn = document.getElementById("topSearchBtn");
     var panel = document.getElementById("topSearchPanel");
     var input = document.getElementById("topSearchInput");

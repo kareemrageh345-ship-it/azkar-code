@@ -211,51 +211,98 @@ window.AzkarApp = (function () {
       });
     });
   }
+  // أيقونات خطية صغيرة كنسخة المساحة، بلا إيموجي في شبكة الأقسام.
+  var TAB_ICONS = {
+    home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/><path d="M9.5 19v-5h5v5"/>',
+    wake:'<path d="M4 18h16"/><path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 5V3M5.6 7.6 4.2 6.2M18.4 7.6l1.4-1.4"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+    moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>',
+    person:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/>',
+    bed:'<path d="M3 18v-8M3 14h18v4M3 16h18"/><path d="M6 14v-1.5A1.5 1.5 0 0 1 7.5 11h3A1.5 1.5 0 0 1 12 12.5V14"/>',
+    compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>',
+    heart:'<path d="M12 20.5S4 15.5 4 9.8A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z"/>',
+    rain:'<path d="M7 15a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 8 3.8 3.8 0 0 1 17.5 15Z"/><path d="M8 18l-1 2M12.5 18l-1 2M17 18l-1 2"/>',
+    shield:'<path d="M12 3 5 5.5v5c0 4.8 3 8.4 7 10 4-1.6 7-5.2 7-10v-5Z"/><path d="m9 11.5 2 2 4-4.5"/>',
+    book:'<path d="M6 3h13v18H6.5A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3Z"/><path d="M5 17.5A1.5 1.5 0 0 1 6.5 16H19"/>',
+    note:'<path d="M6 3h9l4 4v14H6Z"/><path d="M15 3v4h4M9 12h6M9 16h6"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z"/>',
+    drop:'<path d="M12 3.5s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11Z"/>',
+    cal:'<rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+    swap:'<path d="M7 4 3.5 7.5 7 11M3.5 7.5H17M17 13l3.5 3.5L17 20M20.5 16.5H7"/>',
+    bolt:'<path d="M13 2.5 4.5 13.5H11L9.5 21.5 19 10h-6.5Z"/>',
+    download:'<path d="M12 4v11M7.5 11 12 15.5 16.5 11"/><path d="M4.5 20h15"/>',
+    target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+    search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
+    pin:'<path d="M12 21s-6.5-5.4-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.3"/>',
+    sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 16.5l.8 2.2L22 19.5l-2.2.8L19 22.5l-.8-2.2L16 19.5l2.2-.8Z"/>',
+    gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+    globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9Z"/>',
+    bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+    palette:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="16" cy="10" r="1" fill="currentColor"/><path d="M12 21c4 0 8-3.4 8-8"/>',
+    save:'<path d="M5 3h11l3 3v15H5Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
+    battery:'<rect x="2.5" y="8" width="17" height="8" rx="2"/><path d="M22 11v2M6 11v2M10 11v2"/>'
+  };
+  function tabSvg(key) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (TAB_ICONS[key] || TAB_ICONS.sparkle) + "</svg>";
+  }
   function buildTabs() {
-    // [الأيقونة، الاسم، الفعل، سمة التفعيل]
-    var entries = [["🏠", "الرئيسية", function () { show("home"); }, "data-view", "home"]];
-    Object.keys(DATA).forEach(function (k) {
-      entries.push([DATA[k].icon, DATA[k].title, function () { goSection(k); }, "data-sec", k]);
-    });
-    [
-      ["📖", "المصحف", function () { show("quran"); }, "data-view", "quran"],
-      ["📚", "الأحاديث", function () { show("hadith"); }, "data-view", "hadith"],
-      ["📿", "المسبحة", function () { show("tasbeeh"); }, "data-view", "tasbeeh"],
-      ["🔄", "محوّل التاريخ", function () { goTo("tools", "dateConverterBox", "محوّل التاريخ"); }],
-      ["✨", "أسماء الله الحسنى", function () { goTo("tools", "names99Host", "أسماء الله الحسنى"); }],
-      ["💰", "حاسبة الزكاة", function () { goTo("tools", "zakatHost", "حاسبة الزكاة"); }],
-      ["🌙", "زكاة الفطر والفدية", function () { goTo("tools", "zakatFitrBox", "زكاة الفطر والفدية"); }],
-      ["🕌", "أقرب مسجد", function () { goTo("tools", "mosquesBox", "أقرب مسجد"); }],
-      ["🖼️", "بطاقة آية أو حديث", function () { goTo("tools", "shareCardBox", "بطاقة آية أو حديث"); }],
-      ["🔍", "بحث موحد", function () { goTo("library", "unifiedSearchBox", "بحث موحد"); }],
-      ["⚡", "بحث سريع", function () { goTo("library", "quickSearchBox", "بحث سريع"); }],
-      ["🔎", "البحث في القرآن الكريم", function () { goTo("library", "quranSearchBox", "البحث في القرآن الكريم"); }],
-      ["🤲", "أدعية مصنفة", function () { goTo("library", "topicDuasHost", "أدعية مصنفة"); }],
-      ["📚", "قصص الأنبياء والسيرة", function () { goTo("library", "storiesBox", "قصص الأنبياء والسيرة"); }],
-      ["🌿", "الورد اليومي", function () { goTo("worship", "dailyWirdBox", "الورد اليومي"); }],
-      ["🌕", "متتبع الصيام", function () { goTo("worship", "fastingBox", "متتبع الصيام"); }],
-      ["🧾", "قضاء الصلوات والصيام", function () { goTo("worship", "qadaBox", "قضاء الصلوات والصيام"); }],
-      ["📆", "مواقيت شهر كامل", function () { goTo("worship", "monthlyPrayerBox", "مواقيت شهر كامل"); }],
-      ["✅", "متتبع الصلوات", function () { goTo("worship", "prayerTrackerBox", "متتبع الصلوات"); }],
-      ["🌙", "إمساكية رمضان", function () { goTo("worship", "ramadanBox", "إمساكية رمضان"); }],
-      ["📅", "التقويم الهجري", function () { goTo("worship", "hijriCalendarBox", "التقويم الهجري"); }],
-      ["🔔", "التنبيهات الذكية", function () { goTo("worship", "smartAlertsBox", "التنبيهات الذكية"); }],
-      ["🧒", "الأطفال", function () { show("kids"); }, "data-view", "kids"],
-      ["🧭", "القبلة", function () { goTo("prayerpage", "qiblaBtn", "القبلة"); }],
-      ["🎨", "الثيمات", function () { goTo("settings", "themePicker", "الثيمات"); }],
-      ["🌐", "لغة الواجهة", function () { goTo("settings", "langHost", "لغة الواجهة"); }],
-      ["🔔", "مركز الإشعارات", function () { goTo("settings", "notificationCenterBox", "مركز الإشعارات"); }],
-      ["👴", "وضع كبار السن", function () { goTo("settings", "accessibilityBox", "وضع كبار السن"); }],
-      ["💾", "النسخ الاحتياطي", function () { goTo("settings", "backupBox", "النسخ الاحتياطي"); }],
-      ["🔋", "توفير الطاقة", function () { goTo("settings", "powerSaverBox", "توفير الطاقة"); }],
-      ["⚙️", "الإعدادات", function () { show("settings"); }, "data-view", "settings"]
-    ].forEach(function (e) { entries.push(e); });
+    // ترتيب وأسماء قصيرة كنسخة المساحة بالملي، ثم بقية الأقسام بعدها.
+    var sec = function (k, icon, label) {
+      return [icon, label, function () { goSection(k); }, "data-sec", k, DATA[k].title];
+    };
+    var entries = [
+      ["home", "الرئيسية", function () { show("home"); }, "data-view", "home"],
+      sec("wake", "wake", "الاستيقاظ"),
+      sec("morning", "sun", "الصباح"),
+      sec("evening", "moon", "المساء"),
+      sec("afterPrayer", "person", "بعد الصلاة"),
+      sec("sleep", "bed", "قبل النوم"),
+      sec("daily", "compass", "اليوم والليلة"),
+      sec("occasions", "heart", "المناسبات"),
+      sec("nature", "rain", "المطر والريح"),
+      sec("ruqyah", "shield", "الرقية"),
+      sec("rabbana", "book", "أدعية قرآنية"),
+      ["book", "المصحف", function () { show("quran"); }, "data-view", "quran"],
+      ["note", "الأحاديث", function () { show("hadith"); }, "data-view", "hadith"],
+      ["clock", "المسبحة", function () { show("tasbeeh"); }, "data-view", "tasbeeh"],
+      ["star", "الأطفال", function () { show("kids"); }, "data-view", "kids"],
+      ["compass", "القبلة", function () { goTo("prayerpage", "qiblaBtn", "القبلة"); }],
+      ["drop", "الورد اليومي", function () { goTo("worship", "dailyWirdBox", "الورد اليومي"); }],
+      ["moon", "متتبع الصيام", function () { goTo("worship", "fastingBox", "متتبع الصيام"); }],
+      ["cal", "مواقيت شهر كامل", function () { goTo("worship", "monthlyPrayerBox", "مواقيت شهر كامل"); }],
+      ["swap", "محوّل التاريخ", function () { goTo("tools", "dateConverterBox", "محوّل التاريخ"); }],
+      ["bolt", "بحث سريع", function () { goTo("library", "quickSearchBox", "بحث سريع"); }],
+      ["download", "تحميل النصوص دون اتصال", function () { goTo("settings", "offlineBox", "تحميل النصوص دون اتصال"); }],
+      ["sparkle", "أسماء الله الحسنى", function () { goTo("tools", "names99Host", "أسماء الله الحسنى"); }],
+      ["target", "حاسبة الزكاة", function () { goTo("tools", "zakatHost", "حاسبة الزكاة"); }],
+      ["cal", "إمساكية رمضان", function () { goTo("worship", "ramadanBox", "إمساكية رمضان"); }],
+      ["cal", "متتبع الصلوات", function () { goTo("worship", "prayerTrackerBox", "متتبع الصلوات"); }],
+      ["search", "بحث في القرآن", function () { goTo("library", "quranSearchBox", "البحث في القرآن الكريم"); }],
+      ["heart", "أدعية مصنفة بالموضوع", function () { goTo("library", "topicDuasHost", "أدعية مصنفة"); }],
+      ["pin", "أقرب مسجد", function () { goTo("tools", "mosquesBox", "أقرب مسجد"); }],
+      ["cal", "التقويم الهجري الكامل", function () { goTo("worship", "hijriCalendarBox", "التقويم الهجري"); }],
+      ["search", "بحث موحد", function () { goTo("library", "unifiedSearchBox", "بحث موحد"); }],
+      ["clock", "قضاء وصيام", function () { goTo("worship", "qadaBox", "قضاء الصلوات والصيام"); }],
+      ["book", "قصص الأنبياء والسيرة", function () { goTo("library", "storiesBox", "قصص الأنبياء والسيرة"); }],
+      ["sparkle", "المميزات", function () { show("settings"); }, "data-view", "settings"],
+      ["moon", "زكاة الفطر والفدية", function () { goTo("tools", "zakatFitrBox", "زكاة الفطر والفدية"); }],
+      ["note", "بطاقة آية أو حديث", function () { goTo("tools", "shareCardBox", "بطاقة آية أو حديث"); }],
+      ["bell", "التنبيهات الذكية", function () { goTo("worship", "smartAlertsBox", "التنبيهات الذكية"); }],
+      ["palette", "الثيمات", function () { goTo("settings", "themePicker", "الثيمات"); }],
+      ["globe", "لغة الواجهة", function () { goTo("settings", "langHost", "لغة الواجهة"); }],
+      ["bell", "مركز الإشعارات", function () { goTo("settings", "notificationCenterBox", "مركز الإشعارات"); }],
+      ["person", "وضع كبار السن", function () { goTo("settings", "accessibilityBox", "وضع كبار السن"); }],
+      ["save", "النسخ الاحتياطي", function () { goTo("settings", "backupBox", "النسخ الاحتياطي"); }],
+      ["battery", "توفير الطاقة", function () { goTo("settings", "powerSaverBox", "توفير الطاقة"); }],
+      ["gear", "الإعدادات", function () { show("settings"); }, "data-view", "settings"]
+    ];
     var frag = document.createDocumentFragment();
     entries.forEach(function (e) {
       var b = document.createElement("button");
       b.className = "tab-icon";
-      b.setAttribute("data-tab-label", e[1]); // للبحث السريع: الاسم العربي الأصلي قبل الترجمة
-      var icon = document.createElement("span"); icon.className = "tab-icon-glyph"; icon.textContent = e[0];
+      b.setAttribute("data-tab-label", e[5] || e[1]); // للبحث السريع: الاسم الكامل
+      var icon = document.createElement("span"); icon.className = "tab-icon-glyph"; icon.innerHTML = tabSvg(e[0]);
       var label = document.createElement("span"); label.className = "tab-icon-label"; label.textContent = e[1];
       b.appendChild(icon); b.appendChild(label);
       if (e[3]) b.setAttribute(e[3], e[4]);

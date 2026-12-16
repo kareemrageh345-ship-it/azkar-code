@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="css/features/features-g.css">
 <link rel="stylesheet" href="css/features/features-h.css">
 <link rel="stylesheet" href="css/pages/splash-page.css">
+<link rel="stylesheet" href="css/pages/space-match.css">
 <link rel="preload" as="image" href="icons/icon-192.png">
 <script src="js/profile/profile-boot.js"></script>
 </head>
@@ -41,22 +42,27 @@
     <img class="splash-icon" src="icons/icon-192.png" alt="" width="168" height="168" fetchpriority="high">
     <p class="splash-name">رفيق المؤمن</p>
     <p class="splash-tagline">رفيق المؤمن يأخذ بيدك إلى الجنة</p>
-    <div class="splash-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="splash-line" aria-hidden="true"></div>
   </div>
 </section>
 <script src="js/pages/splash-page.js"></script>
 <header>
-  <h1><img class="app-logo" src="icons/logo-small.svg" decoding="async" alt="" width="36" height="36"> رفيق المؤمن</h1>
-  <button id="profileChip" class="profile-chip" hidden aria-label="بياناتي">
-    <span id="profileChipAvatar" class="profile-avatar"></span>
-    <span id="profileChipName" class="profile-chip-name"></span>
-  </button>
-  <button id="topSearchBtn" class="top-search-btn" aria-label="بحث سريع في التطبيق" title="بحث">🔍</button>
-  <div class="header-btns">
-    <button id="fontDown" title="تصغير الخط">A−</button>
-    <button id="fontUp" title="تكبير الخط">A+</button>
-    <button id="darkBtn">🌙 الوضع الليلي</button>
+  <div class="header-top">
+    <button id="profileChip" class="profile-chip" hidden aria-label="بياناتي">
+      <span id="profileChipAvatar" class="profile-avatar"></span>
+      <span id="profileChipName" class="profile-chip-name"></span>
+    </button>
+    <img class="app-logo" src="icons/icon-192.png" decoding="async" alt="" width="54" height="54">
+    <button id="topSearchBtn" class="top-search-btn" aria-label="بحث سريع في التطبيق" title="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
   </div>
+  <h1>رفيق المؤمن</h1>
+  <div class="header-btns">
+    <button id="darkBtn">الوضع الليلي <span aria-hidden="true">☾</span></button>
+    <button id="fontUp" title="تكبير الخط">A+</button>
+    <button id="fontDown" title="تصغير الخط">A−</button>
+    <button id="seniorsBtn" type="button">كبار السن <span aria-hidden="true">👓</span></button>
+  </div>
+  <p id="netStatus" class="net-status" role="status"><span class="net-dot"></span><span id="netStatusText">متصل بالإنترنت</span></p>
 </header>
 <div id="topSearchPanel" class="top-search-panel card" hidden>
   <input id="topSearchInput" type="search" placeholder="ابحث في التطبيق… مثال: صباح" aria-label="بحث سريع في التطبيق">
@@ -64,29 +70,6 @@
 </div>
 
 <nav id="tabs" aria-label="الأقسام"></nav>
-
-<section class="card daily-card" id="dailyZikrCard">
-  <h2>✨ ذكر اليوم</h2>
-  <p id="dailyZikrText" class="zikr"></p>
-  <p id="dailyZikrSource" class="source"></p>
-  <p id="hijriDate" class="muted center"></p>
-  <p id="ramadanCountdown" class="muted center"></p>
-  <div id="seasonBox"></div>
-  <div class="row">
-    <button id="dailyShareBtn">مشاركة واتساب</button>
-    <button id="dailyImageBtn">🖼️ صورة للذكر</button>
-  </div>
-</section>
-
-<section class="stats card">
-  <div><b id="streak">0</b><span>أيام متتالية 🔥</span></div>
-  <div><b id="todayPct">0%</b><span id="todayCount">0 / 0 ذكرًا اليوم</span></div>
-  <!-- إعادة تعيين الإحصائيات: بداية جديدة لمن انتكس ورجع، بلا مساس بالمفضلة أو الإعدادات -->
-  <div class="stats-reset">
-    <button id="resetStatsBtn">↺ إعادة تعيين للصفر</button>
-    <p id="resetStatsMsg" class="muted small" role="status"></p>
-  </div>
-</section>
 
 <main>
   <!-- الواجهة الرئيسية الزجاجية: أول ما يراه المستخدم عند فتح البرنامج -->
@@ -97,9 +80,9 @@
       <div class="theme-row" id="themeRow" aria-label="اختر ثيم البرنامج"></div>
     </div>
     <!-- الموقع أعلى الشاشة كما في مرجع كريم -->
-    <p id="homePlace" class="home-place muted small"></p>
     <!-- بطاقة الصلاة التالية: مستطيلة عريضة بزوايا مستديرة -->
     <div class="glass-hero prayer-rect">
+      <p id="homePlace" class="home-place"></p>
       <p id="homeHijri" class="home-hijri"></p>
       <p class="glass-kicker">🕌 الصلاة التالية</p>
       <div class="home-next-row">
@@ -127,6 +110,28 @@
       <!-- زر الموقع ظاهر دائمًا على الرئيسية حتى مع مكان محفوظ -->
       <div class="row"><button id="homeLocUpdateBtn">📍 تحديد موقعي</button></div>
     </div>
+<section class="card daily-card" id="dailyZikrCard">
+  <h2>✨ ذكر اليوم</h2>
+  <p id="dailyZikrText" class="zikr"></p>
+  <p id="dailyZikrSource" class="source"></p>
+  <p id="hijriDate" class="muted center"></p>
+  <p id="ramadanCountdown" class="muted center"></p>
+  <div id="seasonBox"></div>
+  <div class="row">
+    <button id="dailyShareBtn">مشاركة واتساب</button>
+    <button id="dailyImageBtn">🖼️ صورة للذكر</button>
+  </div>
+</section>
+
+<section class="stats card">
+  <div><b id="streak">0</b><span>أيام متتالية 🔥</span></div>
+  <div><b id="todayPct">0%</b><span id="todayCount">0 / 0 ذكرًا اليوم</span></div>
+  <!-- إعادة تعيين الإحصائيات: بداية جديدة لمن انتكس ورجع، بلا مساس بالمفضلة أو الإعدادات -->
+  <div class="stats-reset">
+    <button id="resetStatsBtn">↺ إعادة تعيين للصفر</button>
+    <p id="resetStatsMsg" class="muted small" role="status"></p>
+  </div>
+</section>
     <!-- كل الأقسام في شريط الأيقونات الصغيرة العلوي، بلا بطاقات كبيرة -->
   </section>
 
@@ -534,40 +539,70 @@
   <!-- صفحة الصلاة: المؤقت فوق، وبطاقات المواقيت والأذان والقبلة والمتابعات تحت -->
   <section id="view-prayerpage" class="view">
     <div class="card prayer-hero">
-      <p id="prayerPagePlace" class="muted small"></p>
-      <h2 id="prayerPageNextName" class="home-next-name">جارٍ جلب المواقيت…</h2>
-      <p id="prayerPageNextTime" class="home-next-time"></p>
+      <p id="prayerPagePlace" class="prayer-place"></p>
+      <p id="prayerPageHijri" class="prayer-hijri"></p>
+      <div class="prayer-next-row">
+        <div><p class="glass-kicker">الصلاة التالية 🕌</p>
+        <h2 id="prayerPageNextName" class="home-next-name">جارٍ جلب المواقيت…</h2></div>
+        <p id="prayerPageNextTime" class="home-next-time"></p>
+      </div>
       <p id="prayerPageCountdown" class="home-countdown" role="status"></p>
+      <div id="prayerPageTimes" class="home-prayers" aria-label="مواقيت الصلوات اليوم"></div>
+      <div class="row"><button id="prayerPageLocBtn" class="primary-wide" type="button">تغيير إلى موقعي الحالي 📍</button></div>
+      <p id="prayerPageMeta" class="muted small center"></p>
+      <div class="row"><button id="prayerPageDetailsBtn" type="button">صفحة الصلاة وكل المواقيت والتفاصيل</button></div>
+    </div>
+    <div class="card prayer-quick-card">
+      <h2 class="center">كل ما يخص الصلاة</h2>
+      <div class="prayer-quick">
+        <button type="button" data-prayer-target="afterPrayerBtn"><span>🤲</span>أذكار ما بعد الصلاة</button>
+        <button type="button" data-prayer-target="prayerTrackerBox"><span>✅</span>متتبع الصلوات</button>
+        <button type="button" data-prayer-target="adhanEnabled"><span>📣</span>الأذان والتنبيه</button>
+        <button type="button" data-prayer-target="qiblaBtn"><span>🧭</span>القبلة</button>
+        <button type="button" data-prayer-target="monthlyPrayerBox"><span>📅</span>جدول الشهر</button>
+        <button type="button" data-prayer-target="ramadanBox"><span>🌙</span>إمساكية رمضان</button>
+        <button type="button" data-prayer-target="qadaBox"><span>🕰️</span>قضاء الفائتة</button>
+        <button type="button" data-prayer-target="mosquesBox"><span>📍</span>أقرب مسجد</button>
+      </div>
+      <p class="muted center">وتحت على طول: مواقيت اليوم، تحديث موقعك، بحث مدينتك يدويًا، وطريقة الحساب ومذهب العصر وتعديل الدقائق.</p>
     </div>
   </section>
 
   <!-- صفحة أنت: الصورة والاسم ولوحة البيانات والإعدادات -->
   <section id="view-you" class="view">
-    <div class="card">
+    <div class="card you-profile-card">
       <div class="you-head">
         <span id="youAvatar" class="you-avatar"></span>
         <div>
           <p id="youName" class="you-name"></p>
-          <button id="youEditBtn">✏️ تغيير الاسم والصورة</button>
+          <p id="youPlace" class="muted you-place"></p>
+          <button id="youEditBtn" class="you-edit">✏️ تغيير الاسم والصورة</button>
         </div>
       </div>
     </div>
-    <div class="card">
-      <h2>📊 بياناتي اليوم</h2>
+    <div class="card you-data-card">
+      <h2>لوحة بياناتك 📊</h2>
+      <p class="muted">كل ما تعمله في أي صفحة يتعدّ هنا: تسبيحك وصلواتك وأذكارك ووردك وختمتك وصيامك.</p>
+      <div class="you-periods" role="tablist" aria-label="فترة الإحصائيات">
+        <button type="button" data-you-period="day" class="active">اليوم</button>
+        <button type="button" data-you-period="month">الشهر</button>
+        <button type="button" data-you-period="year">السنة</button>
+      </div>
       <p id="youTodayPrayers" class="muted"></p>
       <div id="youStatsDay" class="you-stats"></div>
-      <div class="row"><button data-reset-period="day">↺ تصفير اليوم</button></div>
-      <h3>هذا الشهر</h3>
-      <div id="youStatsMonth" class="you-stats"></div>
-      <div class="row"><button data-reset-period="month">↺ تصفير الشهر</button></div>
-      <h3>هذه السنة</h3>
-      <div id="youStatsYear" class="you-stats"></div>
-      <div class="row"><button data-reset-period="year">↺ تصفير السنة</button></div>
+      <div id="youStatsMonth" class="you-stats" hidden></div>
+      <div id="youStatsYear" class="you-stats" hidden></div>
+      <div id="youDetails" class="you-details"></div>
+      <p class="muted small">العدّ يتسجل في يومه من أي صفحة: المسبحة والأذكار والأسماء والأطفال والمصحف والختمة، والصلوات والصيام والورد من متتبعاتها.</p>
+      <div class="row you-reset-row">
+        <button data-reset-period="day">↺ تصفير لوحة البيانات والبدء من جديد</button>
+        <button data-reset-period="month" hidden>↺ تصفير الشهر</button>
+        <button data-reset-period="year" hidden>↺ تصفير السنة</button>
+      </div>
       <p id="youResetStatsMsg" class="muted small" role="status"></p>
     </div>
-    <div class="card">
-      <button id="youSettingsBtn" class="settings-entry"><span>⚙️ الإعدادات</span><span>‹</span></button>
-      <p class="muted small">السمات والاسم والصورة واللغة وتوفير الطاقة وكل المزيد.</p>
+    <div class="card you-settings-card">
+      <button id="youSettingsBtn" class="settings-entry"><span class="settings-gear">⚙️</span><span class="settings-text"><b>الإعدادات</b><small>السمات، الاسم والصورة، أصوات التطبيق، توفير الطاقة والبيانات، اللغة، والمزيد</small></span><span class="settings-arrow">‹</span></button>
     </div>
   </section>
 
@@ -586,9 +621,9 @@
 <!-- لوحة التحكم السفلية: الرئيسية والصلاة وأنت، واللمعة على المفتوح حاليًا -->
 <nav id="bottomNav" class="bottom-nav" aria-label="لوحة التحكم">
   <span id="bottomNavGloss" class="bottom-nav-gloss" aria-hidden="true"></span>
-  <button type="button" data-page="home"><span class="bn-icon">🏠</span><span>الرئيسية</span></button>
-  <button type="button" data-page="prayerpage"><span class="bn-icon">🕌</span><span>الصلاة</span></button>
-  <button type="button" data-page="you"><span class="bn-icon bn-avatar" id="bottomNavAvatar">👤</span><span>أنت</span></button>
+  <button type="button" data-page="home"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/><path d="M9.5 19v-5h5v5"/></svg></span><span>الرئيسية</span></button>
+  <button type="button" data-page="prayerpage"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2.5 2.2 4 4 4 6.5V12H8V9.5C8 7 9.5 5.2 12 3Z"/><path d="M5 21v-9M19 21v-9M5 12h14M4 21h16"/><path d="M10.5 21v-3.5a1.5 1.5 0 0 1 3 0V21"/></svg></span><span>الصلاة</span></button>
+  <button type="button" data-page="you"><span class="bn-icon bn-avatar" id="bottomNavAvatar"></span><span>أنت</span></button>
 </nav>
 <div id="toast" role="status"></div>
 <!-- رسالة خطأ بسيطة عند أي عطل غير متوقع، بلا تفاصيل تقنية -->

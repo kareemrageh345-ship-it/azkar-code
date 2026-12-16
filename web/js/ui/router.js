@@ -23,8 +23,15 @@ window.PageRouter = (function () {
     btn.addEventListener("click", function () { back(); });
     titleEl = document.createElement("span");
     titleEl.className = "page-back-title";
+    var homeBtn = document.createElement("button");
+    homeBtn.type = "button";
+    homeBtn.className = "page-home-btn";
+    homeBtn.setAttribute("aria-label", "الرئيسية");
+    homeBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/><path d="M9.5 19v-5h5v5"/></svg>';
+    homeBtn.addEventListener("click", function () { goHome(); });
     bar.appendChild(btn);
     bar.appendChild(titleEl);
+    bar.appendChild(homeBtn);
     var main = document.querySelector("main");
     if (main && main.parentNode) main.parentNode.insertBefore(bar, main);
     else document.body.appendChild(bar);

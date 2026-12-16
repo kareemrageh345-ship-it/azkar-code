@@ -2,6 +2,6 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/emerald_dark" />
     <item>
-        <bitmap android:src="@drawable/splash_icon" android:gravity="center" />
+        <bitmap android:src="@drawable/splash_full" android:gravity="fill" />
     </item>
 </layer-list>

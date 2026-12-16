@@ -11,7 +11,7 @@ window.Themes = (function () {
     { id: "mint-clean", name: "النعناعية النظيفة" },
     { id: "apple-sky-blue", name: "أزرق آبل السماوي" }
   ];
-  var current = THEMES[0].id;
+  var current = "apple-sky-blue"; // الافتراضي كنسخة المساحة: سماوي فاتح
   try {
     var saved = localStorage.getItem(KEY);
     if (THEMES.some(function (t) { return t.id === saved; })) current = saved;
@@ -25,7 +25,7 @@ window.Themes = (function () {
 
   // تطبيق الثيم لا يلمس التمرير ولا يعيد بناء الصفحة، فلا يقفز موضع المستخدم
   function apply(id, save) {
-    if (!THEMES.some(function (t) { return t.id === id; })) id = THEMES[0].id;
+    if (!THEMES.some(function (t) { return t.id === id; })) id = "apple-sky-blue";
     current = id;
     document.body.setAttribute("data-theme", id);
     if (save) { try { localStorage.setItem(KEY, id); } catch (e) {} }

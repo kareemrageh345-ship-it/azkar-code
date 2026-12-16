@@ -34,7 +34,9 @@ window.YouPage = (function () {
   function statRow(label, value) {
     var row = document.createElement("div");
     row.className = "you-stat";
-    var b = document.createElement("b"); b.textContent = value;
+    var b = document.createElement("b");
+    b.setAttribute("data-no-i18n", "");
+    b.textContent = String(Math.max(0, Math.floor(Number(value)) || 0));
     var span = document.createElement("span"); span.textContent = label;
     row.appendChild(b); row.appendChild(span);
     return row;
@@ -46,13 +48,14 @@ window.YouPage = (function () {
         var host = document.getElementById(pair[0]);
         if (!host || !window.ActivityLog) return;
         var s = window.ActivityLog.summary(pair[1]);
+        var when = pair[1] === "day" ? "اليوم" : pair[1] === "month" ? "الشهر" : "السنة";
         host.textContent = "";
-        host.appendChild(statRow("مرة سبّحت", s.tasbih));
-        host.appendChild(statRow("عدّة ذكر", s.azkarCount));
-        host.appendChild(statRow("ذكرًا أتممته", s.azkarDone));
-        host.appendChild(statRow("صلاة سجلتها", s.prayers));
-        host.appendChild(statRow("وردًا وختمة وصيامًا", s.wird + s.khatmah + s.fasting));
-        host.appendChild(statRow("يوم نشاط", s.daysActive));
+        host.appendChild(statRow("مرة سبّحت " + when, s.tasbih));
+        host.appendChild(statRow("صلاة صليتها " + when, s.prayers));
+        host.appendChild(statRow("ذِكر أتممته " + when, s.azkarDone));
+        host.appendChild(statRow("عدّة أذكار " + when, s.azkarCount));
+        host.appendChild(statRow("ورد وختمة وصيام " + when, s.wird + s.khatmah + s.fasting));
+        host.appendChild(statRow("يوم نشاط في " + when, s.daysActive));
         if (pair[1] === "day") {
           var line = document.getElementById("youTodayPrayers");
           if (line) line.textContent = s.prayerNames.length
@@ -62,10 +65,68 @@ window.YouPage = (function () {
       });
   }
 
-  function paint() { paintProfile(); paintStats(); }
+  function paintPlace() {
+    var el = document.getElementById("youPlace");
+    if (!el) return;
+    var place = "";
+    try {
+      var raw = JSON.parse(localStorage.getItem("azkar_prayer_place") || "null");
+      if (raw) place = raw.label || raw.name || raw.city || "";
+    } catch (e) {}
+    if (!place) {
+      var home = document.getElementById("homePlace");
+      place = home ? home.textContent.replace(/^📍\s*/, "") : "";
+    }
+    el.textContent = place ? place + " 📍" : "";
+  }
+  function detailRow(label, value) {
+    var row = document.createElement("div"); row.className = "you-detail";
+    var a = document.createElement("span"); a.textContent = label;
+    var b = document.createElement("b"); b.setAttribute("data-no-i18n", ""); b.textContent = value;
+    row.appendChild(a); row.appendChild(b); return row;
+  }
+  function paintDetails() {
+    var host = document.getElementById("youDetails");
+    if (!host) return;
+    host.textContent = "";
+    var pagesEl = document.getElementById("khatmahPagesDone");
+    var pages = pagesEl ? Math.max(0, Math.min(604, Math.floor(Number(pagesEl.value)) || 0)) : 0;
+    host.appendChild(detailRow("الختمة", pages + " / 604 صفحة (" + Math.round(pages / 604 * 100) + "٪)"));
+    var tb = document.getElementById("tbBtn");
+    host.appendChild(detailRow("إجمالي عدّ المسبحة الحالي", tb ? tb.textContent : "0"));
+    var stars = document.getElementById("kidsStars");
+    host.appendChild(detailRow("نجوم الأطفال", stars ? stars.textContent : "⭐ 0"));
+    var bookmarks = 0, favs = 0;
+    try {
+      var bm = JSON.parse(localStorage.getItem("azkar_ayah_bookmarks_v1") || "[]");
+      bookmarks = Array.isArray(bm) ? bm.length : 0;
+      var fv = JSON.parse(localStorage.getItem("azkar_favs") || "[]");
+      favs = Array.isArray(fv) ? fv.length : 0;
+    } catch (e) {}
+    host.appendChild(detailRow("علامات المصحف وأحاديثك المفضلة",
+      bookmarks + " علامة · " + favs + " مفضلة"));
+  }
+  function paint() { paintProfile(); paintPlace(); paintStats(); paintDetails(); }
 
   function init() {
     paint();
+    document.querySelectorAll("[data-you-period]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var period = btn.getAttribute("data-you-period");
+        document.querySelectorAll("[data-you-period]").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        [["youStatsDay", "day"], ["youStatsMonth", "month"], ["youStatsYear", "year"]]
+          .forEach(function (pair) {
+            var host = document.getElementById(pair[0]);
+            if (host) host.hidden = pair[1] !== period;
+          });
+        document.querySelectorAll("[data-reset-period]").forEach(function (b) {
+          b.hidden = b.getAttribute("data-reset-period") !== period;
+        });
+        paintStats(); paintDetails();
+      });
+    });
     document.addEventListener("azkar:activity", function () {
       var view = document.getElementById("view-you");
       if (view && view.classList.contains("show")) paintStats();
