@@ -219,7 +219,7 @@ window.Quran = (function () {
     var start = Math.max(1, startAyah || 1);
     var urls = [], nums = [];
     for (var i = start; i <= ayahs.length; i++) {
-      urls.push(window.AzkarAudio.ayahUrl(current, i));
+      urls.push({ src: window.AzkarAudio.ayahUrl(current, i), fallback: window.AzkarAudio.ayahFallbackUrl(current, i) });
       nums.push(i);
     }
     var surah = current;
@@ -263,7 +263,7 @@ window.Quran = (function () {
     var urls = [], meta = [];
     for (var a = s; a <= e; a++) {
       for (var r = 0; r < rep; r++) {
-        urls.push(window.AzkarAudio.ayahUrl(current, a));
+        urls.push({ src: window.AzkarAudio.ayahUrl(current, a), fallback: window.AzkarAudio.ayahFallbackUrl(current, a) });
         meta.push({ ayah: a, repeat: r });
       }
     }

@@ -134,7 +134,7 @@ window.Hifz = (function () {
     var urls = [], nums = [];
     for (var a = r.from; a <= r.to; a++) {
       for (var k = 0; k < repeat; k++) {
-        urls.push(window.AzkarAudio.ayahUrl(surah, a));
+        urls.push({ src: window.AzkarAudio.ayahUrl(surah, a), fallback: window.AzkarAudio.ayahFallbackUrl(surah, a) });
         nums.push(a);
       }
     }

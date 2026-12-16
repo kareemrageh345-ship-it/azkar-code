@@ -101,7 +101,7 @@ window.AzkarApp = (function () {
     el.toast.textContent = msg;
     el.toast.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.toast.classList.remove("show"); }, 2400);
+    toastTimer = setTimeout(function () { el.toast.classList.remove("show"); }, 2000);
   }
 
   // ---------- الإحصائيات ----------
@@ -337,48 +337,53 @@ window.AzkarApp = (function () {
   // يتجمد التنقل، بل بعد رسم الصفحة وفي وقت خامل على دفعات صغيرة.
   function initLazy(v) {
     if (lazyDone[v]) return; lazyDone[v] = true;
+    // صفحات الصلاة والإعدادات تُهيأ فورًا: بطاقاتها هي المحتوى نفسه،
+    // وتأجيلها لوقت خامل تركها فارغة عند الضغط عليها في التطبيق.
+    if (v === "prayerpage" || v === "settings" || v === "more" || v === "worship") { initLazyNow(v); return; }
     var run = function () { initLazyNow(v); };
     if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 800 });
     else setTimeout(run, 60);
   }
+  // تهيئة كل بطاقة وحدها: عطل بطاقة لا يمنع بقية البطاقات من الظهور.
+  function safeInit(fn) { try { fn(); } catch (e) {} }
   function initLazyNow(v) {
     if (v === "worship") {
-      if (window.DailyWird) window.DailyWird.init("dailyWirdBox");
-      if (window.FastingTracker) window.FastingTracker.init("fastingBox");
-      if (window.QadaTracker) window.QadaTracker.init("qadaBox");
-      if (window.MonthlyPrayer) window.MonthlyPrayer.init("monthlyPrayerBox");
-      if (window.PrayerTracker) window.PrayerTracker.init("prayerTrackerBox");
-      if (window.Ramadan) window.Ramadan.init("ramadanBox");
-      if (window.HijriCalendar) window.HijriCalendar.init("hijriCalendarBox");
-      if (window.SmartAlerts) window.SmartAlerts.init("smartAlertsBox");
+      safeInit(function () { if (window.DailyWird) window.DailyWird.init("dailyWirdBox"); });
+      safeInit(function () { if (window.FastingTracker) window.FastingTracker.init("fastingBox"); });
+      safeInit(function () { if (window.QadaTracker) window.QadaTracker.init("qadaBox"); });
+      safeInit(function () { if (window.MonthlyPrayer) window.MonthlyPrayer.init("monthlyPrayerBox"); });
+      safeInit(function () { if (window.PrayerTracker) window.PrayerTracker.init("prayerTrackerBox"); });
+      safeInit(function () { if (window.Ramadan) window.Ramadan.init("ramadanBox"); });
+      safeInit(function () { if (window.HijriCalendar) window.HijriCalendar.init("hijriCalendarBox"); });
+      safeInit(function () { if (window.SmartAlerts) window.SmartAlerts.init("smartAlertsBox"); });
     } else if (v === "tools") {
-      if (window.DateConverter) window.DateConverter.init("dateConverterBox");
-      if (window.Names99) window.Names99.init("names99Host");
-      if (window.ZakatCalc) window.ZakatCalc.init("zakatHost");
-      if (window.ZakatFitr) window.ZakatFitr.init("zakatFitrBox");
-      if (window.Mosques) window.Mosques.init("mosquesBox");
-      if (window.ShareCard) window.ShareCard.init("shareCardBox");
+      safeInit(function () { if (window.DateConverter) window.DateConverter.init("dateConverterBox"); });
+      safeInit(function () { if (window.Names99) window.Names99.init("names99Host"); });
+      safeInit(function () { if (window.ZakatCalc) window.ZakatCalc.init("zakatHost"); });
+      safeInit(function () { if (window.ZakatFitr) window.ZakatFitr.init("zakatFitrBox"); });
+      safeInit(function () { if (window.Mosques) window.Mosques.init("mosquesBox"); });
+      safeInit(function () { if (window.ShareCard) window.ShareCard.init("shareCardBox"); });
     } else if (v === "library") {
-      if (window.UnifiedSearch) window.UnifiedSearch.init("unifiedSearchBox");
-      if (window.QuickSearch) window.QuickSearch.init("quickSearchBox");
-      if (window.QuranSearch) window.QuranSearch.init("quranSearchBox");
-      if (window.TopicDuas) window.TopicDuas.init("topicDuasHost");
-      if (window.Stories) window.Stories.init("storiesBox");
+      safeInit(function () { if (window.UnifiedSearch) window.UnifiedSearch.init("unifiedSearchBox"); });
+      safeInit(function () { if (window.QuickSearch) window.QuickSearch.init("quickSearchBox"); });
+      safeInit(function () { if (window.QuranSearch) window.QuranSearch.init("quranSearchBox"); });
+      safeInit(function () { if (window.TopicDuas) window.TopicDuas.init("topicDuasHost"); });
+      safeInit(function () { if (window.Stories) window.Stories.init("storiesBox"); });
     } else if (v === "prayerpage" || v === "settings" || v === "more") {
       // بطاقات الصلاة والمتابعات والإعدادات تُهيأ كلها عند أول فتح لأي منها
-      if (window.DailyWird) window.DailyWird.init("dailyWirdBox");
-      if (window.FastingTracker) window.FastingTracker.init("fastingBox");
-      if (window.QadaTracker) window.QadaTracker.init("qadaBox");
-      if (window.MonthlyPrayer) window.MonthlyPrayer.init("monthlyPrayerBox");
-      if (window.PrayerTracker) window.PrayerTracker.init("prayerTrackerBox");
-      if (window.Ramadan) window.Ramadan.init("ramadanBox");
-      if (window.HijriCalendar) window.HijriCalendar.init("hijriCalendarBox");
-      if (window.SmartAlerts) window.SmartAlerts.init("smartAlertsBox");
-      if (window.AzkarAccessibility) window.AzkarAccessibility.init("accessibilityBox");
-      if (window.AzkarOffline) window.AzkarOffline.init("offlineBox");
-      if (window.NotificationCenter) window.NotificationCenter.init("notificationCenterBox");
-      if (window.AzkarBackup) window.AzkarBackup.init("backupBox");
-      if (window.PowerSaver) window.PowerSaver.init("powerSaverBox");
+      safeInit(function () { if (window.DailyWird) window.DailyWird.init("dailyWirdBox"); });
+      safeInit(function () { if (window.FastingTracker) window.FastingTracker.init("fastingBox"); });
+      safeInit(function () { if (window.QadaTracker) window.QadaTracker.init("qadaBox"); });
+      safeInit(function () { if (window.MonthlyPrayer) window.MonthlyPrayer.init("monthlyPrayerBox"); });
+      safeInit(function () { if (window.PrayerTracker) window.PrayerTracker.init("prayerTrackerBox"); });
+      safeInit(function () { if (window.Ramadan) window.Ramadan.init("ramadanBox"); });
+      safeInit(function () { if (window.HijriCalendar) window.HijriCalendar.init("hijriCalendarBox"); });
+      safeInit(function () { if (window.SmartAlerts) window.SmartAlerts.init("smartAlertsBox"); });
+      safeInit(function () { if (window.AzkarAccessibility) window.AzkarAccessibility.init("accessibilityBox"); });
+      safeInit(function () { if (window.AzkarOffline) window.AzkarOffline.init("offlineBox"); });
+      safeInit(function () { if (window.NotificationCenter) window.NotificationCenter.init("notificationCenterBox"); });
+      safeInit(function () { if (window.AzkarBackup) window.AzkarBackup.init("backupBox"); });
+      safeInit(function () { if (window.PowerSaver) window.PowerSaver.init("powerSaverBox"); });
     }
     if (window.I18n && window.I18n.current !== "ar") window.I18n.applyAll();
   }
@@ -710,10 +715,10 @@ window.AzkarApp = (function () {
     if (window.Prayer) window.Prayer.init();
     if (window.Reminders) window.Reminders.init();
     // التنبيهات الذكية وسهولة الوصول تعمل من أول فتح، لا بعد زيارة قسمها
-    if (window.SmartAlerts) window.SmartAlerts.init("smartAlertsBox");
-    if (window.AzkarAccessibility) window.AzkarAccessibility.init("accessibilityBox");
+    safeInit(function () { if (window.SmartAlerts) window.SmartAlerts.init("smartAlertsBox"); });
+    safeInit(function () { if (window.AzkarAccessibility) window.AzkarAccessibility.init("accessibilityBox"); });
     // وضع عدم الاتصال من أول فتح: حفظ الهيكل ومؤشر الاتصال، لا بعد زيارة القسم
-    if (window.AzkarOffline) window.AzkarOffline.init("offlineBox");
+    safeInit(function () { if (window.AzkarOffline) window.AzkarOffline.init("offlineBox"); });
     if (window.Adhan) window.Adhan.init();
     if (window.Qibla) window.Qibla.init();
     if (window.Hijri) window.Hijri.init();
@@ -723,10 +728,10 @@ window.AzkarApp = (function () {
     if (window.Kids) window.Kids.init();
     if (window.ShareZikr) window.ShareZikr.init();
     // تنبيه الأيام البيض ووضع التوفير يعملان من أول فتح، وأوضاع القراءة تُهيأ مع المصحف
-    if (window.FastingTracker) window.FastingTracker.init("fastingBox");
-    if (window.QuranReadingModes) window.QuranReadingModes.init("readingModesBox");
-    if (window.JuzNav) window.JuzNav.init("juzNavBox");
-    if (window.PlaybackControls) window.PlaybackControls.init("playbackBox");
+    safeInit(function () { if (window.FastingTracker) window.FastingTracker.init("fastingBox"); });
+    safeInit(function () { if (window.QuranReadingModes) window.QuranReadingModes.init("readingModesBox"); });
+    safeInit(function () { if (window.JuzNav) window.JuzNav.init("juzNavBox"); });
+    safeInit(function () { if (window.PlaybackControls) window.PlaybackControls.init("playbackBox"); });
     // ضبط رؤية الهلال: يحدّث التاريخ الهجري فورًا، والتقويم عند فتحه
     var hijriSel = document.getElementById("hijriOffsetSelect");
     if (hijriSel && window.HijriOffset) {

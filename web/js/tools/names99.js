@@ -3,7 +3,8 @@
 // مصدر القائمة بصدق: أصل العدد في الحديث المتفق عليه «إن لله تسعة وتسعين اسمًا...»،
 // وسرد الأسماء هنا هو السرد المشهور المروي عند الترمذي وابن ماجه، وفي ثبوت هذا
 // السرد مرفوعًا كلام عند أهل العلم؛ والمعاني مختصرة مشهورة للتقريب لا شرحًا وافيًا.
-// لا صوت هنا: لا تسجيل مؤكد لكل اسم، ولا قراءة آلية أبدًا.
+// لا تسجيل مؤكد لكل اسم على حدة، ولا قراءة آلية أبدًا؛ زر الاستماع
+// يشغّل آية الأسماء (الأعراف 180) بتلاوة القارئ المختار من مصدرها الموثق.
 (function (global) {
   "use strict";
   var KEY = "azkar_names99_counts";
@@ -170,6 +171,16 @@
     wrap.appendChild(el("h2", null, "أسماء الله الحسنى"));
     wrap.appendChild(el("p", "fa-intro",
       "اضغط على أي اسم لعدّ ترديده، ويُحفظ عدّك على جهازك."));
+    var listenBtn = el("button", "fa-listen-btn", "🔊 استمع لآية أسماء الله الحسنى (الأعراف 180)");
+    listenBtn.type = "button";
+    listenBtn.addEventListener("click", function () {
+      if (window.AzkarAudio) {
+        window.AzkarAudio.playQueue(
+          [{ src: window.AzkarAudio.ayahUrl(7, 180), fallback: window.AzkarAudio.ayahFallbackUrl(7, 180) }],
+          "names99-verse", null, "آية أسماء الله الحسنى — الأعراف 180");
+      }
+    });
+    wrap.appendChild(listenBtn);
     var search = el("input", "fa-search");
     search.type = "search";
     search.placeholder = "ابحث عن اسم أو معنى…";

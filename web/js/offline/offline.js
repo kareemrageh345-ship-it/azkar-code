@@ -306,12 +306,14 @@
     if (!indicator) return;
     if (!isOnline()) {
       indicator.hidden = false;
-      indicator.textContent = "📴 غير متصل — الأساسيات تعمل دون اتصال، والصوت يحتاج إنترنت";
+      indicator.textContent = "غير متصل بالإنترنت";
+      clearTimeout(indicatorTimer);
+      indicatorTimer = setTimeout(function () { indicator.hidden = true; }, 2000);
     } else {
-      indicator.textContent = "📶 عاد الاتصال";
+      indicator.textContent = "عاد الاتصال";
       indicator.hidden = false;
       clearTimeout(indicatorTimer);
-      indicatorTimer = setTimeout(function () { indicator.hidden = true; }, 3500);
+      indicatorTimer = setTimeout(function () { indicator.hidden = true; }, 2000);
     }
   }
   function buildIndicator() {

@@ -57,12 +57,14 @@ window.HomePage = (function () {
     if (seniors) seniors.addEventListener("click", function () {
       if (window.AzkarApp) window.AzkarApp.goTo("settings", "accessibilityBox", "وضع كبار السن");
     });
-    var net = document.getElementById("netStatus");
-    var netText = document.getElementById("netStatusText");
+    var netDot = document.getElementById("netDot");
     function paintNet() {
       var on = navigator.onLine !== false;
-      if (net) net.classList.toggle("offline", !on);
-      if (netText) netText.textContent = on ? "متصل بالإنترنت" : "غير متصل — الأساسيات تعمل دون اتصال";
+      if (netDot) {
+        netDot.classList.toggle("offline", !on);
+        netDot.setAttribute("aria-label", on ? "متصل بالإنترنت" : "غير متصل بالإنترنت");
+        netDot.title = on ? "متصل بالإنترنت" : "غير متصل بالإنترنت";
+      }
     }
     paintNet();
     window.addEventListener("online", paintNet);

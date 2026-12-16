@@ -132,3 +132,36 @@ body.dark .settings-text b{color:var(--text)}
 body.dark .home-place{color:var(--text)}
 .prayer-rect .glass-kicker{font-size:1.05rem}
 #view-home .theme-picker{display:none}
+
+/* إصلاحات تجربة كريم 2026-12-17 */
+/* التنبيهات: صغيرة بسيطة فوق لوحة التحكم، لا تحتها ولا تغطيها، ولا تحجب اللمس */
+#toast{bottom:calc(104px + env(safe-area-inset-bottom));z-index:120;pointer-events:none;
+  padding:7px 16px;font-size:.88rem;font-weight:600;max-width:84vw;width:max-content;
+  background:rgba(11,53,86,.92);color:#fff;border-radius:999px;box-shadow:0 8px 22px rgba(10,60,110,.28)}
+.offline-indicator{position:fixed;inset-inline:auto;left:50%;transform:translateX(-50%);
+  bottom:calc(104px + env(safe-area-inset-bottom));z-index:119;pointer-events:none;
+  width:max-content;max-width:84vw;text-align:center;padding:7px 16px;border-radius:999px;
+  background:rgba(11,53,86,.92);color:#fff;border:0;box-shadow:0 8px 22px rgba(10,60,110,.28);
+  font-size:.88rem;font-weight:600}
+/* خانة الصورة والاسم لأقصى اليمين، ونقطة اتصال جنب الصورة */
+.header-top{direction:ltr}
+.header-top .profile-chip{order:3;margin-left:auto;direction:rtl}
+.header-top .app-logo{order:2}
+.header-top .top-search-btn{order:1}
+.net-dot-chip{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:#22c55e;
+  box-shadow:0 0 0 3px rgba(34,197,94,.22);margin-inline-start:2px}
+.net-dot-chip.offline{background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.22)}
+/* بطاقات الصلاة لا تُخفى بتخطي الرسم خارج الشاشة: كانت تظهر فارغة */
+#view-prayerpage .card,#view-settings .card{content-visibility:visible;contain-intrinsic-size:none}
+#prayerTrackerBox,#monthlyPrayerBox,#ramadanBox{min-height:120px}
+/* أكورديون الإعدادات */
+.settings-acc{margin:0 0 12px}
+.settings-acc-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--card,#fff);border:1px solid var(--border,#d7e6f2);border-radius:18px;
+  padding:15px 18px;font:inherit;font-weight:800;font-size:1.02rem;color:inherit;cursor:pointer;text-align:start}
+.settings-acc-arrow{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;
+  background:rgba(13,132,232,.12);color:#0d84e8;transition:transform .18s ease;font-size:1rem}
+.settings-acc.open .settings-acc-arrow{transform:rotate(-90deg)}
+.settings-acc-body{display:none;margin-top:8px}
+.settings-acc.open .settings-acc-body{display:block}
+.settings-acc-body>.card{margin:0}

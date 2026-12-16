@@ -4,16 +4,16 @@
 window.AzkarAudio = (function () {
   "use strict";
   var RECITERS = [
-    { id: "dussary", name: "ياسر الدوسري", folder: "Yasser_Ad-Dussary_128kbps" },
-    { id: "alafasy", name: "مشاري راشد العفاسي", folder: "Alafasy_128kbps" },
-    { id: "sudais", name: "عبد الرحمن السديس", folder: "Abdurrahmaan_As-Sudais_192kbps" },
-    { id: "muaiqly", name: "ماهر المعيقلي", folder: "MaherAlMuaiqly128kbps" },
+    { id: "dussary", name: "ياسر الدوسري", folder: "Yasser_Ad-Dussary_128kbps", edition: "ar.yasseraldossari" },
+    { id: "alafasy", name: "مشاري راشد العفاسي", folder: "Alafasy_128kbps", edition: "ar.alafasy" },
+    { id: "sudais", name: "عبد الرحمن السديس", folder: "Abdurrahmaan_As-Sudais_192kbps", edition: "ar.abdurrahmaansudais" },
+    { id: "muaiqly", name: "ماهر المعيقلي", folder: "MaherAlMuaiqly128kbps", edition: "ar.mahermuaiqly" },
     { id: "ghamdi", name: "سعد الغامدي", folder: "Ghamadi_40kbps" },
-    { id: "abdulbasit", name: "عبد الباسط عبد الصمد", folder: "Abdul_Basit_Murattal_192kbps" },
-    { id: "minshawy", name: "محمد صديق المنشاوي", folder: "Minshawy_Murattal_128kbps" },
-    { id: "husary", name: "محمود خليل الحصري", folder: "Husary_128kbps" },
-    { id: "hudhaify", name: "علي الحذيفي", folder: "Hudhaify_128kbps" },
-    { id: "fares", name: "فارس عباد", folder: "Fares_Abbad_64kbps" }
+    { id: "abdulbasit", name: "عبد الباسط عبد الصمد", folder: "Abdul_Basit_Murattal_192kbps", edition: "ar.abdulbasitmurattal" },
+    { id: "minshawy", name: "محمد صديق المنشاوي", folder: "Minshawy_Murattal_128kbps", edition: "ar.minshawi" },
+    { id: "husary", name: "محمود خليل الحصري", folder: "Husary_128kbps", edition: "ar.husary" },
+    { id: "hudhaify", name: "علي الحذيفي", folder: "Hudhaify_128kbps", edition: "ar.hudhaify" },
+    { id: "fares", name: "فارس عباد", folder: "Fares_Abbad_64kbps", edition: "ar.faresabbad" }
   ];
   var KEY = "azkar_reciter";
   var reciter = RECITERS[0];
@@ -47,6 +47,18 @@ window.AzkarAudio = (function () {
     return "https://everyayah.com/data/" + reciter.folder + "/" + pad3(surah) + pad3(ayah) + ".mp3";
   }
   function hisnUrl(id) { return "https://www.hisnmuslim.com/audio/ar/" + id + ".mp3"; }
+  // مرآة بديلة موثقة لنفس القارئ عند فشل المصدر الأول: شبكة إسلاميك
+  // (AlQuran Cloud) برقم الآية العالمي، فلا صوت منسوب لغير صاحبه.
+  var AYAH_COUNTS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+  function globalAyah(surah, ayah) {
+    var n = ayah;
+    for (var i = 0; i < surah - 1; i++) n += AYAH_COUNTS[i] || 0;
+    return n;
+  }
+  function ayahFallbackUrl(surah, ayah) {
+    if (!reciter.edition) return null;
+    return "https://cdn.islamic.network/quran/audio/128/" + reciter.edition + "/" + globalAyah(surah, ayah) + ".mp3";
+  }
 
   // keyOverride يمرّر مفتاح الصوت الذي توقف فعلًا، لأن stop يصفّر currentKey قبل الإشعار.
   function emit(state, msg, keyOverride) {
@@ -144,6 +156,9 @@ window.AzkarAudio = (function () {
     if (audio) return audio;
     audio = new Audio();
     audio.preload = "auto";
+    audio.setAttribute("playsinline", "");
+    audio.style.display = "none";
+    if (document.body) document.body.appendChild(audio); // عنصر حي في الصفحة: تشغيل موثوق في WebView
     audio.playbackRate = playbackRate;
     installMediaHandlers();
     audio.addEventListener("ended", function () {
@@ -151,8 +166,21 @@ window.AzkarAudio = (function () {
       else { playing = false; pausedByClose = false; updateMediaSession("none"); emit("ended"); }
     });
     audio.addEventListener("error", function () {
+      // فشل المصدر الأول: جرّب المرآة البديلة لنفس القارئ مرة واحدة
+      var fb = audio.dataset.fallback;
+      if (fb && audio.src !== fb && navigator.onLine !== false) {
+        audio.dataset.fallback = "";
+        audio.src = fb;
+        emit("loading", "جارٍ تحميل الصوت من مصدر بديل…");
+        var p = audio.play();
+        if (p && p.catch) p.catch(function () {
+          playing = false;
+          emit("error", "تعذر تشغيل الصوت من المصدرين، تحقق من الاتصال وحاول مرة أخرى");
+        });
+        return;
+      }
       playing = false;
-      emit("error", navigator.onLine ? "تعذر تشغيل الصوت، حاول مرة أخرى" :
+      emit("error", navigator.onLine ? "تعذر تشغيل الصوت، تحقق من الاتصال وحاول مرة أخرى" :
         "الصوت يحتاج اتصالًا بالإنترنت");
     });
     audio.addEventListener("waiting", function () { emit("loading", "جارٍ تحميل الصوت…"); });
@@ -166,13 +194,25 @@ window.AzkarAudio = (function () {
     if (pageClosing) return;
     var a = ensureAudio();
     a.playbackRate = playbackRate; // السرعة المختارة تسري على كل آية تالية
-    a.src = queue[qIndex];
+    var entry = queue[qIndex];
+    a.src = typeof entry === "string" ? entry : entry.src;
+    a.dataset.fallback = (entry && entry.fallback) || "";
     if (onTrack) onTrack(qIndex);
     emit("loading", "جارٍ تحميل الصوت…");
     var p = a.play();
     if (p && p.catch) p.catch(function () {
+      var fb = a.dataset.fallback;
+      if (fb && a.src !== fb && navigator.onLine !== false) {
+        a.dataset.fallback = ""; a.src = fb;
+        var p2 = a.play();
+        if (p2 && p2.catch) p2.catch(function () {
+          playing = false;
+          emit("error", "تعذر تشغيل الصوت من المصدرين، تحقق من الاتصال وحاول مرة أخرى");
+        });
+        return;
+      }
       playing = false;
-      emit("error", navigator.onLine ? "تعذر تشغيل الصوت، حاول مرة أخرى" :
+      emit("error", navigator.onLine ? "تعذر تشغيل الصوت، تحقق من الاتصال وحاول مرة أخرى" :
         "الصوت يحتاج اتصالًا بالإنترنت");
     });
   }
@@ -222,7 +262,7 @@ window.AzkarAudio = (function () {
   function playItem(item, key) {
     if (!item || !item.audio) return false;
     if (item.audio.quran) {
-      return playQueue(item.audio.quran.map(function (sa) { return ayahUrl(sa[0], sa[1]); }), key);
+      return playQueue(item.audio.quran.map(function (sa) { return { src: ayahUrl(sa[0], sa[1]), fallback: ayahFallbackUrl(sa[0], sa[1]) }; }), key);
     }
     if (item.audio.hisn) return playQueue([hisnUrl(item.audio.hisn)], key);
     return false;
@@ -275,6 +315,7 @@ window.AzkarAudio = (function () {
     reciter: function () { return reciter; },
     setReciter: setReciter,
     ayahUrl: ayahUrl,
+    ayahFallbackUrl: ayahFallbackUrl,
     hisnUrl: hisnUrl,
     playQueue: playQueue,
     playItem: playItem,
