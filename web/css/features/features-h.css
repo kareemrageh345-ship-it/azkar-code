@@ -51,3 +51,14 @@ body{padding-bottom:86px}
 .bottom-nav button:active{transform:scale(.96)}
 .bottom-nav button.active{background:transparent}
 @media (prefers-reduced-motion:reduce){.bottom-nav-gloss{transition:none}}
+/* أصوات التطبيق: علامة كتم صغيرة جنب المسبحة ومفاتيح الإعدادات */
+.tb-sound-mute{display:block;margin:8px auto 0;width:42px;height:42px;border-radius:50%;
+  font-size:1.05rem;cursor:pointer;border:1px solid var(--border,rgba(0,0,0,.12));
+  background:var(--card);color:inherit}
+.app-sound-row{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:12px 2px;border-bottom:1px solid var(--border,rgba(0,0,0,.08));cursor:pointer}
+.app-sound-row:last-child{border-bottom:0}
+.app-sound-row span{display:flex;flex-direction:column;gap:2px}
+.app-sound-row small{color:var(--muted)}
+.app-sound-row input[type="checkbox"]{width:24px;height:24px;accent-color:var(--accent,#0a7a5c);flex:0 0 auto}
+.app-sound-row input[type="range"]{width:min(180px,45vw);accent-color:var(--accent,#0a7a5c)}

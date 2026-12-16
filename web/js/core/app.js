@@ -402,6 +402,7 @@ window.AzkarApp = (function () {
     if (count >= it.count) {
       clearPartialCount(section, index); // الإكمال يصفّر العدّ المحفوظ لهذا الذكر
       markDone(section, index);
+      if (window.AppSounds) window.AppSounds.play("complete");
       toast("أتممت الذكر، تقبل الله منك 🌿");
       renderCounter();
       if (index < items().length - 1) {

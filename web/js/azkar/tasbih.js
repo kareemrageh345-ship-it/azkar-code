@@ -143,6 +143,9 @@ window.Tasbih = (function () {
     }
     state.count++;
     resetArmed = false;
+    if (window.AppSounds) {
+      window.AppSounds.play(state.target > 0 && state.count >= state.target ? "complete" : "tasbih");
+    }
     if (navigator.vibrate) navigator.vibrate(12);
     pulse();
     if (state.target > 0 && state.count >= state.target) toast("أتممت المسبحة، تقبل الله منك 🌿");
