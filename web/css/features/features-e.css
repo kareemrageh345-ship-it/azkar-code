@@ -16,7 +16,7 @@
 .plus-progress{height:14px;border-radius:999px;background:var(--accent-soft);
   border:1px solid var(--border);overflow:hidden;margin:10px 0}
 .plus-progress>div{height:100%;background:var(--accent);border-radius:999px;
-  transform-origin:right;transition:transform .45s var(--ease)}
+  transform-origin:right;transition:transform .18s var(--ease)}
 [dir="ltr"] .plus-progress>div{transform-origin:left}
 
 /* الورد اليومي: أهداف قابلة للمس بمساحة لمس مريحة على الفون */

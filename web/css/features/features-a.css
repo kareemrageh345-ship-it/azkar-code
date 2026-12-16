@@ -46,7 +46,7 @@
 .fa-radio-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
 .fa-radio-row button{flex:1;min-width:140px;border-radius:999px}
 .fa-result{background:var(--fa-soft);border-radius:20px;padding:16px;margin:14px 0;
-  animation:faIn .45s var(--fa-ease) both}
+  animation:faIn .26s var(--fa-ease) both}
 @keyframes faIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .fa-result-main{text-align:center;font-size:1.15rem;margin:0}
 .fa-result-main b{display:block;font-size:2rem;color:var(--fa-accent);
@@ -60,7 +60,7 @@ body.dark .fa-warn{color:#f0a35e}
 
 /* الأدعية المصنفة: بطاقة لكل دعاء بمصدره */
 .fa-dua-card{border:1px solid var(--fa-border);border-radius:20px;padding:16px;
-  margin:12px 0;background:var(--fa-card);animation:faIn .45s var(--fa-ease) both}
+  margin:12px 0;background:var(--fa-card);animation:faIn .26s var(--fa-ease) both}
 .fa-dua-cat{color:var(--fa-muted);font-size:.85rem;margin:0}
 .fa-dua-text{font-size:1.3rem;line-height:2;text-align:center;margin:8px 0}
 .fa-dua-source{color:var(--fa-accent);text-align:center;font-size:.92rem;margin:4px 0}

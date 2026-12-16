@@ -48,7 +48,23 @@ window.AzkarApp = (function () {
       lastSection: typeof p.lastSection === "string" ? p.lastSection : null
     };
   }
-  function savePartial() { save(LS.partial, partial); }
+  // حفظ العدّ الجزئي مجمّع ومؤجل حتى لا يحجز الضغط السريع، ويُفرَّغ
+  // فورًا عند إخفاء الصفحة أو إغلاقها فلا تضيع عدّة.
+  var partialTimer = null;
+  function savePartial() {
+    if (partialTimer) return;
+    partialTimer = setTimeout(function () {
+      partialTimer = null; save(LS.partial, partial);
+    }, 300);
+  }
+  function flushPartial() {
+    if (partialTimer) { clearTimeout(partialTimer); partialTimer = null; }
+    save(LS.partial, partial);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) flushPartial();
+  });
+  window.addEventListener("pagehide", flushPartial);
   function validItem(sec, i) {
     return !!(sec && DATA[sec] && DATA[sec].items[i]);
   }
@@ -164,18 +180,25 @@ window.AzkarApp = (function () {
     worship: "العبادة والمتابعة", tools: "الأدوات الإسلامية", library: "المكتبة والبحث",
     kids: "الأطفال", more: "المزيد", prayerpage: "الصلاة", you: "أنت", settings: "الإعدادات" };
   // صفحة مستقلة لخيار واحد: تظهر بطاقته فقط وتختفي بقية بطاقات العرض.
+  var filterCache = {}; // بطاقات كل عرض تُجمع مرة واحدة لا مع كل تنقل
   function filterPage(v, hostId) {
     var viewNode = el["view-" + v];
     if (!viewNode) return;
     var host = hostId ? document.getElementById(hostId) : null;
     var card = host ? (host.closest(".card") || host) : null;
-    viewNode.querySelectorAll(":scope > .card, :scope > .theme-picker, :scope > .glass-hero, :scope > .home-place")
-      .forEach(function (node) {
-        node.classList.toggle("page-filtered", !!card && node !== card);
-      });
+    if (!filterCache[v] || filterCache[v].childCount !== viewNode.childElementCount) {
+      filterCache[v] = {
+        childCount: viewNode.childElementCount,
+        cards: viewNode.querySelectorAll(":scope > .card, :scope > .theme-picker, :scope > .glass-hero, :scope > .home-place"),
+        heroes: viewNode.querySelectorAll(".glass-hero,.home-place")
+      };
+    }
+    filterCache[v].cards.forEach(function (node) {
+      node.classList.toggle("page-filtered", !!card && node !== card);
+    });
     if (v === "settings" && hostId === "themePicker") {
       // صفحة الثيمات: منتقي الثيمات فقط، بلا بطاقة توقيت
-      viewNode.querySelectorAll(".glass-hero,.home-place").forEach(function (n) { n.classList.add("page-filtered"); });
+      filterCache[v].heroes.forEach(function (n) { n.classList.add("page-filtered"); });
     }
   }
   function goTo(v, hostId, title) {
@@ -241,19 +264,25 @@ window.AzkarApp = (function () {
     });
     el.tabs.appendChild(frag);
   }
+  var tabBtns = null, viewNodes = null;
   function paintTabs() {
-    el.tabs.querySelectorAll("button").forEach(function (b) {
+    if (!tabBtns) tabBtns = el.tabs.querySelectorAll("button");
+    tabBtns.forEach(function (b) {
       var sec = b.getAttribute("data-sec"), v = b.getAttribute("data-view");
       b.classList.toggle("active", view === "main" ? sec === section : v === view);
     });
   }
   function paintView(v) {
-    ["home", "main", "quran", "hadith", "tasbeeh", "worship", "tools", "library", "kids", "more", "prayerpage", "you", "settings"].forEach(function (x) {
-      var node = el["view-" + x];
-      var on = x === v;
-      if (on && !node.classList.contains("show")) {
-        node.classList.add("show", "enter");
-      } else if (!on) node.classList.remove("show", "enter");
+    if (!viewNodes) {
+      viewNodes = ["home", "main", "quran", "hadith", "tasbeeh", "worship", "tools", "library", "kids", "more", "prayerpage", "you", "settings"]
+        .map(function (x) { return { id: x, node: el["view-" + x] }; })
+        .filter(function (e) { return e.node; });
+    }
+    viewNodes.forEach(function (e) {
+      var on = e.id === v;
+      if (on && !e.node.classList.contains("show")) {
+        e.node.classList.add("show", "enter");
+      } else if (!on) e.node.classList.remove("show", "enter");
     });
   }
   var lazyDone = {};
@@ -354,10 +383,15 @@ window.AzkarApp = (function () {
   function renderZikr(animate, dir) {
     var it = items()[index];
     el.sectionTitle.textContent = DATA[section].icon + " " + DATA[section].title;
-    if (animate) {
-      // حركة قصيرة باتجاه التنقل: التالي يدخل من الشمال والسابق من اليمين (RTL)
-      el.zikrCard.classList.remove("swap", "swap-next", "swap-prev"); void el.zikrCard.offsetWidth;
-      el.zikrCard.classList.add(dir === "prev" ? "swap-prev" : dir === "next" ? "swap-next" : "swap");
+    if (animate && el.zikrBody && el.zikrBody.animate) {
+      // حركة قصيرة باتجاه التنقل بـWAAPI: التالي يدخل من الشمال والسابق
+      // من اليمين (RTL)، بلا إعادة تخطيط قسرية وبلا وميض إطار.
+      if (swapAnim) swapAnim.cancel();
+      var fromX = dir === "prev" ? 22 : dir === "next" ? -22 : 0;
+      swapAnim = el.zikrBody.animate(
+        [{ opacity: 0, transform: "translateX(" + fromX + "px)" },
+         { opacity: 1, transform: "translateX(0)" }],
+        { duration: 190, easing: "cubic-bezier(.22,1,.36,1)" });
     }
     el.zikrText.textContent = it.text;
     el.zikrSource.textContent = it.source ? "المصدر: " + it.source : "";
@@ -390,14 +424,24 @@ window.AzkarApp = (function () {
     el.zikrList.textContent = "";
     el.zikrList.appendChild(frag);
   }
+  var swapAnim = null, pulseAnim = null, lastVibrate = 0;
   function pulse(btn) {
-    btn.classList.remove("pulse"); void btn.offsetWidth; btn.classList.add("pulse");
+    if (!btn.animate) return;
+    if (pulseAnim) pulseAnim.cancel();
+    pulseAnim = btn.animate(
+      [{ transform: "scale(1)" }, { transform: "scale(.955)", offset: 0.35 },
+       { transform: "scale(1)" }],
+      { duration: 150, easing: "cubic-bezier(.22,1,.36,1)" });
   }
   function increment() {
     var it = items()[index];
     if (count >= it.count) return;
     count++;
-    if (navigator.vibrate) navigator.vibrate(12);
+    renderCounter(); // الرقم أولًا وفي نفس إطار اللمس
+    var now = Date.now();
+    if (navigator.vibrate && now - lastVibrate >= 45) {
+      lastVibrate = now; navigator.vibrate(8);
+    }
     pulse(el.counterBtn);
     if (count >= it.count) {
       clearPartialCount(section, index); // الإكمال يصفّر العدّ المحفوظ لهذا الذكر
@@ -451,7 +495,7 @@ window.AzkarApp = (function () {
     function end() {
       if (!dragging) return;
       dragging = false;
-      body.style.transition = "transform .28s var(--ease)";
+      body.style.transition = "transform .2s var(--ease)";
       body.style.transform = "";
       if (horizontal && dx > 60) goNext();
       else if (horizontal && dx < -60) goPrev();
@@ -535,6 +579,7 @@ window.AzkarApp = (function () {
       if (Date.now() - last < 700) { e.preventDefault(); return; }
       fn(); // لوحة مفاتيح/إمكانية وصول
     });
+    node.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   }
 
   // ---------- الإعدادات والقارئ ----------
@@ -576,6 +621,7 @@ window.AzkarApp = (function () {
      "view-home", "view-main", "view-quran", "view-hadith", "view-tasbeeh", "view-worship", "view-tools", "view-library", "view-kids", "view-more", "view-prayerpage", "view-you", "view-settings"].forEach(function (id) {
       el[id] = document.getElementById(id);
     });
+    el.zikrBody = el.zikrStage ? el.zikrStage.querySelector(".zikr-body") : null;
     buildTabs();
     // مواقيت الصلوات ظاهرة دائمًا أسفل البطاقة المستطيلة، بلا زر وبلا ضغط للعرض
     buildReciterSelects();

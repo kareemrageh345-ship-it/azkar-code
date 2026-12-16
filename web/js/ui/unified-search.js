@@ -267,7 +267,11 @@
     resultsEl.setAttribute("role", "status");
     host.appendChild(resultsEl);
 
-    inputEl.addEventListener("input", render, { passive: true });
+    var searchRaf = 0;
+    inputEl.addEventListener("input", function () {
+      if (searchRaf) return;
+      searchRaf = requestAnimationFrame(function () { searchRaf = 0; render(); });
+    }, { passive: true });
     inputEl.addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
         var first = resultsEl.querySelector("button");

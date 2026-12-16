@@ -30,11 +30,28 @@ window.Tasbih = (function () {
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   }
+  // الحفظ مجمّع ومؤجل: العدّ السريع لا يكتب التخزين مع كل عدّة،
+  // ويُفرَّغ فورًا عند إخفاء الصفحة أو إغلاقها فلا تضيع عدّة.
+  var saveTimer = null;
+  function saveSoon() {
+    if (saveTimer) return;
+    saveTimer = setTimeout(function () { saveTimer = null; save(); }, 300);
+  }
+  function flushSave() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    save();
+  }
+  var itemsCache = null;
   function allItems() {
+    if (itemsCache) return itemsCache;
     var out = [];
     categories.forEach(function (cat) {
-      cat.items.forEach(function (item) { out.push({ cat: cat, item: item }); });
+      cat.items.forEach(function (item) {
+        out.push({ cat: cat, item: item,
+          haystack: normalize(item.text + " " + cat.title + " " + item.source) });
+      });
     });
+    itemsCache = out;
     return out;
   }
   function findItem(id) {
@@ -48,29 +65,43 @@ window.Tasbih = (function () {
       .replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
       .trim();
   }
+  // نبضة قصيرة بـWAAPI: بلا إعادة تخطيط قسرية، وتُلغى السابقة فتلاحق
+  // أسرع ضغط متتالٍ، وحركة transform فقط.
+  var pulseAnim = null;
   function pulse() {
-    el.tbBtn.classList.remove("pulse"); void el.tbBtn.offsetWidth; el.tbBtn.classList.add("pulse");
+    if (!el.tbBtn.animate) return;
+    if (pulseAnim) pulseAnim.cancel();
+    pulseAnim = el.tbBtn.animate(
+      [{ transform: "scale(1)" }, { transform: "scale(.955)", offset: 0.35 },
+       { transform: "scale(1)" }],
+      { duration: 150, easing: "cubic-bezier(.22,1,.36,1)" });
   }
   function targetLabel() { return state.target === 0 ? "∞" : state.target; }
 
-  function render() {
-    el.tbCurrentText.textContent = state.text;
-    el.tbCurrentSource.textContent = state.source ? "المصدر: " + state.source : "";
+  // عرض العدّ فقط: رقمان وشريط، يحدث في نفس إطار اللمس مهما أسرع الضغط.
+  function renderCount() {
     el.tbBtn.textContent = state.count + " / " + targetLabel();
     el.tbBar.style.transform = "scaleX(" + (state.target === 0
       ? (state.count % 100) / 100
       : Math.min(1, state.count / state.target)) + ")";
+  }
+  var targetBtns = null;
+  function render() {
+    el.tbCurrentText.textContent = state.text;
+    el.tbCurrentSource.textContent = state.source ? "المصدر: " + state.source : "";
+    renderCount();
     if (document.activeElement !== el.tbTarget) el.tbTarget.value = state.target || "";
     if (document.activeElement !== el.tbText) el.tbText.value = state.customText || "";
     el.tbAudioBtn.hidden = !state.audio;
     el.tbAudioSource.textContent = state.audio ? "🎙️ تسجيل حصن المسلم (حمد الدريهم)" : "";
     el.tbReset.textContent = resetArmed ? "اضغط مرة أخرى للتأكيد" : "↺ تصفير";
-    document.querySelectorAll("[data-tb-target]").forEach(function (btn) {
+    if (!targetBtns) targetBtns = document.querySelectorAll("[data-tb-target]");
+    targetBtns.forEach(function (btn) {
       var active = Number(btn.getAttribute("data-tb-target")) === state.target;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
-    save();
+    saveSoon();
   }
 
   function renderCategories() {
@@ -95,8 +126,7 @@ window.Tasbih = (function () {
     var query = normalize(el.tbSearch.value);
     var entries = allItems().filter(function (entry) {
       var inCategory = state.category === "all" || entry.cat.id === state.category;
-      var haystack = normalize(entry.item.text + " " + entry.cat.title + " " + entry.item.source);
-      return inCategory && (!query || haystack.indexOf(query) !== -1);
+      return inCategory && (!query || entry.haystack.indexOf(query) !== -1);
     });
     el.tbList.textContent = "";
     el.tbCount.textContent = entries.length + " ذكرًا";
@@ -136,6 +166,7 @@ window.Tasbih = (function () {
     render(); renderList();
   }
 
+  var lastVibrate = 0;
   function increment() {
     if (state.target > 0 && state.count >= state.target) {
       toast("أتممت الهدف، تقبل الله منك 🌿");
@@ -143,13 +174,20 @@ window.Tasbih = (function () {
     }
     state.count++;
     resetArmed = false;
+    renderCount(); // الرقم أولًا وفي نفس الإطار، قبل أي عمل آخر
+    pulse();
     if (window.AppSounds) {
       window.AppSounds.play(state.target > 0 && state.count >= state.target ? "complete" : "tasbih");
     }
-    if (navigator.vibrate) navigator.vibrate(12);
-    pulse();
-    if (state.target > 0 && state.count >= state.target) toast("أتممت المسبحة، تقبل الله منك 🌿");
-    render();
+    // اهتزاز خفيف لا يتراكم مع الضغط السريع
+    var now = Date.now();
+    if (navigator.vibrate && now - lastVibrate >= 45) {
+      lastVibrate = now; navigator.vibrate(8);
+    }
+    if (state.target > 0 && state.count >= state.target) {
+      toast("أتممت المسبحة، تقبل الله منك 🌿");
+      flushSave();
+    } else saveSoon();
   }
   function press(node, fn) {
     var last = 0;
@@ -160,6 +198,7 @@ window.Tasbih = (function () {
       if (Date.now() - last < 700) { e.preventDefault(); return; }
       fn();
     });
+    node.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   }
 
   function init(toastFn) {
@@ -177,7 +216,17 @@ window.Tasbih = (function () {
     }
 
     renderCategories(); renderList(); render();
-    el.tbSearch.addEventListener("input", renderList);
+    flushSave();
+    // بحث المسبحة مجمّع في إطار واحد مهما أسرعت الكتابة
+    var searchRaf = 0;
+    el.tbSearch.addEventListener("input", function () {
+      if (searchRaf) return;
+      searchRaf = requestAnimationFrame(function () { searchRaf = 0; renderList(); });
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) flushSave();
+    });
+    window.addEventListener("pagehide", flushSave);
     press(el.tbBtn, increment);
     document.querySelectorAll("[data-tb-target]").forEach(function (btn) {
       btn.addEventListener("click", function () {

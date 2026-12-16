@@ -134,6 +134,23 @@
   function saveCounts(counts) {
     try { localStorage.setItem(KEY, JSON.stringify(counts)); } catch (e) {}
   }
+  var countsTimer = null, pendingCounts = null;
+  function saveCountsSoon(counts) {
+    pendingCounts = counts;
+    if (countsTimer) return;
+    countsTimer = setTimeout(function () {
+      countsTimer = null;
+      if (pendingCounts) saveCounts(pendingCounts);
+    }, 300);
+  }
+  function flushCounts() {
+    if (countsTimer) { clearTimeout(countsTimer); countsTimer = null; }
+    if (pendingCounts) saveCounts(pendingCounts);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) flushCounts();
+  });
+  window.addEventListener("pagehide", flushCounts);
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -212,13 +229,20 @@
           saveCounts(counts); render();
         });
         card.appendChild(minus);
+        var countEl = card.querySelector(".fa-name-count");
+        var tapAnim = null;
         function tap() {
           counts[name] = (Number(counts[name]) || 0) + 1;
-          saveCounts(counts);
-          card.classList.remove("fa-pulse"); void card.offsetWidth;
-          card.classList.add("fa-pulse");
-          // تحديث البطاقة نفسها فقط حتى لا تقفز الشاشة أثناء العدّ السريع.
-          card.querySelector(".fa-name-count").textContent = String(counts[name]);
+          // الرقم أولًا، والحفظ مجمّع، والنبضة WAAPI بلا إعادة تخطيط قسرية.
+          countEl.textContent = String(counts[name]);
+          saveCountsSoon(counts);
+          if (card.animate) {
+            if (tapAnim) tapAnim.cancel();
+            tapAnim = card.animate(
+              [{ transform: "scale(1)" }, { transform: "scale(.96)", offset: 0.35 },
+               { transform: "scale(1)" }],
+              { duration: 150, easing: "cubic-bezier(.22,1,.36,1)" });
+          }
           card.setAttribute("aria-label",
             name + "، " + meaning + "، العدّ " + counts[name]);
           countLine.textContent = shown.length + " اسمًا · مجموع عدّك: " + totalCount();
@@ -233,7 +257,11 @@
       grid.appendChild(frag);
     }
 
-    search.addEventListener("input", render);
+    var searchRaf = 0;
+    search.addEventListener("input", function () {
+      if (searchRaf) return;
+      searchRaf = requestAnimationFrame(function () { searchRaf = 0; render(); });
+    });
     resetBtn.addEventListener("click", function () {
       if (!resetArmed) {
         resetArmed = true;

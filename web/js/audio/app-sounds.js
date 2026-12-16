@@ -34,12 +34,21 @@ window.AppSounds = (function () {
     return settings.enabled && settings[categoryOf(name)] && settings.volume > 0;
   }
   // لا صوت فوق تلاوة أو أذان أو أي تسجيل يعمل الآن.
+  // مجموعات حية مخزنة: لا بحث في الصفحة كلها مع كل عدّة مسبحة.
+  var audioEls = null, videoEls = null;
   function sacredAudioPlaying() {
     try {
       if (window.AzkarAudio && window.AzkarAudio.isPlaying()) return true;
-      var media = document.querySelectorAll("audio,video");
-      for (var i = 0; i < media.length; i++) {
-        if (!media[i].paused && !media[i].ended) return true;
+      if (!audioEls) {
+        audioEls = document.getElementsByTagName("audio");
+        videoEls = document.getElementsByTagName("video");
+      }
+      var i;
+      for (i = 0; i < audioEls.length; i++) {
+        if (!audioEls[i].paused && !audioEls[i].ended) return true;
+      }
+      for (i = 0; i < videoEls.length; i++) {
+        if (!videoEls[i].paused && !videoEls[i].ended) return true;
       }
     } catch (e) {}
     return false;
@@ -54,7 +63,8 @@ window.AppSounds = (function () {
       master.connect(ctx.destination);
     }
     if (ctx.state === "suspended") ctx.resume().catch(function () {});
-    master.gain.value = settings.volume * 0.32; // سقف هادئ دائمًا
+    var gain = settings.volume * 0.32; // سقف هادئ دائمًا
+    if (master.gain.value !== gain) master.gain.value = gain;
     return ctx;
   }
   function tone(freq, start, dur, gain, type, glideTo) {
@@ -70,16 +80,20 @@ window.AppSounds = (function () {
     osc.connect(g); g.connect(master);
     osc.start(t); osc.stop(t + dur + 0.03);
   }
+  // مخزن نسمة واحد يعاد استعماله: لا تخصيص ولا ملء عينات مع كل عدّة.
+  var breezeBuffer = null;
   function breeze(start, dur, gain, freq) {
     // نسمة هواء: ضجيج قصير جدًا مرشح، لا ملف صوت.
-    var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
-    var buffer = ctx.createBuffer(1, len, ctx.sampleRate);
-    var data = buffer.getChannelData(0);
-    for (var i = 0; i < len; i++) {
-      var fade = Math.sin(Math.PI * i / len);
-      data[i] = (Math.random() * 2 - 1) * fade;
+    if (!breezeBuffer) {
+      var len = Math.max(1, Math.floor(ctx.sampleRate * 0.3));
+      breezeBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = breezeBuffer.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        var fade = Math.sin(Math.PI * i / len);
+        data[i] = (Math.random() * 2 - 1) * fade;
+      }
     }
-    var src = ctx.createBufferSource(); src.buffer = buffer;
+    var src = ctx.createBufferSource(); src.buffer = breezeBuffer;
     var filter = ctx.createBiquadFilter();
     filter.type = "bandpass"; filter.frequency.value = freq || 1400; filter.Q.value = 0.8;
     var g = ctx.createGain();
@@ -88,7 +102,7 @@ window.AppSounds = (function () {
     g.gain.exponentialRampToValueAtTime(gain, t + dur * 0.35);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(filter); filter.connect(g); g.connect(master);
-    src.start(t);
+    src.start(t); src.stop(t + dur + 0.03);
   }
   function render(name) {
     if (name === "tasbih") {          // حبة سبحة ونسمة خفيفة
@@ -110,7 +124,9 @@ window.AppSounds = (function () {
   function play(name) {
     if (!allowed(name) || sacredAudioPlaying()) return false;
     var now = Date.now();
-    if (lastPlayed[name] && now - lastPlayed[name] < 45) return false;
+    // نقرات المسبحة المتقاربة جدًا تندمج في واحدة فلا تتراكم ولا تحجز العدّ
+    var minGap = name === "tasbih" ? 40 : 45;
+    if (lastPlayed[name] && now - lastPlayed[name] < minGap) return false;
     if (!ensureContext()) return false;
     lastPlayed[name] = now;
     try { render(name); return true; } catch (e) { return false; }

@@ -126,7 +126,7 @@ window.PageRouter = (function () {
     }, { passive: true });
     function reset() {
       if (!main) return;
-      main.style.transition = "transform .3s cubic-bezier(.22,1,.36,1)";
+      main.style.transition = "transform .22s cubic-bezier(.22,1,.36,1)";
       main.style.transform = "";
     }
     function end() {

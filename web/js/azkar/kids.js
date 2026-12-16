@@ -86,8 +86,13 @@ window.Kids = (function () {
       var stars = loadStars() + 1;
       saveStars(stars);
       renderStars();
-      card.classList.remove("kids-celebrate"); void card.offsetWidth;
-      card.classList.add("kids-celebrate");
+      if (card.animate) {
+        card.animate(
+          [{ transform: "scale(1)" },
+           { transform: "scale(1.07) rotate(-1.5deg)", offset: 0.4 },
+           { transform: "scale(1)" }],
+          { duration: 450, easing: "cubic-bezier(.22,1,.36,1)" });
+      }
       var burst = document.createElement("span");
       burst.className = "kids-burst";
       burst.textContent = "⭐🎉⭐";

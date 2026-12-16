@@ -85,7 +85,11 @@ window.HomePage = (function () {
       panel.hidden = !panel.hidden;
       if (!panel.hidden) { render(); input.focus(); }
     });
-    input.addEventListener("input", render);
+    var searchRaf = 0;
+    input.addEventListener("input", function () {
+      if (searchRaf) return;
+      searchRaf = requestAnimationFrame(function () { searchRaf = 0; render(); });
+    });
     input.addEventListener("keydown", function (e) {
       if (e.key === "Escape") close();
       if (e.key === "Enter") {

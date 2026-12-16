@@ -15,12 +15,35 @@ window.ActivityLog = (function () {
     try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
     catch (e) { return fallback; }
   }
+  // السجل في الذاكرة بعد أول قراءة: العدّ السريع لا يقرأ التخزين ولا
+  // يكتبه مع كل عدّة، والحفظ والإشعار مجمّعان ومؤجلان لحظة قصيرة.
+  var logCache = null, saveTimer = null, notifyRaf = 0;
   function loadLog() {
+    if (logCache) return logCache;
     var log = load(KEY, { days: {} });
     if (!log || typeof log !== "object" || !log.days || typeof log.days !== "object") log = { days: {} };
+    logCache = log;
     return log;
   }
-  function saveLog(log) { try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (e) {} }
+  function saveLog(log) {
+    logCache = log;
+    try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (e) {}
+  }
+  function flushLog() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    if (logCache) saveLog(logCache);
+  }
+  function saveSoon() {
+    if (saveTimer) return;
+    saveTimer = setTimeout(function () { saveTimer = null; flushLog(); }, 350);
+  }
+  function notifySoon() {
+    if (notifyRaf) return;
+    notifyRaf = requestAnimationFrame(function () {
+      notifyRaf = 0;
+      document.dispatchEvent(new CustomEvent("azkar:activity"));
+    });
+  }
   function blankDay() {
     return { tasbih: 0, azkarCount: 0, azkarDone: 0, wird: 0, khatmah: 0, fasting: 0, actions: 0 };
   }
@@ -41,8 +64,8 @@ window.ActivityLog = (function () {
     if (!(field in day)) return;
     day[field] += Math.max(1, Math.floor(Number(amount)) || 1);
     day.actions += 1;
-    saveLog(log);
-    document.dispatchEvent(new CustomEvent("azkar:activity"));
+    saveSoon();
+    notifySoon();
   }
 
   // صلوات مسجلة في متتبع الصلوات الأصلي خلال فترة، بأسمائها لليوم.
@@ -102,11 +125,24 @@ window.ActivityLog = (function () {
 
   // ربط العدّادات الموجودة بالدفتر: عدّة الذكر وعدّة المسبحة وورد الختمة،
   // وأي ضغطة إنجاز داخل الورد اليومي ومتتبع الصيام.
+  // العدّ يحدث عند اللمس نفسه لا عند رفع الإصبع، فالإحصائية تلاحق
+  // الضغط السريع ولا تضيع عدّة إن انزلق الإصبع؛ والضغط بلوحة المفاتيح
+  // يأتي click بلا pointerdown سابق فيُحسب أيضًا.
+  function countPresses(node, field) {
+    if (!node) return;
+    var last = 0;
+    node.addEventListener("pointerdown", function () { last = Date.now(); bump(field); });
+    node.addEventListener("click", function () {
+      if (Date.now() - last >= 700) bump(field);
+    });
+  }
   function init() {
-    var counter = document.getElementById("counterBtn");
-    if (counter) counter.addEventListener("click", function () { bump("azkarCount"); });
-    var tb = document.getElementById("tbBtn");
-    if (tb) tb.addEventListener("click", function () { bump("tasbih"); });
+    countPresses(document.getElementById("counterBtn"), "azkarCount");
+    countPresses(document.getElementById("tbBtn"), "tasbih");
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) flushLog();
+    });
+    window.addEventListener("pagehide", flushLog);
     var khatmah = document.getElementById("khatmahDoneTodayBtn");
     if (khatmah) khatmah.addEventListener("click", function () { bump("khatmah"); });
     [["dailyWirdBox", "wird"], ["fastingBox", "fasting"]].forEach(function (pair) {

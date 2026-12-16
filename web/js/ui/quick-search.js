@@ -95,7 +95,11 @@
         list.appendChild(li);
       });
     }
-    inputEl.addEventListener("input", render, { passive: true });
+    var searchRaf = 0;
+    inputEl.addEventListener("input", function () {
+      if (searchRaf) return;
+      searchRaf = requestAnimationFrame(function () { searchRaf = 0; render(); });
+    }, { passive: true });
     inputEl.addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
         var first = list.querySelector("button");
