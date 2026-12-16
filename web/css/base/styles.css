@@ -204,7 +204,7 @@ input[type="checkbox"]{width:auto;margin-inline-end:8px;transform:scale(1.25)}
 .glass-hero,.glass-panel{
   border:1px solid var(--glass-border);border-radius:30px;padding:22px 18px;margin:14px 0;
   background:var(--glass-bg);
-  -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+  -webkit-backdrop-filter:blur(8px) saturate(1.25);backdrop-filter:blur(8px) saturate(1.25);
   box-shadow:var(--glass-shadow);
   animation:viewIn .55s var(--ease) both;
 }
@@ -250,3 +250,6 @@ body.on-page .daily-card,body.on-page .stats{display:none}
 main{will-change:transform}
 .page-filtered{display:none!important}
 @media (prefers-reduced-motion:reduce){main{transition:none!important}}
+
+/* أداء: البطاقات خارج الشاشة لا يرسمها المتصفح حتى تقترب */
+.card{content-visibility:auto;contain-intrinsic-size:auto 220px}

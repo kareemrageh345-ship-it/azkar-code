@@ -298,7 +298,7 @@
     if (!built) { build(container); built = true; }
     render();
     if (timer) clearInterval(timer);
-    timer = setInterval(renderStatus, REFRESH_MS);
+    timer = setInterval(function () { if (!document.hidden) renderStatus(); }, REFRESH_MS);
   }
 
   var api = {

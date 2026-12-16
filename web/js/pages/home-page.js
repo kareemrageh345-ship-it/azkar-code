@@ -15,7 +15,9 @@ window.HomePage = (function () {
 
   // عناصر البحث: الصفحات الثلاث والإعدادات، ثم كل زر في شريط الأقسام العلوي
   // باسمه العربي الأصلي، فكل ما في التطبيق قابل للبحث والفتح بضغطة.
+  var cachedEntries = null;
   function entries() {
+    if (cachedEntries) return cachedEntries;
     var list = [
       { label: "الرئيسية", icon: "🏠", go: function () { window.BottomNav.go("home"); } },
       { label: "الصلاة ومواقيت الصلاة والأذان والقبلة", icon: "🕌", go: function () { window.BottomNav.go("prayerpage"); } },
@@ -29,6 +31,7 @@ window.HomePage = (function () {
         go: function () { btn.click(); }
       });
     });
+    cachedEntries = list;
     return list;
   }
 

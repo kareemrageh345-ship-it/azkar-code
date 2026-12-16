@@ -485,7 +485,7 @@ window.Ramadan = (function () {
   }
 
   function tick() {
-    if (!state.days.length) return;
+    if (document.hidden || !state.days.length) return;
     var now = Date.now();
     var events = nextEvents(state.days, state.timezone, now);
     els.iftar.textContent = events.iftar

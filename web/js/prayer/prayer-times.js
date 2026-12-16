@@ -292,6 +292,7 @@ window.Prayer = (function () {
     return pad(h) + ":" + pad(m) + ":" + pad(sec);
   }
   function tickCountdown() {
+    if (document.hidden) return; // لا رسم والصفحة مخفية
     var el = $("prayerCountdown");
     if (!el) return;
     if (!state.timings) { el.textContent = ""; return; }
