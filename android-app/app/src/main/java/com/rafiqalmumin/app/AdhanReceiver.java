@@ -66,7 +66,7 @@ public class AdhanReceiver extends BroadcastReceiver {
         String kind = intent.getStringExtra("kind");
         if (title == null) title = "رفيق المؤمن";
         if (body == null) body = "";
-        if ("adhan".equals(kind) && url != null && url.startsWith("https://")) {
+        if ("adhan".equals(kind) && url != null && (url.startsWith("https://") || url.startsWith("audio/adhan/"))) {
             Intent svc = new Intent(context, AdhanService.class);
             svc.setAction(AdhanService.ACTION_PLAY);
             svc.putExtra("title", title);

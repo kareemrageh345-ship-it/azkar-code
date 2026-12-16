@@ -509,10 +509,21 @@ window.QuranSearch = (function () {
         return;
       }
 
-      // دون اتصال: البحث في المصحف المحمّل على الجهاز إن وُجد، بلا أي شبكة
+      // المصحف كاملًا داخل التطبيق: البحث المحلي أولًا دائمًا، بنت أو من دون نت
+      if (window.AzkarOffline && window.AzkarOffline.searchQuranLocal) {
+        setStatus("جارٍ البحث في المصحف داخل التطبيق…");
+        window.AzkarOffline.searchQuranLocal(query, 100).then(function (matches) {
+          if (seq !== state.seq) return;
+          showMatches(query, matches.length, matches, true, query);
+        }).catch(function () {
+          if (seq !== state.seq) return;
+          setStatus("تعذر البحث في المصحف داخل التطبيق الآن، حاول مرة أخرى.");
+        });
+        return;
+      }
       if (!navigator.onLine) {
         if (window.AzkarOffline && window.AzkarOffline.searchQuranLocal) {
-          setStatus("غير متصل — جارٍ البحث في المصحف المحمّل على جهازك…");
+          setStatus("جارٍ البحث في المصحف داخل التطبيق…");
           window.AzkarOffline.searchQuranLocal(query, 100).then(function (matches) {
             if (seq !== state.seq) return;
             if (matches.length) { showMatches(query, matches.length, matches, true, query); return; }

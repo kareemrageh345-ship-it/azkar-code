@@ -59,7 +59,9 @@ window.BottomNav = (function () {
       if (on && gloss) {
         // القياس مرة واحدة لكل عرض شاشة، وبعدها transform فقط
         var key = window.innerWidth + ":" + current;
-        if (!glossGeom[key]) glossGeom[key] = { w: btn.offsetWidth, x: btn.offsetLeft };
+        // لا قياس واللوحة مخفية أثناء البوابات حتى لا تتخزن لمعة بعرض صفر
+        if (!btn.offsetWidth) { gloss.style.opacity = "0"; return; }
+        if (!glossGeom[key] || !glossGeom[key].w) glossGeom[key] = { w: btn.offsetWidth, x: btn.offsetLeft };
         gloss.style.width = glossGeom[key].w + "px";
         gloss.style.transform = "translateX(" + glossGeom[key].x + "px)";
         gloss.style.opacity = "1";
@@ -95,6 +97,8 @@ window.BottomNav = (function () {
     });
     var gate = document.getElementById("locGate");
     if (gate) obs.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
+    var profileGate = document.querySelector(".profile-gate");
+    if (profileGate) obs.observe(profileGate, { attributes: true, attributeFilter: ["hidden"] });
     window.addEventListener("resize", function () { glossGeom = {}; paint(); });
   }
 

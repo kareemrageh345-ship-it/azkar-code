@@ -36,7 +36,7 @@ public class AdhanService extends Service {
         } else {
             startForeground(42, n);
         }
-        if (url == null || !url.startsWith("https://")) {
+        if (url == null || !(url.startsWith("https://") || url.startsWith("audio/adhan/"))) {
             stopSelfClean();
             return START_NOT_STICKY;
         }
@@ -52,7 +52,15 @@ public class AdhanService extends Service {
                     .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build());
-            player.setDataSource(url);
+            if (url.startsWith("audio/adhan/")) {
+                // صوت الأذان داخل التطبيق نفسه: يعمل دون نت وقت الصلاة
+                android.content.res.AssetFileDescriptor afd =
+                        getAssets().openFd("web/" + url);
+                player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                afd.close();
+            } else {
+                player.setDataSource(url);
+            }
             player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                 public void onPrepared(MediaPlayer mp) { mp.start(); }
             });

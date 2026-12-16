@@ -7,6 +7,19 @@ window.AzkarHadith = (function () {
   "use strict";
 
   var CDN = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/";
+  // البخاري ومسلم والترمذي ملفاتها داخل التطبيق نفسه بطلب كريم: تعمل دون نت
+  var BUNDLED = {
+    bukhari: "data/ara-bukhari.min.json",
+    muslim: "data/ara-muslim.min.json",
+    abudawud: "data/ara-abudawud.min.json",
+    tirmidhi: "data/ara-tirmidhi.min.json",
+    nasai: "data/ara-nasai.min.json",
+    ibnmajah: "data/ara-ibnmajah.min.json",
+    malik: "data/ara-malik.min.json",
+    riyad: "data/ara-riyad.json",
+    nawawi: "data/ara-nawawi.min.json",
+    qudsi: "data/ara-qudsi.min.json"
+  };
   var PAGE_SIZE = 20;
   // رياض الصالحين يصل على أجزاء كثيرة (كتاب × صفحات من 100 حديث):
   // نجلبها بتوازٍ محدود بدل التتابع، ونعيد محاولة الجزء الفاشل،
@@ -118,6 +131,7 @@ window.AzkarHadith = (function () {
         text: h.text.trim(),
         book: book,
         bookName: sections[String(book)] || (book ? "الكتاب " + book : "أحاديث بلا كتاب محدد"),
+        chapter: h.chapter || "",
         grades: (Array.isArray(h.grades) ? h.grades : []).filter(function (g) {
           return g && (g.name || g.grade);
         }).map(function (g) { return (g.name || "") + ": " + (g.grade || ""); })
@@ -250,8 +264,13 @@ window.AzkarHadith = (function () {
     // الناقص لا يُعامل كمكتمل: إعادة فتح المصدر تستكمل أجزاءه الناقصة فقط
     if (cached && !cached.partial) return Promise.resolve(cached);
     if (inflight[src.id]) return inflight[src.id];
-    var p = src.edition ? fetchJson(CDN + src.edition + ".min.json").then(function (j) { return fromEdition(src, j); })
-                        : fetchRiyad(src, onProgress);
+    var p = BUNDLED[src.id]
+      ? fetch(BUNDLED[src.id]).then(function (r) {
+          if (!r.ok) throw new Error("bundled http " + r.status);
+          return r.json();
+        }).then(function (j) { return fromEdition(src, j); })
+      : src.edition ? fetchJson(CDN + src.edition + ".min.json").then(function (j) { return fromEdition(src, j); })
+                    : fetchRiyad(src, onProgress);
     var tracked = p.then(function (data) {
       cache[src.id] = data;
       delete inflight[src.id];
@@ -319,7 +338,9 @@ window.AzkarHadith = (function () {
         el.hadithBrowser.hidden = true;
         var card = el.hadithSources.closest(".card"); if (card) card.hidden = false;
       });
-    el.hadithStatus.textContent = "⏳ جارٍ تحميل " + src.title + "… أول مرة قد تأخذ لحظات حسب اتصالك.";
+    el.hadithStatus.textContent = BUNDLED[src.id]
+      ? "⏳ جارٍ فتح " + src.title + " من داخل التطبيق…"
+      : "⏳ جارٍ تحميل " + src.title + "… أول مرة قد تأخذ لحظات حسب اتصالك.";
     el.hadithBrowser.hidden = true;
     return loadSource(src, function (doneParts, totalParts) {
       if (seq !== openSeq) return;

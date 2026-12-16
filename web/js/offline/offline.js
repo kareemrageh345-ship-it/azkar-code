@@ -12,6 +12,10 @@
   var DB_NAME = "azkar-offline-texts-v1";
   var STORE = "texts";
   var QURAN_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
+  // المصحف العثماني كاملًا والبخاري ومسلم والترمذي مضمّنة داخل التطبيق نفسه
+  // بطلب كريم، فتعمل بنت أو من دون نت ودون أي تحميل إضافي.
+  var BUNDLED_QURAN_URL = "data/quran-uthmani.json";
+  var BUNDLED_HADITH = { bukhari: true, muslim: true, abudawud: true, tirmidhi: true, nasai: true, ibnmajah: true, malik: true, riyad: true, nawawi: true, qudsi: true };
   var QURAN_APPROX_MB = 2.1; // قيس فعليًا من المصدر
   var HADITH_CDN = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/";
   var HADITH_CACHE = "azkar-hadith-v1"; // نفس كاش hadith.js
@@ -67,12 +71,43 @@
       });
     });
   }
+  var bundledQuranPromise = null;
+  function loadBundledQuran() {
+    if (bundledQuranPromise) return bundledQuranPromise;
+    bundledQuranPromise = fetch(BUNDLED_QURAN_URL).then(function (res) {
+      if (!res.ok) throw new Error("bundled quran http " + res.status);
+      return res.json();
+    }).then(function (j) {
+      var surahs = j && j.surahs;
+      if (!Array.isArray(surahs) || surahs.length !== 114) throw new Error("bad bundled quran");
+      surahs.forEach(function (surah, i) {
+        var meta = root.SURAHS && root.SURAHS[i];
+        if (!surah || surah.number !== i + 1 || !Array.isArray(surah.ayahs) ||
+            (meta && surah.ayahs.length !== meta.ayahs)) throw new Error("incomplete bundled quran");
+        surah.ayahs.forEach(function (a, j2) {
+          if (!a || a.n !== j2 + 1 || typeof a.text !== "string" || !a.text.trim()) {
+            throw new Error("bad bundled ayah");
+          }
+        });
+      });
+      return surahs;
+    }).catch(function (err) { bundledQuranPromise = null; throw err; });
+    return bundledQuranPromise;
+  }
   function getSurahText(n) {
-    return idb("readonly", function (s) { return s.get("surah:" + n); })
-      .then(function (v) { return Array.isArray(v) && v.length ? v : null; })
-      .catch(function () { return null; });
+    return loadBundledQuran().then(function (surahs) {
+      var surah = surahs[n - 1];
+      return surah ? surah.ayahs : null;
+    }).catch(function () {
+      return idb("readonly", function (s) { return s.get("surah:" + n); })
+        .then(function (v) { return Array.isArray(v) && v.length ? v : null; })
+        .catch(function () { return null; });
+    });
   }
   function quranStatus() {
+    return loadBundledQuran().then(function () {
+      return { supported: true, surahs: 114, complete: true, bundled: true };
+    }).catch(function () {
     return idb("readonly", function (s) { return s.getAllKeys(); })
       .then(function (keys) {
         var count = (keys || []).filter(function (k) {
@@ -81,6 +116,7 @@
         return { supported: true, surahs: count, complete: count >= 114 };
       })
       .catch(function () { return { supported: false, surahs: 0, complete: false }; });
+    });
   }
   function deleteQuran() {
     return idb("readwrite", function (s) { return s.clear(); })
@@ -90,6 +126,11 @@
   // تحميل نص المصحف كاملًا مرة واحدة (نحو 2.1 ميغابايت) وتخزينه سورة سورة،
   // بعد فحص اكتمال كل سورة مقابل عدد آياتها المعروف، فلا يُحفظ نص ناقص.
   function downloadQuran(onProgress) {
+    // المضمّن داخل التطبيق هو الأصل؛ لا نت ولا تحميل إضافي
+    return loadBundledQuran().then(function () {
+      if (onProgress) { try { onProgress(1, 0, 0); } catch (e) {} }
+      return { surahs: 114, bundled: true };
+    }).catch(function () {
     if (!isOnline()) return Promise.reject(new Error("offline"));
     return fetch(QURAN_URL).then(function (res) {
       if (!res.ok) throw new Error("http " + res.status);
@@ -134,6 +175,7 @@
         return null;
       }).then(function () { return { surahs: 114 }; });
     });
+    });
   }
 
   // بحث محلي في المصحف المحمّل: يطابق كلمات العبارة بعد إزالة التشكيل،
@@ -160,7 +202,11 @@
             return getSurahText(surahNum).then(function (data) {
               if (!data) return;
               data.forEach(function (a) {
-                if (results.length < max && normalizeAr(a.text).indexOf(q) !== -1) {
+                // الرحمن بالألف الخنجرية تُكتب الرحمن في الإملاء العادي:
+                // نطابق الصورتين (خنجرية=ألف، وخنجرية محذوفة) فلا تضيع نتيجة
+                var norm = normalizeAr(a.text);
+                var normNoDagger = normalizeAr(String(a.text).replace(/\u0670/g, ""));
+                if (results.length < max && (norm.indexOf(q) !== -1 || normNoDagger.indexOf(q) !== -1)) {
                   results.push({
                     surah: surahNum, ayah: a.n, text: a.text,
                     surahName: root.SURAHS && root.SURAHS[surahNum - 1]
@@ -180,6 +226,7 @@
   // ---------- الأحاديث: تحميل كل مصدر على حدة ----------
   function hadithUrl(src) { return src.edition ? HADITH_CDN + src.edition + ".min.json" : null; }
   function hadithDownloaded(src) {
+    if (BUNDLED_HADITH[src.id]) return Promise.resolve(true);
     if (src.id === "riyad") {
       try {
         var manifest = JSON.parse(root.localStorage.getItem("azkar_riyad_manifest_v1") || "null");
@@ -205,6 +252,7 @@
     });
   }
   function deleteHadith(src) {
+    if (BUNDLED_HADITH[src.id]) return Promise.resolve(false); // مضمّن داخل التطبيق
     if (src.id === "riyad") {
       try {
         var keys = [];
@@ -373,12 +421,13 @@
         qStatus.textContent = !st.supported
           ? "هذا المتصفح لا يدعم تخزين النصوص الكبيرة؛ ما تقرؤه من سور يبقى محفوظًا محليًا كما هو."
           : st.complete
-            ? "✓ المصحف محمّل كاملًا على جهازك: القراءة والبحث والتنقل بالأجزاء تعمل دون اتصال."
+            ? "✓ المصحف كاملًا داخل التطبيق نفسه (114 سورة بالرسم العثماني): القراءة والبحث والتنقل بالأجزاء تعمل بنت أو من دون نت ودون تحميل."
             : st.surahs
               ? "محمّل جزئيًا: " + st.surahs + " من 114 سورة. أكمل التحميل بالإنترنت."
               : "غير محمّل بعد. حمّله مرة واحدة بالإنترنت (" + fmtMb(QURAN_APPROX_MB) +
                 ") ثم اقرأ وابحث دون اتصال.";
-        qDel.hidden = !st.surahs;
+        qDel.hidden = !st.surahs || !!st.bundled;
+        qBtn.hidden = !!st.bundled;
         qBtn.textContent = st.complete ? "إعادة تحميل المصحف" : "تحميل المصحف (" + fmtMb(QURAN_APPROX_MB) + ")";
       });
     }
@@ -405,10 +454,9 @@
     renderQuran();
 
     // الأحاديث مصدرًا مصدرًا
-    host.appendChild(el("h3", null, "📚 الأحاديث: حمّل كل مصدر على حدة"));
+    host.appendChild(el("h3", null, "📚 الأحاديث: كل المصادر العشرة داخل التطبيق"));
     host.appendChild(el("p", "muted small",
-      "الحجم مكتوب قبل كل تحميل، وما قرأته من أي مصدر يبقى محفوظًا على جهازك أصلًا. " +
-      "حمّل ما تحتاجه فقط حتى لا تمتلئ المساحة."));
+      "كل مصادر الأحاديث العشرة ملفاتها داخل التطبيق وتعمل بنت أو من دون نت ودون تحميل."));
     var list = el("div", "offline-hadith-list");
     host.appendChild(list);
     HADITH_SOURCES.forEach(function (src) {
@@ -424,8 +472,10 @@
       list.appendChild(row);
       function render() {
         hadithDownloaded(src).then(function (done) {
-          status.textContent = done ? "✓ محفوظ على الجهاز" : "غير محمّل";
-          del.hidden = !done;
+          var bundled = !!BUNDLED_HADITH[src.id];
+          status.textContent = bundled ? "✓ داخل التطبيق نفسه — يعمل دون نت" : done ? "✓ محفوظ على الجهاز" : "غير محمّل";
+          del.hidden = !done || bundled;
+          btn.hidden = bundled;
           btn.textContent = done ? "تحديث" : "تحميل";
         });
       }

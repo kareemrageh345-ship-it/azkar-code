@@ -15,11 +15,11 @@ window.Adhan = (function () {
   // a9 موثق في صفحة aladhan.com/download-adhans باسم مشاري راشد العفاسي.
   // الباقي خيارات إضافية من نفس المكتبة دون نسبة لمؤذن لم يثبت اسمه.
   var VOICES = [
-    { id: "a9", label: "مشاري راشد العفاسي", url: "https://cdn.aladhan.com/audio/adhans/a9.mp3" },
-    { id: "a1", label: "أذان إضافي ١ من مكتبة Aladhan", url: "https://cdn.aladhan.com/audio/adhans/a1.mp3" },
-    { id: "a2", label: "أذان إضافي ٢ من مكتبة Aladhan", url: "https://cdn.aladhan.com/audio/adhans/a2.mp3" },
-    { id: "a3", label: "أذان إضافي ٣ من مكتبة Aladhan", url: "https://cdn.aladhan.com/audio/adhans/a3.mp3" },
-    { id: "a4", label: "أذان إضافي ٤ من مكتبة Aladhan", url: "https://cdn.aladhan.com/audio/adhans/a4.mp3" }
+    { id: "a9", label: "مشاري راشد العفاسي", url: "audio/adhan/a9.mp3" },
+    { id: "a1", label: "أذان إضافي ١ من مكتبة Aladhan", url: "audio/adhan/a1.mp3" },
+    { id: "a2", label: "أذان إضافي ٢ من مكتبة Aladhan", url: "audio/adhan/a2.mp3" },
+    { id: "a3", label: "أذان إضافي ٣ من مكتبة Aladhan", url: "audio/adhan/a3.mp3" },
+    { id: "a4", label: "أذان إضافي ٤ من مكتبة Aladhan", url: "audio/adhan/a4.mp3" }
   ];
   var PRE_OPTIONS = [0, 5, 10, 15, 30];
 

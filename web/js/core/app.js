@@ -298,9 +298,9 @@ window.AzkarApp = (function () {
       ["gear", "الإعدادات", function () { show("settings"); }, "data-view", "settings"]
     ];
     var frag = document.createDocumentFragment();
-    entries.forEach(function (e) {
+    entries.forEach(function (e, idx) {
       var b = document.createElement("button");
-      b.className = "tab-icon";
+      b.className = idx >= 34 ? "tab-icon extra-tab" : "tab-icon";
       b.setAttribute("data-tab-label", e[5] || e[1]); // للبحث السريع: الاسم الكامل
       var icon = document.createElement("span"); icon.className = "tab-icon-glyph"; icon.innerHTML = tabSvg(e[0]);
       var label = document.createElement("span"); label.className = "tab-icon-label"; label.textContent = e[1];

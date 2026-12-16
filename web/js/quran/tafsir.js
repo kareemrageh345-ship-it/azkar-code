@@ -41,24 +41,33 @@ window.Tafsir = (function () {
     } catch (e) {}
     return null;
   }
+  var bundledPromise = {};
+  function loadBundled(kind) {
+    if (bundledPromise[kind]) return bundledPromise[kind];
+    var url = kind === "translation" ? "data/quran-en-sahih.json" : "data/tafsir-muyassar.json";
+    bundledPromise[kind] = fetch(url).then(function (r) {
+      if (!r.ok) throw new Error("bundled HTTP " + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!j || !Array.isArray(j.surahs) || j.surahs.length !== 114) throw new Error("bad bundled");
+      return j.surahs;
+    }).catch(function (e) { delete bundledPromise[kind]; throw e; });
+    return bundledPromise[kind];
+  }
+  var mode = "tafsir"; // tafsir | translation
   function fetchTafsir(n) {
-    var cached = loadCache(n);
-    if (cached) return Promise.resolve(cached);
-    if (inflight[n]) return inflight[n];
-    inflight[n] = fetch("https://api.alquran.cloud/v1/surah/" + n + "/ar.muyassar")
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (j) {
-        if (!j || !j.data || !j.data.ayahs || !j.data.ayahs.length) throw new Error("bad response");
-        var data = j.data.ayahs.map(function (a) {
-          return { n: a && a.numberInSurah, text: a && a.text };
-        });
+    var key = mode + ":" + n;
+    if (inflight[key]) return inflight[key];
+    inflight[key] = loadBundled(mode).then(function (surahs) {
+      var surah = surahs[n - 1];
+      if (!surah || !Array.isArray(surah.ayahs)) throw new Error("bad bundled surah");
+      var data = surah.ayahs.map(function (a) { return { n: a && a.n, text: a && a.text }; });
         if (!isComplete(data, n)) throw new Error("incomplete tafsir " + n);
-        try { localStorage.setItem(CACHE_PREFIX + n, JSON.stringify(data)); } catch (e) {}
         return data;
       })
-      .then(function (data) { delete inflight[n]; return data; },
-            function (err) { delete inflight[n]; throw err; });
-    return inflight[n];
+      .then(function (data) { delete inflight[key]; return data; },
+            function (err) { delete inflight[key]; throw err; });
+    return inflight[key];
   }
 
   function renderBox(title, body) {
@@ -71,12 +80,12 @@ window.Tafsir = (function () {
     p.textContent = body;
     var note = document.createElement("p");
     note.className = "muted";
-    note.textContent = NOTE;
+    note.textContent = mode === "translation" ? "ملحوظة: ترجمة معاني Sahih International كاملة داخل التطبيق وتعمل دون نت." : NOTE;
     box.appendChild(h); box.appendChild(p); box.appendChild(note);
   }
 
   function showAyah(surah, ayahNum) {
-    renderBox("📚 التفسير الميسّر — سورة " + surahName(surah) + "، الآية " + ayahNum, "جارٍ جلب التفسير…");
+    renderBox((mode === "translation" ? "🌍 ترجمة المعاني (Sahih International) — سورة " : "📚 التفسير الميسّر — سورة ") + surahName(surah) + "، الآية " + ayahNum, "جارٍ الفتح من داخل التطبيق…");
     fetchTafsir(surah).then(function (data) {
       if (!active || currentSurah() !== surah) return; // تغيّرت السورة أثناء الجلب
       var item = null;
@@ -85,29 +94,35 @@ window.Tafsir = (function () {
         renderBox("📚 التفسير الميسّر", "لم يُعثر على تفسير هذه الآية في المصدر.");
         return;
       }
-      renderBox("📚 التفسير الميسّر — سورة " + surahName(surah) + "، الآية " + ayahNum, item.text);
+      renderBox((mode === "translation" ? "🌍 ترجمة المعاني (Sahih International) — سورة " : "📚 التفسير الميسّر — سورة ") + surahName(surah) + "، الآية " + ayahNum, item.text);
       var box = $("tafsirBox");
       if (box) box.scrollIntoView({ behavior: "auto", block: "nearest" });
     }).catch(function () {
       if (!active || currentSurah() !== surah) return;
       renderBox("📚 التفسير الميسّر", navigator.onLine ?
         "تعذر جلب التفسير، حاول مرة أخرى." :
-        "لا يوجد اتصال بالإنترنت، وتفسير هذه السورة غير محفوظ على جهازك بعد.");
+        "تعذر فتحه من داخل التطبيق الآن، أعد المحاولة.");
     });
   }
 
-  function setActive(on) {
+  function setActive(on, nextMode) {
+    if (nextMode) mode = nextMode;
     active = !!on;
     var toggle = $("tafsirToggle"), box = $("tafsirBox");
     if (toggle) {
       toggle.setAttribute("aria-pressed", active ? "true" : "false");
       toggle.classList.toggle("active", active);
-      toggle.textContent = active ? "📚 التفسير: مفعّل (اضغط للإيقاف)" : "📚 التفسير الميسّر";
+      toggle.textContent = active && mode === "tafsir" ? "📚 التفسير: مفعّل (اضغط للإيقاف)" : "📚 التفسير الميسّر";
+      var tr = $("translationToggle");
+      if (tr) { tr.setAttribute("aria-pressed", active && mode === "translation" ? "true" : "false");
+        tr.classList.toggle("active", active && mode === "translation");
+        tr.textContent = active && mode === "translation" ? "🌍 الترجمة: مفعّلة (اضغط للإيقاف)" : "🌍 ترجمة المعاني"; }
     }
     if (active) {
       lastSurah = currentSurah();
-      renderBox("📚 وضع التفسير مفعّل",
-        "اضغط على أي آية لعرض تفسيرها هنا بدل تشغيل الصوت. أوقف الوضع للعودة للاستماع بالضغط.");
+      renderBox(mode === "translation" ? "🌍 وضع ترجمة المعاني مفعّل" : "📚 وضع التفسير مفعّل",
+        mode === "translation" ? "اضغط على أي آية لعرض ترجمة معناها هنا بدل تشغيل الصوت. الترجمة كاملة داخل التطبيق وتعمل دون نت."
+                               : "اضغط على أي آية لعرض تفسيرها هنا بدل تشغيل الصوت. التفسير كامل داخل التطبيق ويعمل دون نت.");
       // تجهيز تفسير السورة الحالية في الخلفية لتكون أول ضغطة فورية
       if (lastSurah) fetchTafsir(lastSurah).catch(function () {});
     } else if (box) {
@@ -154,7 +169,13 @@ window.Tafsir = (function () {
     var box = $("tafsirBox");
     if (box) box.hidden = true;
     var toggle = $("tafsirToggle");
-    if (toggle) toggle.addEventListener("click", function () { setActive(!active); });
+    if (toggle) toggle.addEventListener("click", function () {
+      if (active && mode === "tafsir") setActive(false); else setActive(true, "tafsir");
+    });
+    var trToggle = $("translationToggle");
+    if (trToggle) trToggle.addEventListener("click", function () {
+      if (active && mode === "translation") setActive(false); else setActive(true, "translation");
+    });
     var ayahs = $("ayahs");
     if (ayahs) ayahs.addEventListener("click", onAyahsClick, true); // capture قبل معالج الآية الأصلي
     observeSurahChange();

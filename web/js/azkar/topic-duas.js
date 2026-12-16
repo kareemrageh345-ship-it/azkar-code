@@ -98,7 +98,7 @@
       .trim();
   }
   // نفس بناء audio.js لروابط تسجيلات حصن المسلم البشرية.
-  function hisnUrl(id) { return "https://www.hisnmuslim.com/audio/ar/" + id + ".mp3"; }
+  function hisnUrl(id) { return "audio/hisn/" + id + ".mp3"; } // تسجيلات حصن المسلم داخل التطبيق
   function shareText(category, item) {
     return "🤲 دعاء " + category.title + "\n\n" + item.text +
       "\n\nالمصدر: " + item.source + "\n\n— من رفيق المؤمن";
