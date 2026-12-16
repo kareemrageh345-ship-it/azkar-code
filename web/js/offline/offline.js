@@ -225,6 +225,33 @@
   // ---------- Service Worker: تسجيل وتحديث ----------
   var swState = { supported: false, registered: false, controlled: false, error: null };
   function registerServiceWorker() {
+    // داخل تطبيق أندرويد الأصول محلية أصلًا، وعامل خدمة قديم يطلب
+    // الملفات من النطاق الوهمي عبر الشبكة الحقيقية فيكسر CSS والصور.
+    // الحل: لا تسجيل داخل التطبيق، وإلغاء أي عامل قديم ومسح كاشه.
+    var nativeApp = false;
+    try {
+      nativeApp = !!(root.AndroidBridge && root.AndroidBridge.isNative &&
+                     root.AndroidBridge.isNative()) ||
+                  root.location.hostname === "rafiq.app";
+    } catch (e) {}
+    if (nativeApp) {
+      swState.supported = false;
+      try {
+        if ("serviceWorker" in navigator) {
+          // داخل التطبيق يُقدَّم sw.js كعامل إلغاء: تسجيله يستبدل أي
+          // عامل قديم مكسور، فيمسح كاشه ويلغي نفسه ويعيد التحميل نظيفًا
+          navigator.serviceWorker.register("sw.js").catch(function () {});
+        }
+        if (root.caches && root.caches.keys) {
+          root.caches.keys().then(function (names) {
+            names.forEach(function (n) {
+              if (n.indexOf("azkar-shell-") === 0) root.caches.delete(n);
+            });
+          }).catch(function () {});
+        }
+      } catch (e) {}
+      return Promise.resolve(swState);
+    }
     if (!("serviceWorker" in navigator)) {
       swState.supported = false;
       return Promise.resolve(swState);

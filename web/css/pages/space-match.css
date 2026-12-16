@@ -5,9 +5,9 @@ body.dark{background:linear-gradient(180deg,#0a243d,#071a2c 60%,#04111e)}
 body[data-theme]:not([data-theme="apple-sky-blue"]){background:var(--bg-grad)}
 header{position:static;display:block;background:transparent;border:0;padding:14px 16px 4px;max-width:760px;margin:0 auto}
 .header-top{display:flex;align-items:center;justify-content:space-between;direction:ltr}
-.header-top .profile-chip{direction:rtl;order:1}
+.header-top .profile-chip{direction:rtl;order:3}
 .header-top .app-logo{order:2}
-.header-top .top-search-btn{order:3}
+.header-top .top-search-btn{order:1}
 .app-logo{width:54px;height:54px;border-radius:15px;box-shadow:0 8px 20px rgba(7,51,46,.28)}
 .top-search-btn{width:52px;height:52px;border-radius:50%;background:#fff;border:1px solid #bcdcf5;box-shadow:0 6px 16px rgba(10,110,189,.14);display:grid;place-items:center;margin:0}
 .top-search-btn svg{width:25px;height:25px;fill:none;stroke:#0a6ebd;stroke-width:2.2;stroke-linecap:round}
@@ -124,6 +124,8 @@ body.dark .settings-text b{color:var(--text)}
 .splash-name{font-size:2.7rem;color:#fdf6e3;margin-top:1.4rem;text-shadow:0 3px 22px rgba(0,0,0,.35)}
 .splash-tagline{font-size:1.12rem;color:rgba(253,246,227,.92)}
 .splash-line{width:150px;height:3px;border-radius:99px;margin-top:1.6rem;background:linear-gradient(90deg,transparent,#d4af37 25%,#f3d98b 55%,#d4af37 80%,transparent)}
+.splash-line{background-size:200% 100%;animation:splashLineMove 1.6s ease-in-out infinite}
+@keyframes splashLineMove{0%{background-position:120% 0;transform:scaleX(.55);opacity:.55}50%{transform:scaleX(1);opacity:1}100%{background-position:-120% 0;transform:scaleX(.55);opacity:.55}}
 
 .daily-card,.stats{margin-left:0;margin-right:0}
 .home-place{font-weight:800;font-size:1.05rem;color:#0b3556;margin:0}

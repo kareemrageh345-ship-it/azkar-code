@@ -97,6 +97,8 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         if (Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(true);
 
+        // أصول محلية رخيصة: لا كاش HTTP قديم يكسر نسخة جديدة أبدًا
+        webView.clearCache(true);
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
         webView.setWebViewClient(new Client());
         webView.setWebChromeClient(new Chrome());
@@ -200,12 +202,28 @@ public class MainActivity extends Activity {
             // لا Service Worker داخل التطبيق: الأصول محلية أصلًا، ومنعها يضمن
             // أن أي تحديث قادم للملف لا يعلق على نسخة مخزنة قديمة.
             if (path.equals("/sw.js")) {
+                // عامل إلغاء: يلغي أي عامل خدمة قديم كان يكسر تحميل
+                // CSS والصور، ويمسح كاشه، ويعيد تحميل الصفحة نظيفة.
                 return response("application/javascript",
-                        "// native app: assets are local\n");
+                        "self.addEventListener('install',function(e){"
+                        + "self.skipWaiting();});"
+                        + "self.addEventListener('activate',function(e){"
+                        + "e.waitUntil((async function(){"
+                        + "try{var ks=await caches.keys();"
+                        + "await Promise.all(ks.map(function(k){"
+                        + "return caches.delete(k);}));}catch(err){}"
+                        + "try{await self.registration.unregister();}catch(err){}"
+                        + "try{var cs=await self.clients.matchAll("
+                        + "{type:'window'});"
+                        + "cs.forEach(function(c){c.navigate(c.url);});}"
+                        + "catch(err){}})());});\n");
             }
             try {
                 InputStream in = getAssets().open("web" + path);
-                return new WebResourceResponse(mime(path), "UTF-8", in);
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Cache-Control", "no-store");
+                return new WebResourceResponse(mime(path), "UTF-8", 200,
+                        "OK", headers, in);
             } catch (Exception e) {
                 return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
                         new HashMap<>(),
