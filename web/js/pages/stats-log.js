@@ -112,13 +112,38 @@ window.ActivityLog = (function () {
     return out;
   }
 
-  // تصفير الإحصائيات من الأول: دفتر النشاط وسلسلة الأيام وإنجاز اليوم،
-  // بلا مساس بالمفضلة أو الإعدادات أو المكان أو الملف الشخصي.
-  function reset() {
-    saveLog({ days: {} });
+  // تصفير فترة بعينها: "day" اليوم فقط، "month" الشهر كله، "year" السنة
+  // كلها، وبلا وسيط الكل. يمسح كل مصدر تقرأ منه إحصائيات الفترة: دفتر
+  // النشاط (وفيه التسبيحات) ومتتبع الصلوات وسلسلة الأيام وإنجاز اليوم،
+  // فتظهر كل الأرقام صفرًا فورًا، ويلغي أي حفظ مؤجل حتى لا تعود القيم
+  // القديمة بعد التصفير أو إعادة الفتح. فترات أخرى لا تُمس.
+  function reset(period) {
+    var iso = todayISO();
+    var prefix = period === "day" ? iso
+      : period === "month" ? iso.slice(0, 7)
+      : period === "year" ? iso.slice(0, 4) : "";
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    var log = loadLog();
+    Object.keys(log.days).forEach(function (date) {
+      if (date.indexOf(prefix) === 0) delete log.days[date];
+    });
+    saveLog(log); // كتابة فورية، لا مؤجلة
     try {
-      localStorage.setItem("azkar_stats", JSON.stringify({ days: [] }));
-      localStorage.setItem("azkar_done_today", JSON.stringify({ date: todayISO(), keys: [] }));
+      var prayers = load("azkar_prayer_tracker_v1", {});
+      if (prayers && typeof prayers === "object") {
+        Object.keys(prayers).forEach(function (date) {
+          if (date.indexOf(prefix) === 0) delete prayers[date];
+        });
+        localStorage.setItem("azkar_prayer_tracker_v1", JSON.stringify(prayers));
+      }
+      var stats = load("azkar_stats", { days: [] });
+      var days = stats && Array.isArray(stats.days) ? stats.days : [];
+      localStorage.setItem("azkar_stats", JSON.stringify({
+        days: days.filter(function (d) { return String(d).indexOf(prefix) !== 0; })
+      }));
+      // إنجاز اليوم داخل كل فترة حالية (يوم/شهر/سنة) فيُصفَّر معها.
+      localStorage.setItem("azkar_done_today",
+        JSON.stringify({ date: iso, keys: [] }));
     } catch (e) {}
     document.dispatchEvent(new CustomEvent("azkar:activity"));
   }

@@ -81,27 +81,35 @@ window.YouPage = (function () {
       if (chip) chip.click();
     });
 
-    // تصفير الإحصائيات: ضغطة أولى للتنبيه وثانية للتأكيد، بلا confirm.
-    var resetBtn = document.getElementById("youResetStatsBtn");
+    // تصفير كل فترة وحدها: زر لليوم وزر للشهر وزر للسنة، ضغطة أولى
+    // للتنبيه وثانية للتأكيد، بلا confirm. تصفير اليوم يصفّر تسبيحات
+    // اليوم، والشهر يصفّر الشهر كله، والسنة تصفّر السنة كلها.
     var resetMsg = document.getElementById("youResetStatsMsg");
-    if (resetBtn) resetBtn.addEventListener("click", function () {
-      if (!resetArmed) {
-        resetArmed = true;
-        resetBtn.textContent = "اضغط مرة أخرى لتأكيد التصفير";
-        if (resetMsg) resetMsg.textContent = "ستُصفَّر إحصائيات اليوم والشهر والسنة فقط";
-        clearTimeout(resetTimer);
-        resetTimer = setTimeout(function () {
-          resetArmed = false;
-          resetBtn.textContent = "↺ تصفير الإحصائيات من الأول";
-          if (resetMsg) resetMsg.textContent = "";
-        }, 4000);
-        return;
-      }
-      clearTimeout(resetTimer); resetArmed = false;
-      window.ActivityLog.reset();
-      resetBtn.textContent = "↺ تصفير الإحصائيات من الأول";
-      if (resetMsg) resetMsg.textContent = "بداية جديدة 🌿 تقبل الله منك";
-      paintStats();
+    var labels = { day: "↺ تصفير اليوم", month: "↺ تصفير الشهر", year: "↺ تصفير السنة" };
+    var scopes = { day: "ستُصفَّر إحصائيات اليوم فقط، ومنها التسبيحات",
+      month: "ستُصفَّر إحصائيات الشهر كله، ومنها التسبيحات",
+      year: "ستُصفَّر إحصائيات السنة كلها، ومنها التسبيحات" };
+    document.querySelectorAll("[data-reset-period]").forEach(function (btn) {
+      var period = btn.getAttribute("data-reset-period");
+      btn.addEventListener("click", function () {
+        if (resetArmed !== period) {
+          resetArmed = period;
+          btn.textContent = "اضغط مرة أخرى لتأكيد التصفير";
+          if (resetMsg) resetMsg.textContent = scopes[period];
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(function () {
+            resetArmed = false;
+            btn.textContent = labels[period];
+            if (resetMsg) resetMsg.textContent = "";
+          }, 4000);
+          return;
+        }
+        clearTimeout(resetTimer); resetArmed = false;
+        window.ActivityLog.reset(period);
+        btn.textContent = labels[period];
+        if (resetMsg) resetMsg.textContent = "بداية جديدة 🌿 تقبل الله منك";
+        paintStats(); // كل أرقام الفترة صفر فورًا، ومنها التسبيحات
+      });
     });
   }
 
