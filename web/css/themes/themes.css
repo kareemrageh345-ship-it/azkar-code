@@ -77,7 +77,7 @@ body.dark[data-theme="apple-sky-blue"]{--bg:#071a2c;--card:#0d2a44;--text:#eaf6f
 .theme-row{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .theme-row::-webkit-scrollbar{display:none}
 .theme-option{flex:1 0 104px;border-radius:20px;padding:10px;background:var(--card);color:var(--text);
-  border:2px solid var(--border);text-align:center;transition:transform .25s var(--ease),border-color .25s var(--ease),box-shadow .25s var(--ease)}
+  border:2px solid var(--border);text-align:center;transition:transform .14s cubic-bezier(.34,1.4,.64,1)}
 .theme-option:active{transform:scale(.96)}
 .theme-option.active{border-color:var(--accent);box-shadow:var(--shadow)}
 .theme-preview{display:block;height:64px;border-radius:14px;margin-bottom:8px;border:1px solid rgba(255,255,255,.45);

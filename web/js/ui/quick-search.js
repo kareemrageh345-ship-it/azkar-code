@@ -112,7 +112,7 @@
     // نفتح صفحة البحث السريع من شريط الأيقونات نفسه حتى يبقى الرجوع خطوة خطوة
     var btn = document.querySelector('#tabs button[data-tab-label="بحث سريع"]');
     if (btn) btn.click();
-    setTimeout(function () { if (inputEl) inputEl.focus(); }, 120);
+    requestAnimationFrame(function () { if (inputEl) inputEl.focus(); });
   }
   if (typeof document !== "undefined") {
     document.addEventListener("keydown", function (e) {

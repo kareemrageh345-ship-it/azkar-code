@@ -328,7 +328,7 @@
     var qOpen = el("button", null, STRINGS.qiblaOpen); qOpen.type = "button";
     qOpen.addEventListener("click", function () {
       var btn = document.getElementById("qiblaBtn");
-      if (btn) { btn.click(); btn.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      if (btn) { btn.click(); btn.scrollIntoView({ behavior: "auto", block: "center" }); }
       else renderQibla();
     });
     qRow.appendChild(qRefresh); qRow.appendChild(qOpen);

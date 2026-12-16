@@ -486,7 +486,7 @@ window.AzkarHadith = (function () {
     if (!el.hadithSources) return;
     var timer = null;
     el.hadithSearch.addEventListener("input", function () {
-      clearTimeout(timer); timer = setTimeout(applyFilter, 250);
+      clearTimeout(timer); timer = setTimeout(applyFilter, 90);
     });
     el.hadithBook.addEventListener("change", applyFilter);
     el.hadithMore.addEventListener("click", renderMore);

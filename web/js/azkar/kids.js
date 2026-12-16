@@ -48,19 +48,19 @@ window.Kids = (function () {
       "#kidsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}" +
       ".kids-card{position:relative;border:none;border-radius:20px;padding:18px 10px 14px;color:#fff;" +
       "cursor:pointer;font-family:inherit;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.18);" +
-      "transition:transform .12s ease;-webkit-tap-highlight-color:transparent}" +
+      "transition:transform .1s cubic-bezier(.34,1.4,.64,1);-webkit-tap-highlight-color:transparent}" +
       ".kids-card:active{transform:scale(.96)}" +
       ".kids-icon{font-size:2.2rem;display:block}" +
       ".kids-text{font-size:1.35rem;font-weight:700;line-height:1.7;display:block}" +
       ".kids-hint{font-size:.85rem;opacity:.92;display:block}" +
       ".kids-count{font-size:1.15rem;font-weight:700;display:block;margin-top:6px}" +
       ".kids-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.35);margin-top:8px;overflow:hidden}" +
-      ".kids-bar i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .15s ease}" +
+      ".kids-bar i{display:block;height:100%;width:100%;background:#fff;border-radius:99px;transform:scaleX(0);transform-origin:right;transition:transform .12s ease}" +
       ".kids-burst{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;" +
-      "font-size:2.6rem;pointer-events:none;animation:kids-pop 1.1s ease forwards}" +
+      "font-size:2.6rem;pointer-events:none;animation:kids-pop .55s ease forwards}" +
       "@keyframes kids-pop{0%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:scale(1.25)}" +
       "100%{opacity:0;transform:scale(1.5) translateY(-18px)}}" +
-      ".kids-celebrate{animation:kids-wiggle .6s ease}" +
+      ".kids-celebrate{animation:kids-wiggle .32s ease}" +
       "@keyframes kids-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg) scale(1.03)}" +
       "75%{transform:rotate(2deg) scale(1.03)}}";
     document.head.appendChild(style);
@@ -71,8 +71,8 @@ window.Kids = (function () {
     var done = count >= item.target;
     card.querySelector(".kids-count").textContent = done ?
       "⭐ أحسنت! اضغط للعب من جديد" : count + " / " + item.target;
-    card.querySelector(".kids-bar i").style.width =
-      Math.min(100, (count / item.target) * 100) + "%";
+    card.querySelector(".kids-bar i").style.transform =
+      "scaleX(" + Math.min(1, count / item.target) + ")";
     card.setAttribute("aria-label", item.text + "، " + count + " من " + item.target);
   }
 
@@ -91,13 +91,13 @@ window.Kids = (function () {
           [{ transform: "scale(1)" },
            { transform: "scale(1.07) rotate(-1.5deg)", offset: 0.4 },
            { transform: "scale(1)" }],
-          { duration: 450, easing: "cubic-bezier(.22,1,.36,1)" });
+          { duration: 280, easing: "cubic-bezier(.22,1,.36,1)" });
       }
       var burst = document.createElement("span");
       burst.className = "kids-burst";
       burst.textContent = "⭐🎉⭐";
       card.appendChild(burst);
-      setTimeout(function () { burst.remove(); }, 1200);
+      setTimeout(function () { burst.remove(); }, 600);
       toastFn("⭐ أحسنت! أتممت «" + item.text + "» وكسبت نجمة");
     }
   }

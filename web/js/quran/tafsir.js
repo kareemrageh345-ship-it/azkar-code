@@ -87,7 +87,7 @@ window.Tafsir = (function () {
       }
       renderBox("📚 التفسير الميسّر — سورة " + surahName(surah) + "، الآية " + ayahNum, item.text);
       var box = $("tafsirBox");
-      if (box) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (box) box.scrollIntoView({ behavior: "auto", block: "nearest" });
     }).catch(function () {
       if (!active || currentSurah() !== surah) return;
       renderBox("📚 التفسير الميسّر", navigator.onLine ?

@@ -152,7 +152,7 @@ window.Quran = (function () {
       if (gotoAyah && gotoAyah > 1) {
         // إكمال القراءة طلب صريح للذهاب لآية محددة، فهذا التمرير مقصود.
         var el = box.querySelector('[data-ayah="' + gotoAyah + '"]');
-        if (el) setTimeout(function () { el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 80);
+        if (el) requestAnimationFrame(function () { el.scrollIntoView({ behavior: "auto", block: "center" }); });
       } else if (window.ScrollMemory) {
         window.ScrollMemory.restoreCurrent(yAtPress);
       }
@@ -209,7 +209,7 @@ window.Quran = (function () {
       el.classList.add("playing");
       // التمرير التلقائي اختيار المستخدم في أوضاع القراءة
       if (!window.QuranReadingModes || window.QuranReadingModes.autoScroll()) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.scrollIntoView({ behavior: "auto", block: "center" });
       }
     }
   }

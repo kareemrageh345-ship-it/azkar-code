@@ -16,7 +16,7 @@
 .plus-progress{height:14px;border-radius:999px;background:var(--accent-soft);
   border:1px solid var(--border);overflow:hidden;margin:10px 0}
 .plus-progress>div{height:100%;background:var(--accent);border-radius:999px;
-  transform-origin:right;transition:transform .18s var(--ease)}
+  transform-origin:right;transition:transform .12s var(--ease)}
 [dir="ltr"] .plus-progress>div{transform-origin:left}
 
 /* الورد اليومي: أهداف قابلة للمس بمساحة لمس مريحة على الفون */
@@ -74,7 +74,7 @@
 #ayahs.reading-per-ayah .ayah{display:block;padding:14px 16px;margin:10px 0;
   border:1px solid var(--border);border-radius:18px;background:var(--accent-soft);
   text-align:justify}
-#ayahs.reading-focus .ayah{opacity:.38;transition:opacity .3s var(--ease)}
+#ayahs.reading-focus .ayah{opacity:.38;transition:opacity .16s var(--ease)}
 #ayahs.reading-focus .ayah.playing{opacity:1}
 #ayahs.reading-hide-nums .ayah-num{display:none}
 #ayahs.reading-wide{line-height:2.9;letter-spacing:.01em}

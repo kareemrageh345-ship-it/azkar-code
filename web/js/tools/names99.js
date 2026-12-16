@@ -241,7 +241,7 @@
             tapAnim = card.animate(
               [{ transform: "scale(1)" }, { transform: "scale(.96)", offset: 0.35 },
                { transform: "scale(1)" }],
-              { duration: 150, easing: "cubic-bezier(.22,1,.36,1)" });
+              { duration: 120, easing: "cubic-bezier(.22,1,.36,1)" });
           }
           card.setAttribute("aria-label",
             name + "، " + meaning + "، العدّ " + counts[name]);

@@ -23,7 +23,7 @@
   gap:12px;margin:12px 0}
 .fa-name-card{position:relative;text-align:center;padding:18px 10px 12px;cursor:pointer;
   border-radius:20px;background:linear-gradient(170deg,var(--fa-soft),var(--fa-card) 72%);
-  border:1px solid var(--fa-border);transition:transform .16s var(--fa-ease);
+  border:1px solid var(--fa-border);transition:transform .12s var(--fa-ease);
   -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .fa-name-card:active{transform:scale(.96)}
 .fa-name-num{position:absolute;top:8px;inset-inline-start:12px;color:var(--fa-muted);
@@ -34,7 +34,7 @@
   border-radius:999px;padding:1px 14px;font-weight:700;font-variant-numeric:tabular-nums}
 .fa-name-minus{position:absolute;bottom:8px;inset-inline-end:8px;border-radius:999px;
   padding:0 10px;line-height:1.7;font-size:.9rem}
-.fa-name-card.fa-pulse{animation:faPulse .3s var(--fa-ease)}
+.fa-name-card.fa-pulse{animation:faPulse .14s var(--fa-ease)}
 @keyframes faPulse{0%{transform:scale(1)}35%{transform:scale(.94)}100%{transform:scale(1)}}
 
 /* حاسبة الزكاة: حقول واضحة ونتيجة بارزة */
@@ -46,7 +46,7 @@
 .fa-radio-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
 .fa-radio-row button{flex:1;min-width:140px;border-radius:999px}
 .fa-result{background:var(--fa-soft);border-radius:20px;padding:16px;margin:14px 0;
-  animation:faIn .26s var(--fa-ease) both}
+  animation:faIn .18s var(--fa-ease) both}
 @keyframes faIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .fa-result-main{text-align:center;font-size:1.15rem;margin:0}
 .fa-result-main b{display:block;font-size:2rem;color:var(--fa-accent);
@@ -60,7 +60,7 @@ body.dark .fa-warn{color:#f0a35e}
 
 /* الأدعية المصنفة: بطاقة لكل دعاء بمصدره */
 .fa-dua-card{border:1px solid var(--fa-border);border-radius:20px;padding:16px;
-  margin:12px 0;background:var(--fa-card);animation:faIn .26s var(--fa-ease) both}
+  margin:12px 0;background:var(--fa-card);animation:faIn .18s var(--fa-ease) both}
 .fa-dua-cat{color:var(--fa-muted);font-size:.85rem;margin:0}
 .fa-dua-text{font-size:1.3rem;line-height:2;text-align:center;margin:8px 0}
 .fa-dua-source{color:var(--fa-accent);text-align:center;font-size:.92rem;margin:4px 0}

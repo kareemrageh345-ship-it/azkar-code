@@ -391,7 +391,7 @@ window.AzkarApp = (function () {
       swapAnim = el.zikrBody.animate(
         [{ opacity: 0, transform: "translateX(" + fromX + "px)" },
          { opacity: 1, transform: "translateX(0)" }],
-        { duration: 190, easing: "cubic-bezier(.22,1,.36,1)" });
+        { duration: 140, easing: "cubic-bezier(.22,1,.36,1)" });
     }
     el.zikrText.textContent = it.text;
     el.zikrSource.textContent = it.source ? "المصدر: " + it.source : "";
@@ -431,7 +431,7 @@ window.AzkarApp = (function () {
     pulseAnim = btn.animate(
       [{ transform: "scale(1)" }, { transform: "scale(.955)", offset: 0.35 },
        { transform: "scale(1)" }],
-      { duration: 150, easing: "cubic-bezier(.22,1,.36,1)" });
+      { duration: 120, easing: "cubic-bezier(.22,1,.36,1)" });
   }
   function increment() {
     var it = items()[index];
@@ -495,7 +495,7 @@ window.AzkarApp = (function () {
     function end() {
       if (!dragging) return;
       dragging = false;
-      body.style.transition = "transform .2s var(--ease)";
+      body.style.transition = "transform .15s var(--ease)";
       body.style.transform = "";
       if (horizontal && dx > 60) goNext();
       else if (horizontal && dx < -60) goPrev();

@@ -123,7 +123,7 @@
         return;
       }
       jumpStatus.textContent = "";
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.scrollIntoView({ behavior: "auto", block: "center" });
       target.classList.add("playing");
       setTimeout(function () { target.classList.remove("playing"); }, 1600);
     });

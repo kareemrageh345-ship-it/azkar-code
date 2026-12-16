@@ -52,7 +52,7 @@
   font-size: .92rem;
   cursor: pointer;
   text-decoration: none;
-  transition: opacity .2s var(--ease, ease), transform .15s var(--ease, ease);
+  transition: opacity .14s var(--ease, ease), transform .12s cubic-bezier(.34,1.4,.64,1);
 }
 .fc-btn:active { transform: scale(.97); }
 .fc-btn:disabled { opacity: .55; cursor: wait; }

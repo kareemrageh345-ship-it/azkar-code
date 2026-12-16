@@ -14,6 +14,7 @@ window.BottomNav = (function () {
   }
 
   var avatarSig = null;
+  var glossGeom = {}; // قياسات اللمعة مخزنة: لا قراءة تخطيط مع كل تنقل
   function paintAvatar() {
     var slot = document.getElementById("bottomNavAvatar");
     if (!slot) return;
@@ -56,9 +57,11 @@ window.BottomNav = (function () {
       btn.setAttribute("aria-current", on ? "page" : "false");
       // اللمعة تنزلق لمكان الزر المفتوح بعرضه نفسه، بحركة ناعمة واحدة.
       if (on && gloss) {
-        // transform فقط: لا إعادة تخطيط في كل إطار من الحركة
-        gloss.style.width = btn.offsetWidth + "px";
-        gloss.style.transform = "translateX(" + btn.offsetLeft + "px)";
+        // القياس مرة واحدة لكل عرض شاشة، وبعدها transform فقط
+        var key = window.innerWidth + ":" + current;
+        if (!glossGeom[key]) glossGeom[key] = { w: btn.offsetWidth, x: btn.offsetLeft };
+        gloss.style.width = glossGeom[key].w + "px";
+        gloss.style.transform = "translateX(" + glossGeom[key].x + "px)";
         gloss.style.opacity = "1";
       }
     });
@@ -92,7 +95,7 @@ window.BottomNav = (function () {
     });
     var gate = document.getElementById("locGate");
     if (gate) obs.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
-    window.addEventListener("resize", paint);
+    window.addEventListener("resize", function () { glossGeom = {}; paint(); });
   }
 
   return { init: init, go: go, paint: paint };
