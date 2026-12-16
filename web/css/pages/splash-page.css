@@ -1,0 +1,58 @@
+/* شاشة بداية «رفيق المؤمن»: أول ما يُرسم عند الفتح، فوق كل شيء،
+   بينما تكتمل تهيئة التطبيق خلفها بلا حجز ولا تهنيجة.
+   تشبيه بسيط: ستارة هادئة تُرفع بعد ثلاث ثوانٍ على المشهد الجاهز. */
+#splashPage{
+  position:fixed;inset:0;z-index:3000;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(120% 90% at 50% 0%,rgba(212,175,55,.20),transparent 55%),
+    radial-gradient(100% 80% at 50% 110%,rgba(16,122,87,.35),transparent 60%),
+    linear-gradient(165deg,#0a453c 0%,#07332e 55%,#052622 100%);
+  color:#f7ead0;text-align:center;
+  opacity:1;visibility:visible;
+  transition:opacity .24s ease,visibility 0s linear .24s;
+  /* شبكة أمان: حتى لو تعطل أي سكربت، تنسحب الشاشة وحدها بعد ثلاث ثوانٍ */
+  animation:splashFailsafe .3s ease 3s forwards;
+}
+#splashPage.splash-leaving{opacity:0;visibility:hidden;pointer-events:none;animation:none}
+@keyframes splashFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+/* بوابتا أول فتح تخفيان كل شيء إلا نفسيهما؛ شاشة البداية تسبقهما دائمًا */
+html.loc-required body>#splashPage,
+html.profile-required body>#splashPage{display:flex!important}
+.splash-inner{
+  display:flex;flex-direction:column;align-items:center;gap:.35rem;
+  padding:2rem 1.5rem;max-width:22rem;
+  animation:splashIn .55s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes splashIn{
+  from{opacity:0;transform:translateY(14px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.splash-icon{
+  width:min(168px,44vw);height:min(168px,44vw);
+  border-radius:26%;display:block;
+  box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(212,175,55,.35),0 0 44px rgba(212,175,55,.22);
+}
+.splash-name{
+  margin:.9rem 0 0;font-size:2rem;line-height:1.3;font-weight:800;
+  color:#f3d98b;letter-spacing:.01em;
+  text-shadow:0 2px 18px rgba(212,175,55,.35);
+}
+.splash-tagline{
+  margin:0;font-size:1.02rem;line-height:1.9;color:rgba(247,234,208,.88);
+}
+.splash-dots{display:flex;gap:.45rem;margin-top:1.4rem}
+.splash-dots span{
+  width:7px;height:7px;border-radius:50%;background:rgba(243,217,139,.85);
+  animation:splashDot 1.1s ease-in-out infinite;
+}
+.splash-dots span:nth-child(2){animation-delay:.15s}
+.splash-dots span:nth-child(3){animation-delay:.3s}
+@keyframes splashDot{
+  0%,100%{opacity:.25;transform:translateY(0)}
+  50%{opacity:1;transform:translateY(-4px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .splash-inner,.splash-dots span{animation:none}
+  #splashPage{transition:none}
+}

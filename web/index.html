@@ -29,9 +29,21 @@
 <link rel="stylesheet" href="css/features/features-f.css">
 <link rel="stylesheet" href="css/features/features-g.css">
 <link rel="stylesheet" href="css/features/features-h.css">
+<link rel="stylesheet" href="css/pages/splash-page.css">
+<link rel="preload" as="image" href="icons/icon-192.png">
 <script src="js/profile/profile-boot.js"></script>
 </head>
 <body>
+<!-- شاشة البداية: أول ما يُرسم عند كل فتح نحو ثلاث ثوانٍ، والتهيئة تتم خلفها -->
+<section id="splashPage" aria-label="رفيق المؤمن">
+  <div class="splash-inner">
+    <img class="splash-icon" src="icons/icon-192.png" alt="" width="168" height="168" fetchpriority="high">
+    <p class="splash-name">رفيق المؤمن</p>
+    <p class="splash-tagline">رفيق المؤمن يأخذ بيدك إلى الجنة</p>
+    <div class="splash-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+  </div>
+</section>
+<script src="js/pages/splash-page.js"></script>
 <header>
   <h1><img class="app-logo" src="icons/logo-small.svg" decoding="async" alt="" width="36" height="36"> رفيق المؤمن</h1>
   <button id="profileChip" class="profile-chip" hidden aria-label="بياناتي">
