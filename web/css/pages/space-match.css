@@ -175,3 +175,23 @@ body.dark .home-place{color:var(--text)}
 
 /* أقسام إضافية تصلها الإعدادات والبحث، والشبكة كالمساحة بالملي */
 nav#tabs .tab-icon.extra-tab{display:none}
+
+/* عرض الذكر واسع ومدمج كمرجع كريم: لا عمود ضيق ولا هوامش كبيرة */
+#view-main{margin-inline:-6px}
+.zikr-card{padding:18px 10px 20px}
+.zikr-stage{position:relative;display:block}
+.zikr-body{width:100%;padding-inline:22px}
+.zikr-card .zikr{font-size:clamp(1.45rem,6.2vw,1.85rem);line-height:1.95;text-align:center;
+  letter-spacing:normal;word-spacing:normal;text-wrap:balance;margin:10px 0 6px}
+.zikr-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;
+  background:var(--accent-soft);box-shadow:0 6px 16px rgba(10,60,110,.14)}
+.zikr-arrow:active{transform:translateY(-50%) scale(.92)}
+#prevArrowBtn{right:0}
+#nextArrowBtn{left:0}
+/* أسماء السور في القائمة فقط: متصلة سليمة بلا فروقات، وداخل السورة كما هو */
+.surah-row>span{font-family:"Amiri Quran","Traditional Arabic",serif;font-size:1.22rem;line-height:1.7;
+  letter-spacing:normal;word-spacing:normal;text-align:right;white-space:nowrap}
+.surah-row small{white-space:nowrap}
+.zikr-arrow{direction:ltr;top:auto;bottom:0;transform:none}
+.zikr-arrow:active{transform:scale(.92)}
+.zikr-stage{padding-bottom:52px}

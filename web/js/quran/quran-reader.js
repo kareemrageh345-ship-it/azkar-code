@@ -45,7 +45,7 @@ window.Quran = (function () {
       var btn = document.createElement("button");
       btn.className = "surah-row";
       var title = document.createElement("span");
-      title.textContent = s.n + ". سورة " + s.name;
+      title.textContent = s.n + ". سورة " + (s.n === 3 ? "آل عمران" : s.name.replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, ""));
       var meta = document.createElement("small");
       meta.textContent = s.ayahs + " آية · " + (s.type === "Meccan" ? "مكية" : "مدنية");
       btn.appendChild(title); btn.appendChild(meta);
