@@ -227,6 +227,7 @@ window.Adhan = (function () {
     playUrl(selectedVoice(resolvePrayer(settings, prayer.key).sound).url, "adhan:" + prayer.key);
     notify("حان وقت صلاة " + name, "تقبل الله منك — " + (prayer.time || ""));
     toast("حان وقت صلاة " + name);
+    if (window.RafiqPlus && window.RafiqPlus.showAdhan) window.RafiqPlus.showAdhan(name, prayer.time || "");
     // المواقيت والإشعار والدعاء تعمل دون اتصال؛ صوت الأذان وحده يحتاج النت
     setStatus(navigator.onLine === false
       ? "حان وقت صلاة " + name + " — الصوت يحتاج اتصالًا بالإنترنت، ودعاء بعد الأذان معروض بالأسفل."

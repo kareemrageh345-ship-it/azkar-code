@@ -9,10 +9,12 @@
 // كاش المتصفح العادي والتخزين المحلي كما كان.
 "use strict";
 
-var VERSION = "v32";
+var VERSION = "v33";
 var SHELL_CACHE = "azkar-shell-" + VERSION;
 // كل ملفات البرنامج: الصفحة والتنسيقات والسكربتات (البيانات المدمجة داخلها)
 var ASSETS = [
+  "js/worship/rafiq-plus.js",
+  "css/features/features-plus.css",
   "./", "index.html", "manifest.json",
   "icons/icon.svg", "icons/logo-small.svg", "icons/icon-192.png",
   "css/base/styles.css", "css/themes/themes.css",
