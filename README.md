@@ -1,4 +1,4 @@
-# رفيق المؤمن — Rafiq Al-Mu’min
+# رفيق المؤمن — Rafiq Al-Mumin
 
 
 <p align="center"><img src="web/icons/icon.svg" alt="أيقونة «رَفِيقُ الْمُؤْمِنُ»: قبة ومئذنتان بخطوط ذهبية والاسم مشكّلًا" width="180"></p>
@@ -10,7 +10,7 @@
 والبيانات منفصلة عن المنطق عن العرض، واسم كل ملف يقول ما بداخله.
 
 ```text
-azkar-code/
+rafiq-al-mumin/
 ├── azkar_app.py                  # نسخة سطح المكتب (Python + Tkinter)
 ├── desktop/README.md             # شرح نسخة سطح المكتب
 ├── .gitignore                    # يمنع رفع الأسرار وملفات البيئة والنسخ الشخصية

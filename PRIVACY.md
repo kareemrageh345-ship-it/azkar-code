@@ -103,7 +103,7 @@ Phone / WhatsApp: **+971 50 755 7140**
 
 ## English
 
-"Rafiq Al-Mu'min" is an adhkar, Quran and prayer-times app made for
+"Rafiq Al-Mumin" is an adhkar, Quran and prayer-times app made for
 the sake of Allah. This policy describes honestly what the app
 actually does, no more and no less.
 
