@@ -1,0 +1,53 @@
+/* ===== علاج رعشة الشاشة وانت واقف، في كل الشاشات =====
+   القياس على متصفح حقيقي: التخطيط ثابت تمامًا (صفر اهتزاز، والعدّاد
+   وحده يتحدث كل ثانية)، فالرعشة على الفون من إعادة رسم طبقات ثقيلة
+   موجودة في كل شاشة: خلفية ثابتة ملء الشاشة تحت كل شيء، وشريطان
+   شفافان فوق السكرول يعيدان مزج ما تحتهما كل إطار، وبلور زجاجي
+   باقٍ على كبسولات الهيرو، وأقسام تُتخطى رسمها فتتبدل أطوالها عند
+   الاقتراب منها (طول صفحة القرآن كان يكبر أثناء السكرول فعلًا)،
+   وارتفاع dvh يرقص مع ظهور واختفاء شريط المتصفح. العلاج يثبّت
+   الطبقات دي كلها من غير ما يغير الشكل: نفس الألوان والتدرجات،
+   بس مرسومة مرة واحدة وثابتة. */
+
+/* الخلفية: نفس التدرجات، لكن مربوطة بالصفحة لا ثابتة ملء الشاشة،
+   فلا يعيد الفون رسمها مع كل إطار سكرول أو تحديث عدّاد */
+body{position:relative;min-height:100svh}
+body::before{position:absolute;inset:0}
+
+/* ارتفاعات ثابتة لا تتغير مع شريط المتصفح */
+#dhikrCard{height:clamp(480px,calc(100svh - 192px),820px)}
+@media (max-height:520px){#dhikrCard{height:clamp(340px,calc(100svh - 118px),480px)}}
+
+/* الشريطان الثابت واللاصق: عتمة كاملة بدل ٩٣٪، فلا مزج لما تحتهما
+   أثناء السكرول ولا وميض وانت واقف، والشكل كما هو تقريبًا */
+.bottom-nav,.page-bar{background:var(--card)}
+
+/* آخر بلور زجاجي باقٍ على كبسولات فوق المشهد: يتلغي، وتزيد عتمة
+   الكبسولة قليلًا حتى تفضل القراءة واضحة والرسم ثابت */
+.profile-chip,.home-search-btn,.home-bell-btn,
+.lux-hero .home-place,#prayerHero .home-prayers,.you-head{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.profile-chip,.home-search-btn,.home-bell-btn{
+  background:color-mix(in srgb,var(--card) 86%,transparent)}
+.lux-hero .home-place{
+  background:color-mix(in srgb,var(--card) 84%,transparent)}
+
+/* الأقسام واللوحات في كل الشاشات تُرسم كلها مرة واحدة: لا تخطي رسم
+   يبدّل طول القسم عند الاقتراب منه فيزحزح الصفحة تحت صباعك.
+   وصفوف القوائم الطويلة كمان: طول الصف الحقيقي يختلف بكسور البكسل
+   عن أي طول احتياطي، فكان طول صفحة القرآن يتمدد وينكمش أثناء
+   السكرول. الصفوف تُرسم كلها مرة واحدة والطول ثابت من أول لحظة */
+#view-home>*,#view-prayer>*,#view-quran>*,#view-you>*,
+#view-features>*,#view-settings>*,#view-tasbeeh>*,#view-hadith>*,
+#view-kids>*,#view-more>*,.feat-grid>*,.rp2-gallery>*,
+#duasBox>*,#storiesBox>*,#hadithList>*,#tbList>*,
+#surahList>li,#reciterList>*,.reciter-row,#list>*,#list>.item,
+#namesGrid>*,.rl-quick-results>*{
+  content-visibility:visible!important}
+
+/* لمعة الشريط السفلي: طبقة دائمة بلا لزوم، تتحرك عند الضغط بس */
+.bn-gloss{will-change:auto}
+
+/* العدّاد على طبقة رسم لوحده: تحديث الرقم كل ثانية لا يعيد رسم
+   المشهد الممزوج تحته ولا يهز بقية الشاشة */
+#homeCountdown,#prayerCountdownMirror{transform:translateZ(0)}

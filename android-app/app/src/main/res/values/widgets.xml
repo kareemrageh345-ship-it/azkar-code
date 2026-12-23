@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_prayer">مواقيت الصلاة والعدّاد</string>
+    <string name="widget_qibla">اتجاه القبلة</string>
+    <string name="widget_ramadan">إمساكية رمضان</string>
+    <string name="widget_dhikr">ذكر اليوم</string>
+</resources>

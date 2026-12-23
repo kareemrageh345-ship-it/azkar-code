@@ -1,115 +1,15 @@
-// عامل الخدمة (Service Worker)
-"use strict";
-
-var VERSION = "v34";
-var SHELL_CACHE = "azkar-shell-" + VERSION;
-
-var ASSETS = [
-  "js/worship/rafiq-plus.js",
-  "css/features/friday-hasanat-adhan.css",
-  "./", "index.html", "manifest.json",
-  "icons/icon.svg", "icons/logo-small.svg", "icons/icon-192.png",
-  "css/base/styles.css", "css/themes/themes.css",
-  "css/features/names-zakat-duas.css", "css/features/ramadan-prayer-calendar.css",
-  "css/features/quran-search-mosques-stories.css", "css/features/alerts-share-accessibility.css",
-  "css/features/wird-fasting-tools.css", "css/features/prayer-settings-search.css",
-  "css/features/profile-header.css", "css/features/bottom-nav-pages.css",
-  "css/pages/splash-page.css", "css/pages/home-layout.css","fonts/AmiriQuran.ttf",
-  "js/security/input-guard.js",
-  "js/azkar/azkar-data.js", "js/azkar/extra-azkar-data.js",
-  "js/quran/surahs-data.js", "js/core/audio.js",
-  "js/audio/app-sounds.js", "js/offline/prayer-calc.js", "js/prayer/prayer-times.js",
-  "js/alerts/reminders.js", "js/quran/quran-reader.js",
-  "js/prayer/adhan.js", "js/prayer/qibla.js",
-  "js/calendar/hijri-settings.js", "js/calendar/hijri-date.js",
-  "js/quran/hifz.js", "js/quran/tafsir.js", "js/quran/khatmah.js",
-  "js/azkar/kids.js", "js/share/share-zikr.js",
-  "js/azkar/tasbih-data.js", "js/azkar/tasbih.js",
-  "js/hadith/hadith.js", "js/tools/names99.js", "js/tools/zakat.js",
-  "js/azkar/topic-duas.js", "js/prayer/ramadan.js",
-  "js/prayer/prayer-tracker.js", "js/calendar/hijri-calendar.js",
-  "js/quran/quran-search.js", "js/tools/mosques.js",
-  "js/library/stories.js", "js/alerts/smart-alerts.js",
-  "js/share/share-card.js", "js/ui/accessibility.js",
-  "js/ui/scroll-memory.js", "js/calendar/date-converter.js",
-  "js/worship/daily-wird.js", "js/worship/fasting-tracker.js",
-  "js/prayer/monthly-prayer.js", "js/tools/backup.js", "js/tools/factory-reset.js",
-  "js/ui/power-saver.js", "js/ui/quick-search.js",
-  "js/ui/unified-search.js", "js/alerts/notification-center.js",
-  "js/worship/qada-tracker.js", "js/tools/zakat-fitr.js",
-  "js/quran/juz-nav.js", "js/quran/playback-controls.js",
-  "js/quran/reading-modes.js", "js/offline/offline.js",
-  "js/ui/router.js", "js/core/app.js", "js/ui/themes.js",
-  "js/ui/translations.js", "js/ui/translations-extra.js",
-  "js/ui/translations-tools.js", "js/ui/translations-settings.js",
-  "js/ui/i18n.js", "js/profile/profile-boot.js", "js/profile/profile.js",
-  "js/pages/stats-log.js", "js/pages/home-page.js", "js/pages/prayer-page.js",
-  "js/pages/you-page.js", "js/pages/settings-page.js", "js/pages/bottom-nav.js",
-  "js/pages/pages-init.js", "js/pages/splash-page.js"
-];
-
-self.addEventListener("install", function (event) {
-  event.waitUntil(
-    caches.open(SHELL_CACHE).then(function (cache) {
-
-      return Promise.all(ASSETS.map(function (url) {
-        return cache.add(url).catch(function () {  });
-      }));
-    }).then(function () { return self.skipWaiting(); })
-  );
+// ذاكرة النسخة دون اتصال
+const CACHE = "azkar-shell-v70";
+const FILES = ["./css/01-root-color-scheme.css", "./css/02-html-splash-open.css", "./css/05-toast-left-50.css", "./css/06-rp-task-display.css", "./css/07-home-place-min.css", "./css/08-root-shadow-0.css", "./css/09-wrap-max-width.css", "./css/10-html-body-overflow.css", "./css/11-bottom-nav-grid.css", "./css/12-lux-hero-min.css", "./css/13-all-sections-margin.css", "./css/14-root-bottom-nav.css", "./css/15-bottom-nav-page.css", "./css/16-sr-text-small.css", "./css/17-bottom-nav-page.css", "./css/18-body-scene-filter.css", "./css/19-lux-count-block.css", "./css/20-pp-lead-color.css", "./css/21-body-position-relative.css", "./fonts/Amiri-Bold.ttf", "./fonts/Amiri-Regular.ttf", "./fonts/AmiriQuran.ttf", "./fonts/IBMPlexSansArabic-Bold.ttf", "./fonts/IBMPlexSansArabic-Medium.ttf", "./fonts/IBMPlexSansArabic-Regular.ttf", "./fonts/IBMPlexSansArabic-SemiBold.ttf", "./icons/icon-1024.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon.svg", "./icons/logo-small.svg", "./images/img-0be2bf80b1.webp", "./images/img-1d7c8be9bd.webp", "./images/img-27f59067cc.webp", "./images/img-45743f257b.webp", "./images/img-e7c20b0855.webp", "./images/img-ff551f73e1.webp", "./index.html", "./js/01-function-use-strict.js", "./js/02-function-try-var.js", "./js/03-window-azkaridle-function.js", "./js/04-function-function-parse.js", "./js/05-function-use-strict.js", "./js/06-حفظ-موضع-التمرير.js", "./js/07-قسم-الأحاديث-النبوية.js", "./js/08-بيانات-المسبحة-أذكار.js", "./js/09-window-azkarfeatures-function.js", "./js/10-الثيمات-ملف-مستقل.js", "./js/11-لغات-الواجهة-ملف.js", "./js/12-محوّل-التاريخ-الهجري.js", "./js/13-function-use-strict.js", "./js/14-function-use-strict.js", "./js/15-إضافات-رفيق-المؤمن.js", "./js/16-window-rafiqdiscover-function.js", "./js/17-function-use-strict.js", "./js/18-var-reciterlibrary-function.js", "./js/19-function-use-strict.js", "./js/20-function-use-strict.js", "./js/21-function-var-home.js", "./js/22-window-phonepowers-function.js", "./js/native-bridge.js", "./manifest.json", "./sw.js"];
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
-
-self.addEventListener("activate", function (event) {
-  event.waitUntil(
-    caches.keys().then(function (names) {
-      return Promise.all(names.map(function (name) {
-
-        if (name.indexOf("azkar-shell-") === 0 && name !== SHELL_CACHE) {
-          return caches.delete(name);
-        }
-        return null;
-      }));
-    }).then(function () { return self.clients.claim(); })
-  );
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(
+    ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
-
-self.addEventListener("message", function (event) {
-  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
-});
-
-self.addEventListener("fetch", function (event) {
-  var req = event.request;
-  if (req.method !== "GET") return;
-  var url;
-  try { url = new URL(req.url); } catch (e) { return; }
-
-  if (url.origin !== self.location.origin) return;
-
-  if (req.mode === "navigate") {
-    event.respondWith(
-      fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(SHELL_CACHE).then(function (c) { c.put("index.html", copy); });
-        return res;
-      }).catch(function () {
-        return caches.match("index.html").then(function (hit) {
-          return hit || caches.match("./");
-        });
-      })
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(req).then(function (hit) {
-      var network = fetch(req).then(function (res) {
-        if (res && res.ok) {
-          var copy = res.clone();
-          caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      }).catch(function () { return hit; });
-      return hit || network;
-    })
-  );
+self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET") return;
+  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
 });

@@ -1,0 +1,18 @@
+/* ===== مسافة أمان أخيرة فوق شريط التحكم السفلي — كل الصفحات =====
+   كل الصفحات (الرئيسية/القرآن/الصلاة/أنت وكل الصفحات الفرعية) تعيش
+   داخل main.wrap واحد، فمسافة سفلية واحدة هنا تكفيها كلها: آخر
+   أيقونة أو زر في أي صفحة يطلع فوق الشريط الثابت ويتضغط عادي.
+   الارتفاع يُقاس فعليًا من الشريط نفسه (السكربت اللي تحت) فتفضل
+   المسافة صح مع وضع كبار السن وكبر الخط واختلاف اللغات، والقيمة
+   الاحتياطية 72px هي ارتفاع الشريط العادي. */
+:root{
+  --bottom-nav-clearance:calc(var(--bottom-nav-height-measured,72px) + 34px +
+    max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+html{scroll-padding-bottom:var(--bottom-nav-clearance)}
+.wrap{padding-bottom:var(--bottom-nav-clearance)}
+.toast{bottom:calc(var(--bottom-nav-height-measured,72px) + 22px +
+  max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* القوائم اللي بتتمرر جواها: آخر عنصر ما يلزقش في حافتها السفلية */
+.rl-list,.tb-list,.dhikr-stage{scroll-padding-bottom:14px}
+@media print{.wrap{padding-bottom:40px}}

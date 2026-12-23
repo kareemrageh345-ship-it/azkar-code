@@ -165,6 +165,39 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void requestGallery() {
+            runOnUiThread(new Runnable() { public void run() {
+                String perm = Build.VERSION.SDK_INT >= 33
+                        ? Manifest.permission.READ_MEDIA_IMAGES
+                        : Manifest.permission.READ_EXTERNAL_STORAGE;
+                if (checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{perm}, 104);
+                }
+            } });
+        }
+
+        @JavascriptInterface
+        public void updateWidgets(final String json) {
+            Widgets.save(MainActivity.this, json);
+        }
+
+        @JavascriptInterface
+        public void playbackStarted(final String title) {
+            Intent i = new Intent(MainActivity.this, PlaybackService.class);
+            i.setAction(PlaybackService.ACTION_START);
+            i.putExtra("title", title == null ? "رفيق المؤمن" : title);
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+            else startService(i);
+        }
+
+        @JavascriptInterface
+        public void playbackStopped() {
+            Intent i = new Intent(MainActivity.this, PlaybackService.class);
+            i.setAction(PlaybackService.ACTION_STOP);
+            startService(i);
+        }
+
+        @JavascriptInterface
         public void scheduleAdhan(final String json) {
             AlarmScheduler.saveAndSchedule(MainActivity.this, json);
             runOnUiThread(new Runnable() { public void run() {

@@ -1,210 +1,631 @@
-<!DOCTYPE html>
+<!doctype html>
+<!--
+  رفيق المؤمن — Rafiq Al-Mu'min
+  من تطوير وإنشاء وكتابة: Karim Rageh (كريم راجح)
+  البريد: kareemrageh345@gmail.com | هاتف/واتساب: +971 50 755 7140
+  سنة الإنشاء: 2026 (بدأ التطوير في ديسمبر 2026)
+  © 2026 Karim Rageh. جميع الحقوق محفوظة في كود التطبيق وتصميمه
+  وترتيبه واسمه وأيقونته. النصوص الدينية (القرآن الكريم والأذكار
+  والأحاديث) ليست ملكًا لأحد؛ هي لله وللناس جميعًا، والملكية على
+  التطبيق نفسه فقط. الاستخدام الشخصي للعبادة مجانًا لوجه الله،
+  وإعادة النشر أو البيع أو نسبة العمل لغير صاحبه ممنوعة دون إذن
+  كتابي مسبق من صاحب التطبيق.
+  سياسة الخصوصية الكاملة داخل التطبيق في صفحة «حول التطبيق
+  والخصوصية» (آخر تحديث: 21 ديسمبر 2026).
+-->
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data: https://everyayah.com https://www.hisnmuslim.com https://cdn.aladhan.com; connect-src 'self' https://api.aladhan.com https://api.alquran.cloud https://cdn.jsdelivr.net https://api.islamic.app https://overpass-api.de https://maps.mail.ru https://overpass.private.coffee https://api.bigdatacloud.net https://nominatim.openstreetmap.org https://photon.komoot.io; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="application-name" content="رفيق المؤمن">
-<meta name="description" content="رفيق المؤمن: أذكار ومصحف ومواقيت صلاة وأذان وقبلة، بلا إعلانات ولوجه الله تعالى.">
-<meta property="og:title" content="رفيق المؤمن">
-<meta property="og:description" content="أذكار ومصحف ومواقيت صلاة وأذان وقبلة، بلا إعلانات ولوجه الله تعالى.">
-<meta property="og:image" content="icons/icon.svg">
-<meta name="theme-color" content="#07332e">
-<title>رفيق المؤمن — أذكار ومصحف ومواقيت صلاة</title>
-
-<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-<link rel="apple-touch-icon" sizes="192x192" href="icons/icon.svg">
-<link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="css/base/styles.css">
-<link rel="stylesheet" href="css/themes/themes.css">
-<link rel="stylesheet" href="css/features/names-zakat-duas.css">
-<link rel="stylesheet" href="css/features/ramadan-prayer-calendar.css">
-<link rel="stylesheet" href="css/features/quran-search-mosques-stories.css">
-<link rel="stylesheet" href="css/features/alerts-share-accessibility.css">
-<link rel="stylesheet" href="css/features/wird-fasting-tools.css">
-<link rel="stylesheet" href="css/features/prayer-settings-search.css">
-<link rel="stylesheet" href="css/features/profile-header.css">
-<link rel="stylesheet" href="css/features/bottom-nav-pages.css">
-<link rel="stylesheet" href="css/pages/splash-page.css">
-<link rel="stylesheet" href="css/pages/home-layout.css">
-<link rel="stylesheet" href="css/features/friday-hasanat-adhan.css">
-<link rel="preload" as="image" href="icons/icon-1024.png">
-<script src="js/profile/profile-boot.js"></script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<!-- Security Headers بما تسمح به صفحة ثابتة: CSP تسمح فقط بالمصادر المستخدمة فعليًا (مواقيت وهجري وأذان Aladhan، مصحف وتفسير وبحث AlQuran Cloud، أحاديث jsDelivr وislamic.app، مساجد Overpass، اسم المكان من OpenStreetMap عبر Photon، تلاوة everyayah ومكتبة قراء mp3quran وتسجيلات hisnmuslim، وخطوط Google). unsafe-inline لازمة لأن سكربتات البرنامج وتنسيقاته مدمجة في الصفحة نفسها، وبدونها ينكسر البرنامج كله؛ بقية التوجيهات مقيدة بالمصادر أعلاه فقط. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: https://everyayah.com https://www.everyayah.com https://hisnmuslim.com https://www.hisnmuslim.com https://cdn.aladhan.com https://cdn.islamic.network https://cdn.mp3quran.net; connect-src 'self' https://www.mp3quran.net https://cdn.mp3quran.net https://api.aladhan.com https://api.alquran.cloud https://cdn.jsdelivr.net https://api.islamic.app https://overpass-api.de https://maps.mail.ru https://overpass.private.coffee https://photon.komoot.io https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests" />
+<script src="js/01-function-use-strict.js"></script>
+<meta name="color-scheme" content="light dark" />
+<!-- أيقونة رَفِيقُ الْمُؤْمِنُ المعتمدة: قبة ومئذنتان بخطوط ذهبية والاسم المشكّل تحتها على زجاج أخضر فيروزي، بملفها الأصلي 1600×1600 دون أي ضغط -->
+<link rel="icon" type="image/webp" sizes="192x192" href="images/img-ff551f73e1.webp" />
+<link rel="preload" as="image" type="image/webp" href="images/img-ff551f73e1.webp" fetchpriority="high" />
+<link rel="apple-touch-icon" sizes="192x192" href="images/img-ff551f73e1.webp" />
+<link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiI2U4ZjNlYyIsImNhdGVnb3JpZXMiOlsibGlmZXN0eWxlIiwiZWR1Y2F0aW9uIl0sImRlc2NyaXB0aW9uIjoi2KPYsNmD2KfYsSDZiNmF2LXYrdmBINmI2YXZiNin2YLZitiqINi12YTYp9ipINmI2KPYsNin2YYg2YjZgtio2YTYqSDZiNij2K3Yp9iv2YrYq9iMINio2YTYpyDYpdi52YTYp9mG2KfYqiDZiNio2YTYpyDYrdiz2KfYqNin2KouIiwiZGlyIjoicnRsIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJpY29ucyI6W3sicHVycG9zZSI6ImFueSIsInNpemVzIjoiMTkyeDE5MiIsInNyYyI6InJhZmlxLWFsLW11bWluLWljb24tMTkyLndlYnAiLCJ0eXBlIjoiaW1hZ2Uvd2VicCJ9LHsicHVycG9zZSI6ImFueSIsInNpemVzIjoiMTYwMHgxNjAwIiwic3JjIjoicmFmaXEtYWwtbXVtaW4taWNvbi53ZWJwIiwidHlwZSI6ImltYWdlL3dlYnAifV0sImxhbmciOiJhciIsIm5hbWUiOiLYsdmB2YrZgiDYp9mE2YXYpNmF2YYiLCJvcmllbnRhdGlvbiI6InBvcnRyYWl0Iiwic2NvcGUiOiIuLi8iLCJzaG9ydF9uYW1lIjoi2LHZgdmK2YIg2KfZhNmF2KTZhdmGIiwic2hvcnRjdXRzIjpbeyJkZXNjcmlwdGlvbiI6Itin2YTYtdmE2KfYqSDYp9mE2KrYp9mE2YrYqSDZiNin2YTYudiv2ZHYp9ivINmI2YXZiNin2YLZitiqINin2YTZitmI2YUiLCJpY29ucyI6W3sic2l6ZXMiOiIxOTJ4MTkyIiwic3JjIjoicmFmaXEtYWwtbXVtaW4taWNvbi0xOTIud2VicCIsInR5cGUiOiJpbWFnZS93ZWJwIn1dLCJuYW1lIjoi2YXZiNin2YLZitiqINin2YTYtdmE2KfYqSIsInNob3J0X25hbWUiOiLYp9mE2LXZhNin2KkiLCJ1cmwiOiIuLi8/Z289cHJheWVyIn0seyJkZXNjcmlwdGlvbiI6Itio2YjYtdmE2Kkg2KfZhNmC2KjZhNipINmF2YYg2YXZg9in2YbZgyIsImljb25zIjpbeyJzaXplcyI6IjE5MngxOTIiLCJzcmMiOiJyYWZpcS1hbC1tdW1pbi1pY29uLTE5Mi53ZWJwIiwidHlwZSI6ImltYWdlL3dlYnAifV0sIm5hbWUiOiLYp9iq2KzYp9mHINin2YTZgtio2YTYqSIsInNob3J0X25hbWUiOiLYp9mE2YLYqNmE2KkiLCJ1cmwiOiIuLi8/Z289cWlibGEifSx7ImRlc2NyaXB0aW9uIjoi2KfZhNil2YXYs9in2YMg2YjYp9mE2KXZgdi32KfYsSDZiNmF2YjYp9mC2YrYqiDYsdmF2LbYp9mGIiwiaWNvbnMiOlt7InNpemVzIjoiMTkyeDE5MiIsInNyYyI6InJhZmlxLWFsLW11bWluLWljb24tMTkyLndlYnAiLCJ0eXBlIjoiaW1hZ2Uvd2VicCJ9XSwibmFtZSI6Itil2YXYs9in2YPZitipINix2YXYttin2YYiLCJzaG9ydF9uYW1lIjoi2KfZhNil2YXYs9in2YPZitipIiwidXJsIjoiLi4vP2dvPXJhbWFkYW4ifSx7ImRlc2NyaXB0aW9uIjoi2KfYqNiv2KMg2KPYsNmD2KfYsdmDINmF2KjYp9i02LHYqSIsImljb25zIjpbeyJzaXplcyI6IjE5MngxOTIiLCJzcmMiOiJyYWZpcS1hbC1tdW1pbi1pY29uLTE5Mi53ZWJwIiwidHlwZSI6ImltYWdlL3dlYnAifV0sIm5hbWUiOiLYo9iw2YPYp9ixINin2YTYtdio2KfYrSIsInNob3J0X25hbWUiOiLYp9mE2KPYsNmD2KfYsSIsInVybCI6Ii4uLz9nbz1kaGlrciJ9XSwic3RhcnRfdXJsIjoiLi4vIiwidGhlbWVfY29sb3IiOiIjMGU2YjU3In0=" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0e6b57" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1410" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="رفيق المؤمن" />
+<meta property="og:image" content="images/img-1d7c8be9bd.webp" />
+<title>رفيق المؤمن</title>
+<meta name="description" content="رفيق المؤمن — أذكار ومصحف ومواقيت صلاة وأذان وقبلة وأحاديث، بلا إعلانات وبلا حسابات." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet"></noscript>
+<script src="js/02-function-try-var.js"></script>
+<script src="js/03-window-azkaridle-function.js"></script>
+<link rel="stylesheet" href="css/01-root-color-scheme.css" />
+<script src="js/04-function-function-parse.js"></script>
 </head>
-<body>
-
-<section id="splashPage" aria-label="رفيق المؤمن">
-  <div class="splash-inner">
-    <img class="splash-icon" src="icons/icon-1024.png" alt="" width="242" height="242" fetchpriority="high" decoding="sync">
-    <p class="splash-name">رفيق المؤمن</p>
-    <p class="splash-tagline">رفيق المؤمن يأخذ بيدك إلى الجنة</p>
-    <div class="splash-line" aria-hidden="true"></div>
+<body data-theme="mint-clean">
+<!-- ===== splash-screen (ملف مستقل بعنوانه داخل النسخة الواحدة) =====
+     شاشة بداية فاخرة هادئة: أول ما يُرسم في الصفحة، قبل الرئيسية وبوابتي
+     الموقع والتسجيل، فلا وميض ولا تهنيجة. تبقى نحو 3 ثوانٍ بحركة دخول
+     قصيرة ناعمة وتلاشي خروج سريع، وتهيئة التطبيق كلها تتم خلفها في
+     الوقت نفسه فلا تحجز التحميل. بعدها: أول مرة بوابة الموقع ثم التسجيل
+     ثم الرئيسية، والمستخدم المسجل الرئيسية مباشرة — كما كان الترتيب. -->
+<link rel="stylesheet" href="css/02-html-splash-open.css" />
+<section class="splash-screen" id="splashScreen" role="status" aria-label="رفيق المؤمن — يأخذ بيدك إلى الجنة">
+  <div class="splash-icon">
+    <img src="images/img-ff551f73e1.webp" alt="" width="152" height="152" fetchpriority="high" />
   </div>
+  <p class="splash-name">رفيق المؤمن</p>
+  <p class="splash-tagline">رفيق المؤمن يأخذ بيدك إلى الجنة</p>
+  <div class="splash-line" aria-hidden="true"><i></i></div>
 </section>
-<script src="js/pages/splash-page.js"></script>
-<header>
-  <div class="header-top">
-    <button id="profileChip" class="profile-chip" hidden aria-label="بياناتي">
-      <span id="profileChipAvatar" class="profile-avatar"></span>
-      <span id="profileChipName" class="profile-chip-name"></span><span id="netDot" class="net-dot-chip" role="status" aria-label="متصل بالإنترنت"></span>
+<script src="js/05-function-use-strict.js"></script>
+<!-- ===== نهاية splash-screen ===== -->
+<main class="wrap">
+
+
+
+  <!-- شريط الصفحة الفرعية: رجوع خطوة لورا + عنوان الصفحة + الرئيسية -->
+  <div class="page-bar" id="pageBar" hidden>
+    <button type="button" class="page-back" id="pageBackBtn" aria-label="رجوع خطوة لورا">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      <span>رجوع</span>
     </button>
-    <img class="app-logo" src="icons/icon-192.png" decoding="async" alt="" width="54" height="54">
-    <button id="topSearchBtn" class="top-search-btn" aria-label="بحث سريع في التطبيق" title="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
+    <h2 class="page-title" id="pageTitle"></h2>
+    <button type="button" class="page-home" id="pageForwardBtn" aria-label="تقدم خطوة لقدام" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button type="button" class="page-home" id="pageHomeBtn" aria-label="الرئيسية">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+    </button>
   </div>
-  <h1>رفيق المؤمن</h1>
-  <div class="header-btns">
-    <button id="darkBtn">الوضع الليلي <span aria-hidden="true">☾</span></button>
-    <button id="fontUp" title="تكبير الخط">A+</button>
-    <button id="fontDown" title="تصغير الخط">A−</button>
-    <button id="seniorsBtn" type="button">كبار السن <span aria-hidden="true">👓</span></button>
+
+  <!-- ======== الرئيسية: مشهد المسجد واخد الشاشة ومتداخل، وشريط مواقيت راكب فوق نهايته ======== -->
+  <div class="view" id="view-home">
+    <!-- الهيرو: خلفية المسجد الأبيض على سماء نعناعية كما كانت، بلا شريط علوي -->
+    <div class="glass-hero prayer-rect lux-hero">
+      <div class="lux-scene" aria-hidden="true">
+        <img src="images/img-0be2bf80b1.webp" alt="" width="1080" height="1350" fetchpriority="high" decoding="async" />
+      </div>
+      <div class="lux-content">
+      <h2 class="lux-title">الرئيسية</h2>
+      <div class="lux-hadith-wrap">
+        <p class="lux-hadith-label" id="homeHadithLabel">الحلم والأناة</p>
+        <p class="lux-hadith" id="homeHadithText" data-no-i18n>«إِنَّ فِيكَ خَصْلَتَيْنِ يُحِبُّهُمَا اللَّهُ: الْحِلْمَ وَالْأَنَاةَ»</p>
+        <p class="lux-hadith-src" id="homeHadithSrc">رواه مسلم</p>
+      </div>
+      <div class="lux-spacer" aria-hidden="true"></div>
+      <div class="lux-bottom">
+        <div class="lux-count-block">
+          <p id="homeHijri" class="home-hijri hijri-date">جارٍ عرض التاريخ الهجري…</p>
+          <p id="homeCountdown" class="home-countdown" role="status"></p>
+          <p class="lux-remaining">الوقت المتبقي على أذان <span id="homeNextName" class="home-next-name">مواقيت الصلاة</span><span class="lux-remaining-sep"> · الساعة </span><span id="homeNextTime" class="home-next-time"></span></p>
+        </div>
+        <p id="homePlace" class="home-place"></p>
+      </div>
+      </div>
+    </div>
+    <!-- شريط المواقيت راكب فوق نهاية الهيرو، وتحته روابط المكان بهدوء -->
+    <div class="lux-strip-wrap">
+      <div id="homePrayers" class="home-prayers" aria-label="مواقيت الصلوات اليوم"><div class="home-prayers-loading">حدّد موقعك أو أدخل مدينتك لتظهر مواقيت مكانك بالضبط.</div></div>
+      <div class="home-location-actions" id="homeLocationActions">
+        <button type="button" class="primary" id="homeLocateBtn">📍 تحديد موقعي</button>
+        <button type="button" id="homeManualBtn">🔎 ابحث عن مدينتي يدويًا</button>
+      </div>
+      <form class="city-search" id="homeCitySearchForm" hidden novalidate>
+        <h4>🔎 ابحث عن مدينتك يدويًا</h4>
+        <p class="sub"></p>
+        <label for="homeCityInput">المدينة</label>
+        <input id="homeCityInput" maxlength="80" type="text" placeholder="مثال: القاهرة" autocomplete="off" />
+        <label for="homeCountryInput">الدولة (اختياري)</label>
+        <input id="homeCountryInput" maxlength="80" type="text" placeholder="مثال: مصر" autocomplete="off" />
+        <button type="submit" class="btn primary" id="homeCityBtn">ابحث عن المدينة</button>
+        <p class="city-search-status" id="homeCitySearchStatus" role="status" aria-live="polite"></p>
+        <div class="city-results" id="homeCityResults"></div>
+      </form>
+      <p id="homePrayerStatus" class="hero-status"></p>
+      <button type="button" class="hero-settings" id="homePrayer">صفحة الصلاة</button>
+    </div>
+    <!-- كل الأقسام فوق على طول تحت مواقيت الصلاة والأذان: الأساسي فقط،
+         وباقي الأدوات في أماكنها الطبيعية: الصلاة والقرآن وأنت والإعدادات -->
+    <section class="all-sections" id="allSections" aria-label="كل أقسام رفيق المؤمن">
+      <div class="all-head">
+        <h2>كل الأقسام</h2>
+        <button type="button" class="all-search" id="homeSearchBtn" aria-label="بحث في كل التطبيق">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+          <span>بحث</span>
+        </button>
+      </div>
+            <nav class="tabs" role="tablist" aria-label="أقسام البرنامج" id="tabs"></nav>
+    </section>
+    <!-- متابعة القراءة من آخر موضع حقيقي وخطة الختمة -->
+    <section class="lux-continue" id="homeContinue" aria-label="متابعة القراءة">
+      <div class="lux-continue-art" aria-hidden="true">
+        <img src="images/img-27f59067cc.webp" alt="" width="400" height="500" loading="lazy" decoding="async" />
+      </div>
+      <div class="lux-continue-body">
+        <p class="lux-continue-label">متابعة القراءة</p>
+        <h3 id="homeContinueTitle">ابدأ قراءتك من الفاتحة</h3>
+        <p class="lux-continue-meta" id="homeContinueMeta"></p>
+        <div class="lux-progress" aria-hidden="true"><i id="homeContinueFill"></i></div>
+        <button type="button" class="lux-continue-btn" id="homeContinueBtn">افتح المصحف</button>
+      </div>
+    </section>
+
+
+
+    <div class="stats" aria-label="إحصائياتك">
+      <div class="stat"><b id="streak">0</b><span data-i18n="streakDays">يوم متتالٍ من الذِّكر</span></div>
+      <div class="stat"><b id="todayPct">0%</b><span id="todayCount">إنجاز اليوم</span></div>
+    </div>
+    <div class="btn-row single stats-reset">
+      <button type="button" class="btn" id="statsResetBtn">↺ إعادة تعيين للصفر</button>
+    </div>
+    <!-- بطاقة النهار وذكر اليوم في آخر الرئيسية خالص، وذكر اليوم آخر حاجة تحت -->
+    <section class="panel rp2-home-card" id="dayCard" data-no-i18n></section>
+    <section class="panel daily-card" id="dailyZikrCard">
+      <h2 data-i18n="dailyDhikr">✨ ذكر اليوم</h2>
+      <p id="dailyZikrText" class="daily-text"></p>
+      <p id="dailyZikrSource" class="source"></p>
+      <p id="hijriDate" class="daily-meta hijri-date"></p>
+      <p id="ramadanCountdown" class="daily-meta ramadan ramadan-countdown"></p>
+      <div id="seasonBox" class="season-box"></div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="dailyShareBtn" data-i18n="shareWhats">مشاركة واتساب</button>
+        <button type="button" class="btn" id="dailyImageBtn" data-i18n="dhikrImage">🖼️ صورة للذكر</button>
+      </div>
+    </section>
   </div>
-</header>
-<div id="topSearchPanel" class="top-search-panel card" hidden>
-  <input id="topSearchInput" type="search" placeholder="ابحث في التطبيق… مثال: صباح" aria-label="بحث سريع في التطبيق">
-  <div id="topSearchResults" role="listbox" aria-label="نتائج البحث"></div>
-</div>
 
-<nav id="tabs" aria-label="الأقسام"></nav>
 
-<main>
+  <!-- ======== صفحة الصلاة (prayer-page): المؤقت فوق، وكل ما يخص الصلاة تحتها ======== -->
+  <div class="view" id="view-prayer">
+    <section class="glass-hero prayer-hero" id="prayerHero">
+      <div class="prayer-scene" aria-hidden="true">
+        <img src="images/img-45743f257b.webp" alt="" width="864" height="1536" loading="lazy" decoding="async" />
+      </div>
+      <div class="prayer-hero-content">
+        <div class="prayer-hero-top">
+          <p class="prayer-hero-place" id="prayerPlaceMirror">📍 الموقع غير محدد</p>
+          <p class="prayer-hero-hijri" id="prayerHijriMirror"></p>
+        </div>
+        <p class="glass-kicker">الصلاة التالية</p>
+        <div class="home-next-row">
+          <h2 id="prayerNextNameMirror" class="home-next-name">مواقيت الصلاة</h2>
+          <p id="prayerNextTimeMirror" class="home-next-time"></p>
+        </div>
+        <p class="prayer-count-label">متبقي على الأذان</p>
+        <p id="prayerCountdownMirror" class="home-countdown" role="status"></p>
+        <div id="prayerTimesMirror" class="home-prayers" aria-label="مواقيت الصلوات اليوم"></div>
+        <p class="prayer-hero-details" id="prayerDetailsMirror"></p>
+      </div>
+    </section>
+    <section class="panel" id="prayerActions">
+      <h2>كل ما يخص الصلاة</h2>
+      <div class="prayer-actions">
+        <button type="button" data-prayer-go="after"><span class="pa-icon" aria-hidden="true">🤲</span>أذكار ما بعد الصلاة</button>
+        <button type="button" data-prayer-go="tracker"><span class="pa-icon" aria-hidden="true">✅</span>متتبع الصلوات</button>
+        <button type="button" data-prayer-go="adhan"><span class="pa-icon" aria-hidden="true">📣</span>الأذان والتنبيه</button>
+        <button type="button" data-prayer-go="qibla"><span class="pa-icon" aria-hidden="true">🧭</span>القبلة</button>
+        <button type="button" data-prayer-go="monthly"><span class="pa-icon" aria-hidden="true">📅</span>جدول الشهر</button>
+        <button type="button" data-prayer-go="ramadan"><span class="pa-icon" aria-hidden="true">🌙</span>إمساكية رمضان</button>
+        <button type="button" data-prayer-go="qada"><span class="pa-icon" aria-hidden="true">🕰️</span>قضاء الفائتة</button>
+        <button type="button" data-prayer-go="mosque"><span class="pa-icon" aria-hidden="true">📍</span>أقرب مسجد</button>
+        <button type="button" data-rp-go="featFasting"><span class="pa-icon" aria-hidden="true">🌙</span>متتبع الصيام</button>
+        <button type="button" data-rp-go="fridayBox"><span class="pa-icon" aria-hidden="true">🕌</span>صفحة الجمعة</button>
+        <button type="button" data-rp-go="adhanGuideBox"><span class="pa-icon" aria-hidden="true">📣</span>دليل الأذان والتنبيهات</button>
+        <button type="button" data-rp-go="healthBox"><span class="pa-icon" aria-hidden="true">🔔</span>الإشعارات والصلاحيات</button>
+        <button type="button" data-rp-go="widgetBox"><span class="pa-icon" aria-hidden="true">📱</span>الودجت والشاشة الرئيسية</button>
+      </div>
+          </section>
+    <!-- لوحات المواقيت والأذان والقبلة والمتتبع والشهر والإمساكية والقضاء والمسجد
+         تُنقل هنا عند التشغيل من أماكنها الأصلية بنفس بياناتها وإعداداتها -->
+  </div>
 
-  <section id="view-home" class="view">
+  <!-- ======== صفحة أنت (you-page): صورتك واسمك ولوحة بياناتك والإعدادات ======== -->
+  <div class="view" id="view-you">
+    <section class="you-head" id="youHead">
+      <span class="you-avatar" id="youAvatar" aria-hidden="true"></span>
+      <div class="you-head-text">
+        <h2 class="you-name" id="youName">أنت</h2>
+        <p class="you-sub" id="youSub"></p>
+      </div>
+    </section>
+    <section class="panel you-stats" id="youStatsPanel">
+      <h2>📊 لوحة بياناتك</h2>
+            <div class="period-row" role="group" aria-label="فترة الإحصائية">
+        <button type="button" data-you-period="day" aria-pressed="true">اليوم</button>
+        <button type="button" data-you-period="month" aria-pressed="false">الشهر</button>
+        <button type="button" data-you-period="year" aria-pressed="false">السنة</button>
+      </div>
+      <div class="you-grid" id="youStatsGrid"></div>
+      <div class="you-prayers" id="youPrayersToday" aria-label="صلوات اليوم"></div>
+      <div class="you-details" id="youStatsDetails"></div>
+      <p class="you-note" id="youStatsNote"></p>
+      <div class="btn-row single">
+        <button type="button" class="btn" id="youStatsResetBtn">↺ تصفير لوحة البيانات والبدء من جديد</button>
+      </div>
+      <div class="you-reset-confirm" id="youResetConfirm" hidden>
+        <p id="youResetConfirmText">متأكد؟ هتتصفر أرقام الفترة المختارة وعدّ المسبحة الحالي وإنجاز اليوم. الباقي كما هو.</p>
+        <div class="btn-row">
+          <button type="button" class="btn reset-confirm" id="youResetConfirmBtn">نعم، صفّر وابدأ من جديد</button>
+          <button type="button" class="btn" id="youResetCancelBtn">إلغاء</button>
+        </div>
+      </div>
+    </section>
+    <button type="button" class="settings-entry" id="youSettingsBtn">
+      <span class="se-icon" aria-hidden="true">⚙️</span>
+      <span class="se-text"><b>الإعدادات</b></span>
+      <span class="se-arrow" aria-hidden="true">‹</span>
+    </button>
+    <h2 class="you-tools-title">أدوات عبادتك</h2>
+    <div class="rp2-you-links" data-no-i18n>
+      <button type="button" data-rp-go="tasksBox">🎯 مهام اليوم</button>
+      <button type="button" data-rp-go="hasanatBox">🌳 شجرة الحسنات</button>
+      <button type="button" data-rp-go="featNames">✨ أسماء الله الحسنى</button>
+      <button type="button" data-rp-go="featDuas">🤲 أدعية مصنفة</button>
+      <button type="button" data-rp-go="featZakat">💰 حاسبة الزكاة</button>
+      <button type="button" data-rp-go="shahadaBox">☪️ الشهادتان</button>
+      <button type="button" data-rp-go="galleryBox">🖼️ المعرض</button>
+      <button type="button" data-rp-go="profilePlusBox">👤 ملفي وإشعاراتي</button>
+      <button type="button" data-rp-go="inviteBox">📤 ادعُ غيرك</button>
+      <button type="button" data-rp-go="sadaqahBox">🌱 صدقة جارية</button>
+      <button type="button" data-rp-go="guideBox">🧭 الدليل</button>
+    </div>
+  </div>
 
+  <!-- ======== صفحة الإعدادات (settings-page) داخل أنت ======== -->
+  <div class="view" id="view-settings">
+    <section class="panel settings-menu" id="settingsMenu">
+      <h2>⚙️ الإعدادات</h2>
+      <div class="settings-rows">
+        <button type="button" class="settings-row" data-settings-go="themes">
+          <span class="sr-icon" aria-hidden="true">🎨</span>
+          <span class="sr-text"><b>السمات</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-settings-go="font">
+          <span class="sr-icon" aria-hidden="true">🔠</span>
+          <span class="sr-text"><b>حجم الخط</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-settings-go="profile">
+          <span class="sr-icon" aria-hidden="true">👤</span>
+          <span class="sr-text"><b>تغيير الاسم والصورة</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-settings-go="power">
+          <span class="sr-icon" aria-hidden="true">🔋</span>
+          <span class="sr-text"><b>توفير الطاقة والبيانات</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-settings-go="lang">
+          <span class="sr-icon" aria-hidden="true">🌐</span>
+          <span class="sr-text"><b>اللغة</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-settings-go="offline">
+          <span class="sr-icon" aria-hidden="true">⬇️</span>
+          <span class="sr-text"><b>تحميل النصوص دون اتصال</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-settings-go="smart">
+          <span class="sr-icon" aria-hidden="true">🔕</span>
+          <span class="sr-text"><b>عدم الإزعاج والتنبيهات</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-settings-go="sounds">
+          <span class="sr-icon" aria-hidden="true">🔊</span>
+          <span class="sr-text"><b>أصوات التطبيق</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-settings-go="more">
+          <span class="sr-icon" aria-hidden="true">•••</span>
+          <span class="sr-text"><b>المزيد</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-rp-go="galleryBox">
+          <span class="sr-icon" aria-hidden="true">🖼️</span>
+          <span class="sr-text"><b>المعرض الإسلامي</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-rp-go="tasksBox">
+          <span class="sr-icon" aria-hidden="true">🎯</span>
+          <span class="sr-text"><b>مهام العبادة اليومية</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-rp-go="hadithSettingsBox">
+          <span class="sr-icon" aria-hidden="true">📚</span>
+          <span class="sr-text"><b>إعدادات الأحاديث</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-rp-go="profilePlusBox">
+          <span class="sr-icon" aria-hidden="true">👤</span>
+          <span class="sr-text"><b>الملف الشخصي والإشعارات</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-rp-go="adhanGuideBox">
+          <span class="sr-icon" aria-hidden="true">📣</span>
+          <span class="sr-text"><b>دليل الأذان والتنبيهات</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-rp-go="sadaqahBox">
+          <span class="sr-icon" aria-hidden="true">🌱</span>
+          <span class="sr-text"><b>صدقة جارية</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-rp-go="inviteBox">
+          <span class="sr-icon" aria-hidden="true">📤</span>
+          <span class="sr-text"><b>ادعُ غيرك وشارك التطبيق</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-rp-go="guideBox">
+          <span class="sr-icon" aria-hidden="true">🧭</span>
+          <span class="sr-text"><b>دليل المستخدم الجديد</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-rp-go="healthBox">
+          <span class="sr-icon" aria-hidden="true">🛡️</span>
+          <span class="sr-text"><b>الإشعارات وصلاحيات الهاتف</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-rp-go="widgetBox">
+          <span class="sr-icon" aria-hidden="true">📱</span>
+          <span class="sr-text"><b>الودجت والشاشة الرئيسية</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-settings-go="features">
+          <span class="sr-icon" aria-hidden="true">✨</span>
+          <span class="sr-text"><b>المميزات</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-row" data-rp-go="aboutBox">
+          <span class="sr-icon" aria-hidden="true">ℹ️</span>
+          <span class="sr-text"><b>حول التطبيق والخصوصية</b></span>
+          <span class="sr-arrow" aria-hidden="true">‹</span>
+        </button>
+      </div>
+    </section>
+    <section class="panel font-panel" id="fontPanel">
+      <h2>🔠 حجم الخط</h2>
+      <p class="font-preview" data-no-i18n>«سُبْحَانَ اللَّهِ وَبِحَمْدِهِ»</p>
+      <div class="font-controls">
+        <button type="button" id="fontDown" aria-label="تصغير الخط">A−</button>
+        <span id="fontScaleLabel" role="status">١٠٠٪</span>
+        <button type="button" id="fontUp" aria-label="تكبير الخط">A+</button>
+      </div>
+    </section>
+    <section class="panel" id="appSoundsPanel">
+      <h2>🔊 أصوات التطبيق</h2>
+      <p class="sub" style="text-align:start"></p>
+      <div class="sound-rows">
+        <div class="sound-row">
+          <span class="sr-text"><b>كل الأصوات</b></span>
+          <button type="button" class="sound-switch" data-sound-pref="master" role="switch" aria-checked="true" aria-label="كل أصوات التطبيق"></button>
+        </div>
+        <div class="sound-row">
+          <span class="sr-text"><b>صوت المسبحة</b></span>
+          <button type="button" class="sound-switch" data-sound-pref="tasbih" role="switch" aria-checked="true" aria-label="صوت المسبحة"></button>
+        </div>
+        <div class="sound-row">
+          <span class="sr-text"><b>صوت التنقل</b></span>
+          <button type="button" class="sound-switch" data-sound-pref="nav" role="switch" aria-checked="true" aria-label="صوت التنقل"></button>
+        </div>
+        <div class="sound-row">
+          <span class="sr-text"><b>صوت الإتمام والتأكيد</b></span>
+          <button type="button" class="sound-switch" data-sound-pref="complete" role="switch" aria-checked="true" aria-label="صوت الإتمام والتأكيد"></button>
+        </div>
+        <div class="sound-row">
+          <span class="sr-text"><b>صوت التنبيهات</b></span>
+          <button type="button" class="sound-switch" data-sound-pref="alerts" role="switch" aria-checked="true" aria-label="صوت التنبيهات"></button>
+        </div>
+        <div class="sound-row sound-vol-row">
+          <div class="sound-vol-head"><b>درجة علو الصوت</b><span id="soundVolLabel">70%</span></div>
+          <input type="range" class="sound-vol" id="soundVol" min="0" max="100" step="5" value="70" aria-label="درجة علو أصوات التطبيق" />
+        </div>
+      </div>
+      <div class="btn-row single" style="margin-top:14px">
+        <button type="button" class="btn" id="soundTestBtn">🎐 جرّب الصوت</button>
+      </div>
+      <p class="note"></p>
+    </section>
+    <!-- السمات والمظهر: الوضع الليلي وكبار السن والثيمات كلها هنا، مش في الرئيسية -->
     <div class="theme-picker" id="themePicker">
-      <h3>🎨 الثيمات</h3>
+      <h3>🎨 السمات والمظهر</h3>
+      <div class="toolbar">
+      <button type="button" id="darkBtn" aria-label="تبديل الوضع الليلي">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+        <span id="darkLabel">الوضع الليلي</span>
+      </button>
+      <button type="button" id="seniorBtn" aria-pressed="false">👓 كبار السن</button>
+    </div>
       <div class="theme-row" id="themeRow" aria-label="اختر ثيم البرنامج"></div>
+      <button type="button" class="theme-reader-btn" data-rp-go="readerThemesBox">🎨 ثيمات الأذكار والمسبحة</button>
     </div>
-
-    <div class="glass-hero prayer-rect">
-      <p id="homePlace" class="home-place"></p>
-      <p id="homeHijri" class="home-hijri"></p>
-      <p class="glass-kicker">🕌 الصلاة التالية</p>
-      <div class="home-next-row">
-        <h2 id="homeNextName" class="home-next-name">جارٍ جلب المواقيت…</h2>
-        <p id="homeNextTime" class="home-next-time"></p>
-      </div>
-      <p id="homeCountdown" class="home-countdown" role="status"></p>
-
-      <div id="homeLocBox" hidden>
-        <p class="muted small">📍 تحديد موقعك: الموقع لمواقيت الصلاة والقبلة فقط، ويُحفظ على جهازك. اسمح به مرة واحدة فيتظبط كل شيء على مكانك تلقائيًا، أو أدخل مدينتك يدويًا، أو اختر «ليس الآن» فيكمل البرنامج دون اتصال بلا مواقيت عشوائية.</p>
-        <div class="row"><button id="homeLocBtn">📍 السماح بتحديد موقعي</button></div>
-        <p class="city-search-title">🔎 أو ابحث عن مدينتك — حل فوري من غير إذن موقع</p>
-        <div class="row city-search-row">
-          <input id="homeCityInput" type="text" placeholder="اكتب مدينتك، مثال: القاهرة" aria-label="ابحث عن مدينتك">
-          <input id="homeCountryInput" type="text" placeholder="الدولة (اختياري)" aria-label="الدولة">
-          <button id="homeCityBtn">بحث عن المدينة</button>
-        </div>
-        <div id="homeCityResults" class="city-results" role="listbox" aria-label="نتائج البحث عن المدينة"></div>
-        <div id="homeLocHelp" class="loc-help" hidden></div>
-        <div class="row"><button id="homeLocLaterBtn">ليس الآن</button></div>
-        <p id="homeLocMsg" class="muted small" role="status"></p>
-      </div>
-
-      <div id="homePrayers" class="home-prayers" aria-label="مواقيت الصلوات اليوم"></div>
-
-      <div class="row"><button id="homeLocUpdateBtn">📍 تحديد موقعي</button></div>
-    </div>
-<section class="card daily-card" id="dailyZikrCard">
-  <h2>✨ ذكر اليوم</h2>
-  <p id="dailyZikrText" class="zikr"></p>
-  <p id="dailyZikrSource" class="source"></p>
-  <p id="hijriDate" class="muted center"></p>
-  <p id="ramadanCountdown" class="muted center"></p>
-  <div id="seasonBox"></div>
-  <div class="row">
-    <button id="dailyShareBtn">مشاركة واتساب</button>
-    <button id="dailyImageBtn">🖼️ صورة للذكر</button>
+    <!-- السمات وتوفير الطاقة واللغة ولوحات «المزيد» تُنقل هنا عند التشغيل
+         من أماكنها الأصلية بنفس إعداداتها وبياناتها، دون حذف أي ميزة -->
   </div>
-</section>
 
-<section class="stats card">
-  <div><b id="streak">0</b><span>أيام متتالية 🔥</span></div>
-  <div><b id="todayPct">0%</b><span id="todayCount">0 / 0 ذكرًا اليوم</span></div>
-
-  <div class="stats-reset">
-    <button id="resetStatsBtn">↺ إعادة تعيين للصفر</button>
-    <p id="resetStatsMsg" class="muted small" role="status"></p>
+  <!-- ======== بحث التطبيق (app-search): فوري وبكلمة جزئية ======== -->
+  <div class="view" id="view-search">
+    <section class="panel app-search-panel" id="appSearchPanel">
+      <h2>🔎 بحث في التطبيق</h2>
+      <p class="sub" style="text-align:start"></p>
+      <input class="app-search-input" id="appSearchInput" maxlength="120" type="search"
+             placeholder="ابحث… مثال: صباح، مساء، الكهف، القبلة، الزكاة"
+             aria-label="بحث في كل التطبيق" autocomplete="off" />
+      <div class="search-chips" id="appSearchChips" aria-label="اقتراحات بحث">
+        <button type="button" data-search-chip="صباح">صباح</button>
+        <button type="button" data-search-chip="مساء">مساء</button>
+        <button type="button" data-search-chip="بعد الصلاة">بعد الصلاة</button>
+        <button type="button" data-search-chip="الكهف">الكهف</button>
+        <button type="button" data-search-chip="القبلة">القبلة</button>
+        <button type="button" data-search-chip="الزكاة">الزكاة</button>
+        <button type="button" data-search-chip="الإعدادات">الإعدادات</button>
+      </div>
+      <div class="btn-row search-tools">
+        <button type="button" class="btn" data-rp-go="featQuick">⚡ بحث سريع في الأقسام</button>
+        <button type="button" class="btn" data-rp-go="featSearchAll">🔎 بحث موحد في النصوص</button>
+      </div>
+      <p class="app-search-status" id="appSearchStatus" role="status" aria-live="polite"></p>
+      <div class="app-search-results" id="appSearchResults"></div>
+    </section>
   </div>
-</section>
 
-  </section>
-
-  <section id="view-main" class="view">
-    <div class="card zikr-card" id="zikrCard">
-      <h2 id="sectionTitle"></h2>
-
-      <div class="zikr-stage" id="zikrStage">
-        <button id="prevArrowBtn" class="zikr-arrow" aria-label="الذكر السابق" title="السابق">›</button>
-        <div class="zikr-body">
-          <p id="zikrText" class="zikr"></p>
-          <p id="zikrSource" class="source"></p>
+  <!-- ======== main dhikr view ======== -->
+  <div class="view" id="view-main">
+    <section class="card" id="dhikrCard" aria-live="polite">
+      <div class="dhikr-top">
+        <div class="dhikr-top-row">
+          <span class="kind" id="kindLabel"></span>
+          <span class="dhikr-pos">الذِّكر <b id="posNow">1</b> من <b id="posAll">1</b></span>
+          <span class="dhikr-done">تمّ <b id="doneCount">0</b></span>
         </div>
-        <button id="nextArrowBtn" class="zikr-arrow" aria-label="الذكر التالي" title="التالي">‹</button>
+        <div class="progress-bar" aria-hidden="true"><i id="barFill"></i></div>
       </div>
-      <button id="counterBtn" class="counter" aria-label="اضغط للعد">0 / 1</button>
-      <div class="progress"><div id="bar"></div></div>
-      <p id="zikrPos" class="muted"></p>
-      <div class="row">
-        <button id="prevBtn">⬅ السابق</button>
-        <button id="resetBtn">↺ تصفير</button>
-        <button id="nextBtn">التالي ➡</button>
+      <div class="dhikr-stage" id="dhikrStage" tabindex="0" aria-label="نص الذِّكر — مرّر جواه لو الذِّكر طويل، واسحب يمينًا أو شمالًا للتنقل بين الأذكار">
+        <div class="dhikr-slide" id="dhikrSlide">
+          <p class="dhikr" id="dhikrText"></p>
+          <p class="note" id="dhikrNote"></p>
+          <p class="source" id="zikrSource"></p>
+        </div>
       </div>
-      <div class="row">
-        <button id="speakBtn">🔊 استمع</button>
-        <button id="favBtn">☆ المفضلة</button>
-        <button id="shareBtn">مشاركة واتساب</button>
-        <button id="shareImageBtn">🖼️ صورة للذكر</button>
+
+      <div class="dhikr-counter-bar">
+        <button type="button" class="dhikr-arrow" id="sidePrevBtn" aria-label="الذِّكر السابق">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button type="button" class="dhikr-side-btn" id="speakBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <span id="speakLabel">استمع</span>
+        </button>
+        <div class="counter">
+          <svg class="ring" viewBox="0 0 168 168" aria-hidden="true">
+            <circle class="track" cx="84" cy="84" r="76"></circle>
+            <circle class="prog" id="ringProg" cx="84" cy="84" r="76"></circle>
+          </svg>
+          <button class="tap" id="tapBtn" type="button" aria-label="عَدّ الذِّكر">
+            <span class="num" id="tapNum">0</span>
+            <span class="of" id="tapOf">المتبقي 1</span>
+          </button>
+        </div>
+        <button type="button" class="dhikr-side-btn" id="shareImageBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
+          <span>صورة</span>
+        </button>
+        <button type="button" class="dhikr-arrow" id="sideNextBtn" aria-label="الذِّكر التالي">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
       </div>
-      <p id="audioSource" class="source"></p>
-      <p id="audioStatus" class="muted" role="status"></p>
+
+      <div class="dhikr-actions">
+        <button type="button" id="listBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
+          <span>القائمة</span>
+        </button>
+        <button type="button" id="favBtn" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>
+          <span id="favLabel">المفضلة</span>
+        </button>
+        <button type="button" id="copyBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>نسخ</span>
+        </button>
+        <button type="button" id="shareBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>مشاركة</span>
+        </button>
+        <button type="button" id="resetBtn" aria-label="ابدأ من جديد">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/></svg>
+          <span>من جديد</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="dhikr-below">
+      <p class="hint" id="hint">دوس على الدايرة بعد كل ذِكر</p>
+      <p class="reset-note"></p>
+      <p class="audio-status" id="audioStatus" role="status"></p>
       <label class="reciter-label">🎙️ قارئ القرآن والأذكار القرآنية
         <select id="reciterSelect" aria-label="اختر القارئ"></select>
       </label>
     </div>
-    <div class="card">
-      <h3>قائمة القسم</h3>
-      <ul id="zikrList" class="list"></ul>
-    </div>
-  </section>
 
-  <section id="view-quran" class="view">
-    <div id="surahListWrap" class="card">
-      <h2>📖 المصحف الكريم</h2>
-      <label class="reciter-label">🎙️ القارئ
-        <select id="reciterSelectQuran" aria-label="اختر قارئ المصحف"></select>
-      </label>
-      <div id="juzNavBox"></div>
-      <div id="playbackBox"></div>
-      <button id="quranResume" class="resume" hidden></button>
-      <input id="surahSearch" type="search" placeholder="ابحث عن سورة بالاسم أو الرقم…" aria-label="بحث عن سورة">
-      <ul id="surahList" class="surah-list"></ul>
-      <p class="muted small">النص العثماني من AlQuran Cloud، والتلاوة آية بآية من everyayah.com بصوت القارئ المختار. اضغط أي آية للاستماع من عندها.</p>
+    <section class="complete" id="completeBox">
+      <p class="big">تقبّل الله منك 🤲</p>
+      <p id="completeText">خلّصت كل الأذكار. ربنا يجعلها في ميزان حسناتك.</p>
+      <button type="button" id="againBtn">ابدأ مرة تانية</button>
+    </section>
+
+    <div class="list-head">
+      <h2 id="listTitle">كل الأذكار</h2>
     </div>
-    <div id="surahView" class="card" hidden>
-      <div class="row">
-        <button id="surahBack">⬅ كل السور</button>
-        <button id="prevSurahBtn">السورة السابقة</button>
-        <button id="nextSurahBtn">السورة التالية</button>
+    <div class="list" id="list"></div>
+  </div>
+
+
+  <!-- ======== quran view ======== -->
+  <div class="view" id="view-quran">
+    <section class="panel" id="surahListWrap">
+      <h2>📖 المصحف الكريم</h2>
+      <p class="sub" style="margin-top:0"></p>
+      <label class="reciter-label">🎙️ اختر القارئ
+        <select id="libraryReciterSelect" aria-label="اختر القارئ من كل القراء"></select>
+      </label>
+      <div class="rl-search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+        <input id="reciterQuickSearch" maxlength="80" type="search" placeholder="🔍 ابحث عن شيخ بالاسم… مثال: السديس، عبد الباسط" aria-label="بحث سريع عن قارئ بالاسم" autocomplete="off" />
       </div>
-      <h2 id="surahTitle" class="surah-title"></h2>
-      <p id="surahMeta" class="muted center"></p>
-      <div class="row">
-        <button id="playSurahBtn">▶️ تشغيل السورة كاملة</button>
-        <button id="stopAudioBtn">⏹ إيقاف</button>
+      <div class="rl-quick-results" id="reciterQuickResults" role="listbox" aria-label="نتائج البحث عن قارئ"></div>
+      <button type="button" class="resume" id="quranResume" hidden></button>
+      <input class="surah-search" id="surahSearch" maxlength="120" type="search" placeholder="ابحث عن سورة بالاسم أو الرقم…" aria-label="بحث عن سورة" autocomplete="off" />
+      <label for="juzSelect">القفز إلى جزء</label>
+      <select id="juzSelect" aria-label="اختر الجزء"></select>
+      <ul class="surah-list" id="surahList"></ul>
+    </section>
+    <section class="panel" id="surahView" hidden>
+      <div class="btn-row three">
+        <button type="button" class="btn" id="surahBack">كل السور</button>
+        <button type="button" class="btn" id="prevSurahBtn">السورة السابقة</button>
+        <button type="button" class="btn" id="nextSurahBtn">السورة التالية</button>
       </div>
-      <div class="row">
-        <button id="hifzToggle" aria-pressed="false">🧠 وضع الحفظ والتسميع</button>
-        <button id="tafsirToggle" aria-pressed="false">📚 التفسير الميسّر</button>
-        <button id="translationToggle" aria-pressed="false">🌍 ترجمة المعاني</button>
+      <h2 class="surah-title" id="surahTitle"></h2>
+      <p class="surah-meta" id="surahMeta"></p>
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="playSurahBtn">▶️ تشغيل آية بآية</button>
+        <button type="button" class="btn" id="stopAudioBtn">⏹ إيقاف</button>
+      </div>
+      <div class="btn-row single">
+        <button type="button" class="btn rl-full-btn" id="playFullSurahBtn">🎧 استمع للسورة كاملة</button>
+      </div>
+      <div class="btn-row">
+        <label style="flex:1">سرعة التلاوة
+          <select id="audioRate" aria-label="سرعة التلاوة">
+            <option value="0.75">0.75×</option><option value="1">1×</option>
+            <option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+          </select>
+        </label>
+        <label style="flex:1">مؤقت النوم
+          <select id="sleepTimer" aria-label="مؤقت إيقاف الصوت">
+            <option value="0">بدون مؤقت</option><option value="10">10 دقائق</option>
+            <option value="20">20 دقيقة</option><option value="30">30 دقيقة</option>
+            <option value="60">ساعة</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" id="hifzToggle" aria-pressed="false">🧠 وضع الحفظ والتسميع</button>
+        <button type="button" class="btn" id="tafsirToggle" aria-pressed="false">📚 التفسير الميسر</button>
       </div>
       <div id="hifzPanel" class="sub-panel" hidden>
-        <p class="muted small">اختر نطاق الآيات وعدد تكرار كل آية بصوت القارئ المختار، وأخفِ الكلمات تدريجيًا لاختبار حفظك؛ اضغط أي كلمة مخفية لكشفها.</p>
-        <div class="row">
-          <label>من آية <input id="hifzFrom" type="number" min="1" value="1"></label>
-          <label>إلى آية <input id="hifzTo" type="number" min="1" value="5"></label>
+        <p class="sub" style="margin-top:0"></p>
+        <div class="hifz-grid">
+          <label>من آية <input id="hifzFrom" type="number" min="1" value="1" inputmode="numeric"></label>
+          <label>إلى آية <input id="hifzTo" type="number" min="1" value="5" inputmode="numeric"></label>
           <label>تكرار كل آية
             <select id="hifzRepeat">
               <option value="1">مرة</option><option value="3">3 مرات</option>
@@ -220,532 +641,774 @@
             <option value="3">إخفاء كامل (تسميع)</option>
           </select>
         </label>
-        <div class="row">
-          <button id="hifzPlayBtn">▶️ تشغيل التكرار</button>
-          <button id="hifzRevealBtn">👁️ إظهار الكل</button>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="hifzPlayBtn">▶️ تشغيل التكرار</button>
+          <button type="button" class="btn" id="hifzRevealBtn">👁️ إظهار الكل</button>
         </div>
-        <p id="hifzStatus" class="muted small" role="status"></p>
+        <p id="hifzStatus" class="audio-status" role="status"></p>
       </div>
       <div id="readingModesBox"></div>
       <div id="tafsirBox" class="sub-panel" hidden></div>
-      <p id="ayahs" class="ayahs"></p>
-    </div>
-  </section>
-
-  <section id="view-tasbeeh" class="view">
-    <div class="card">
-      <h2>📿 المسبحة</h2>
-      <p class="muted center">اختر من التسبيح والاستغفار والحوقلة والصلاة على النبي ﷺ وغيرها، أو اكتب ذكرك الخاص.</p>
-      <input id="tbSearch" type="search" placeholder="ابحث عن ذكر…" aria-label="بحث في أذكار المسبحة">
-      <div id="tbCats" class="tb-cats" aria-label="تصنيفات أذكار المسبحة"></div>
-      <p id="tbCount" class="muted small center"></p>
-      <div id="tbList" class="tb-list"></div>
-      <div class="tb-current">
-        <p id="tbCurrentText" class="zikr"></p>
-        <p id="tbCurrentSource" class="source"></p>
-        <div class="row">
-          <button id="tbAudioBtn" hidden>🔊 استمع</button>
+      <p class="audio-status" id="quranStatus" role="status"></p>
+      <p class="ayahs" id="ayahs"></p>
+    </section>
+    <section class="panel reciter-library" id="reciterLibrary" aria-label="مكتبة القراء والاستماع">
+      <div class="rl-head">
+        <div>
+          <h2>🎙️ القراء والاستماع</h2>
+          <p class="rl-sub" id="reciterCount">جارٍ تجهيز مكتبة القراء…</p>
         </div>
-        <p id="tbAudioSource" class="source"></p>
       </div>
-      <div class="row" aria-label="هدف العد">
-        <button data-tb-target="33">33</button>
-        <button data-tb-target="100">100</button>
-        <button data-tb-target="0">مفتوح ∞</button>
+      <div class="rl-selected" id="reciterSelected"></div>
+      <div class="rl-search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+        <input id="reciterSearch" maxlength="80" type="search" placeholder="🔍 ابحث عن قارئ بالاسم… مثال: السديس" aria-label="بحث عن قارئ" autocomplete="off" />
       </div>
-      <label>هدف مخصص (اتركه فارغًا للعد المفتوح) <input id="tbTarget" type="number" min="0"></label>
-      <button id="tbBtn" class="counter" aria-label="اضغط للعد">0 / 100</button>
-      <div class="progress"><div id="tbBar"></div></div>
-      <div class="row"><button id="tbReset">↺ تصفير</button></div>
-      <label>ذكر مخصص منك <input id="tbText" type="text" placeholder="اكتب أي ذكر تريد عدّه"></label>
-      <div class="row"><button id="tbUseCustom">استخدم الذكر المخصص</button></div>
-    </div>
-  </section>
+      <div class="rl-chips" role="group" aria-label="تصفية القراء">
+        <button type="button" class="rl-chip active" data-rl-filter="all">كل القراء</button>
+        <button type="button" class="rl-chip" data-rl-filter="fav">⭐ المفضلة</button>
+        <button type="button" class="rl-chip" data-rl-filter="complete">مصحف كامل ١١٤</button>
+        <button type="button" class="rl-chip" data-rl-filter="downloaded">⬇ المحمّلة</button>
+      </div>
+      <p class="rl-status" id="reciterStatus" role="status"></p>
+      <div class="rl-list" id="reciterList"></div>
+    </section>
+    <section class="panel quran-tools" id="quranTools" aria-label="أدوات القرآن">
+      <h2>📖 أدوات القرآن</h2>
+      <div class="quran-tools-grid">
+        <button type="button" data-rp-go="khatmahPanel"><span aria-hidden="true">📗</span>الختمة</button>
+        <button type="button" data-rp-go="featWird"><span aria-hidden="true">🌿</span>الورد اليومي</button>
+        <button type="button" data-rp-go="featQSearch"><span aria-hidden="true">🔍</span>بحث في القرآن</button>
+        <button type="button" data-rp-go="featStories"><span aria-hidden="true">📜</span>قصص الأنبياء والسيرة</button>
+      </div>
+    </section>
+    <section class="panel quran-download" id="quranDownload" aria-label="تحميل القرآن">
+      <h2>⬇️ تحميل القرآن</h2>
+      <div class="rl-dl-actions">
+        <button type="button" class="rl-btn gold" id="downloadSelectedBtn">⬇ تحميل مصحف القارئ المختار</button>
+      </div>
+      <div class="rl-download" id="reciterDownload" hidden></div>
+      <div id="downloadedSummary" aria-label="المصاحف المحمّلة على فونك"></div>
+    </section>
+  </div>
 
-  <section id="view-hadith" class="view">
-    <div class="card">
-      <h2>📚 الأحاديث النبوية</h2>
-      <p class="muted center">اختر المصدر وستفتح أحاديثه: البخاري أولًا، ثم مسلم، ثم بقية الكتب الستة حسب الشهرة، فالموطأ ورياض الصالحين والأربعون النووية والأحاديث القدسية.</p>
+  <!-- ======== tasbeeh view: 37 ذكرًا موثقًا في 5 تصنيفات ======== -->
+  <div class="view" id="view-tasbeeh">
+    <section class="panel">
+      <h2>📿 المسبحة</h2>
+
+      <div class="tb-current" id="tbCurrent">
+        <p class="tb-text" id="tbCurrentText"></p>
+        <p class="tb-source" id="tbCurrentSource"></p>
+        <div class="tb-audio-row">
+          <button type="button" class="btn" id="tbAudioBtn" hidden>🔊 استمع</button>
+        </div>
+      </div>
+
+      <div class="counter">
+        <svg class="ring" viewBox="0 0 168 168" aria-hidden="true">
+          <circle class="track" cx="84" cy="84" r="76"></circle>
+          <circle class="prog" id="tbRing" cx="84" cy="84" r="76"></circle>
+        </svg>
+        <button class="tap" id="tbBtn" type="button" aria-label="عَدّ المسبحة">
+          <span class="num" id="tbNum">0</span>
+          <span class="of" id="tbOf">من 100</span>
+          <span class="word" id="tbWord">سَبِّح</span>
+        </button>
+      </div>
+      <div class="tb-sound-row">
+        <button type="button" class="tb-sound-btn" id="tbSoundBtn" aria-pressed="true" aria-label="كتم أو تشغيل صوت المسبحة">🔊 صوت المسبحة</button>
+      </div>
+
+      <div class="tb-targets" role="group" aria-label="هدف العدّ">
+        <button type="button" class="btn" data-tb-target="33" aria-pressed="false">33</button>
+        <button type="button" class="btn" data-tb-target="100" aria-pressed="false">100</button>
+        <button type="button" class="btn" data-tb-target="0" aria-pressed="false">مفتوح ∞</button>
+      </div>
+      <label for="tbTarget">هدف مخصص (اتركه فارغًا أو صفرًا للعدّ المفتوح)</label>
+      <input id="tbTarget" type="number" min="0" max="100000" inputmode="numeric" placeholder="مثال: 500" />
+      <div class="btn-row single">
+        <button type="button" class="btn tb-reset" id="tbReset">↺ تصفير المسبحة</button>
+      </div>
+
+      <div class="tb-picker">
+        <h3>اختر الذِّكر</h3>
+        <label for="tbSearch">ابحث في الأذكار</label>
+        <input id="tbSearch" maxlength="120" type="search" placeholder="ابحث عن ذكر… مثال: استغفر، حول، صلِّ" autocomplete="off" />
+        <div id="tbCats" class="tb-cats" aria-label="تصنيفات أذكار المسبحة"></div>
+        <p id="tbCount" class="tb-count"></p>
+        <div id="tbList" class="tb-list"></div>
+      </div>
+
+      <div class="tb-custom">
+        <label for="tbText">ذكر مخصص منك</label>
+        <input id="tbText" maxlength="200" type="text" placeholder="اكتب أي ذِكر تريد عدّه" autocomplete="off" />
+        <div class="btn-row single">
+          <button type="button" class="btn" id="tbUseCustom">استخدم الذكر المخصص</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+  <!-- ======== الأحاديث النبوية: اختيار المصدر أولًا ثم تصفح أحاديثه ======== -->
+  <div class="view" id="view-hadith">
+    <section class="panel">
+      <h2 data-i18n="hadithTitle">📚 الأحاديث النبوية</h2>
       <div id="hadithDaily" class="sub-panel" hidden>
-        <h3>✨ حديث اليوم</h3>
+        <h3 data-i18n="hadithDaily">✨ حديث اليوم</h3>
         <p id="hadithDailyText" class="hadith-text"></p>
         <p id="hadithDailySource" class="source"></p>
-        <div class="row"><button id="hadithDailyShare">مشاركة واتساب</button></div>
+        <div class="btn-row single"><button type="button" class="btn" id="hadithDailyShare" data-i18n="shareWhats">مشاركة واتساب</button></div>
       </div>
-      <button id="hadithResume" class="resume" hidden></button>
+      <button type="button" id="hadithResume" class="resume" hidden></button>
       <div id="hadithSources" class="hadith-sources" aria-label="مصادر الأحاديث"></div>
-      <p id="hadithStatus" class="muted" role="status"></p>
-      <p class="muted small">نصوص الأحاديث العربية من مشروع <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener">hadith-api</a> على jsDelivr، ورياض الصالحين من <a href="https://docs.islamic.app" target="_blank" rel="noopener">islamic.app API</a>، وتُعرض كما هي برقم الحديث وكتابه ودرجته إن وفرها المصدر. أول تحميل لكل مصدر يحتاج اتصالًا، وما قُرئ يُحفظ في جهازك.</p>
-    </div>
-    <div id="hadithBrowser" class="card" hidden>
+      <p id="hadithStatus" class="prayer-status" role="status"></p>
+      <p class="sub" style="text-align:start"></p>
+    </section>
+    <section id="hadithBrowser" class="panel" hidden>
       <h2 id="hadithTitle"></h2>
-      <p id="hadithMeta" class="muted center"></p>
-      <input id="hadithSearch" type="search" placeholder="ابحث في نص الحديث أو اكتب رقمه…" aria-label="بحث في الأحاديث">
-      <label class="reciter-label">الكتاب / الباب
-        <select id="hadithBook" aria-label="اختر كتاب الحديث"></select>
-      </label>
-      <p id="hadithResultCount" class="muted small center"></p>
+      <p id="hadithMeta" class="sub"></p>
+      <label for="hadithSearch" data-i18n="hadithSearchLabel">ابحث في الأحاديث</label>
+      <input id="hadithSearch" maxlength="120" type="search" placeholder="ابحث في نص الحديث أو اكتب رقمه…" data-i18n-ph="hadithSearchPh" aria-label="بحث في الأحاديث" autocomplete="off" />
+      <label for="hadithBook" data-i18n="hadithBookLabel">الكتاب / الباب</label>
+      <select id="hadithBook" aria-label="اختر كتاب الحديث"></select>
+      <p id="hadithResultCount" class="sub"></p>
       <div id="hadithList"></div>
-      <div class="row"><button id="hadithMore" hidden>عرض المزيد</button></div>
-    </div>
-    <div class="card">
-      <h3>⭐ أحاديثي المفضلة</h3>
+      <div class="btn-row single"><button type="button" class="btn" id="hadithMore" hidden>عرض المزيد</button></div>
+    </section>
+    <section id="hadithSingle" class="panel" hidden>
+      <div id="hadithSingleBox"></div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="hadithPrevBtn">الحديث السابق</button>
+        <button type="button" class="btn" id="hadithNextBtn">الحديث التالي</button>
+      </div>
+    </section>
+    <section class="panel">
+      <h3 data-i18n="hadithFavs">⭐ أحاديثي المفضلة</h3>
       <div id="hadithFavs"></div>
-    </div>
-  </section>
+    </section>
+  </div>
 
-  <section id="view-worship" class="view">
-    <div class="card" id="dailyWirdBox"></div>
-    <div class="card" id="fastingBox"></div>
-    <div class="card" id="qadaBox"></div>
-    <div class="card" id="monthlyPrayerBox"></div>
-    <div class="card" id="prayerTrackerBox"></div>
-    <div class="card" id="ramadanBox"></div>
-    <div class="card" id="hijriCalendarBox"></div>
-    <div class="card" id="smartAlertsBox"></div>
-    <div class="card" id="fridayBox"></div>
-    <div class="card" id="hasanatBox"></div>
-    <div class="card" id="healthBox"></div>
-  </section>
-
-  <section id="view-tools" class="view">
-    <div class="card" id="dateConverterBox"></div>
-    <div class="card" id="names99Host"></div>
-    <div class="card" id="zakatHost"></div>
-    <div class="card" id="zakatFitrBox"></div>
-    <div class="card" id="mosquesBox"></div>
-    <div class="card" id="shareCardBox"></div>
-    <div class="card" id="shahadaBox"></div>
-    <div class="card" id="widgetBox"></div>
-  </section>
-
-  <section id="view-library" class="view">
-    <div class="card" id="unifiedSearchBox"></div>
-    <div class="card" id="quickSearchBox"></div>
-    <div class="card" id="quranSearchBox"></div>
-    <div class="card" id="topicDuasHost"></div>
-    <div class="card" id="storiesBox"></div>
-  </section>
-
-  <section id="view-kids" class="view">
-    <div class="card kids-card">
+  <!-- ======== kids view ======== -->
+  <div class="view" id="view-kids">
+    <section class="panel kids-panel">
       <h2>🧒 أذكار الأطفال</h2>
-      <p class="center kids-stars">نجومي: <b id="kidsStars">⭐ 0</b></p>
-      <p class="muted center">اضغط على الذكر وعدّ معنا، وكل ذكر تخلّصه تكسب نجمة ⭐</p>
+      <p class="kids-stars"><b id="kidsStars">⭐ 0</b></p>
       <div id="kidsGrid" class="kids-grid"></div>
-      <div class="row"><button id="kidsResetStars">↺ تصفير النجوم</button></div>
-    </div>
-  </section>
-
-  <section id="view-more" class="view">
-    <div class="card" id="langHost">
-      <h2>🌐 لغة الواجهة</h2>
-    </div>
-
-    <div class="card" id="accessibilityBox"></div>
-
-    <div class="card" id="offlineBox"></div>
-
-    <div class="card">
-      <h2>🕌 مواقيت الصلاة</h2>
-      <p id="prayerInfo" class="muted"></p>
-      <p id="prayerCountdown" class="countdown"></p>
-      <div id="prayerTimes" class="prayer-grid"></div>
-      <p id="prayerStatus" class="muted small" role="status"></p>
-      <p id="placeInfo" class="muted" role="status"></p>
-      <p class="muted small">المكان وطريقة الحساب ظاهران في سطر الحالة أعلاه، ويمكنك تغيير الطريقة من القائمة التالية والتحقق من مسجدك المحلي. إحداثياتك تُرسل فقط لخدمة المواقيت وخدمة اسم المكان عند الحاجة، بلا تتبع ولا حفظ خارجي، واسم المكان من BigDataCloud أو OpenStreetMap (© المساهمون).</p>
-      <div class="row">
-        <button id="locBtn">📍 تحديد موقعي</button>
-        <button id="clearPlaceBtn">مسح الموقع المحفوظ</button>
-        <button id="refreshBtn">↻ تحديث الآن</button>
-        <button id="afterPrayerBtn">أذكار بعد الصلاة</button>
-        <button id="locRetryBtn" hidden>فعّلت الإذن — حاول تاني</button>
+      <div class="btn-row single">
+        <button type="button" class="btn" id="kidsResetStars">↺ تصفير النجوم</button>
       </div>
-      <div id="prayerLocHelp" class="loc-help" hidden></div>
-      <div class="city-search-box">
-        <p class="city-search-title">🔎 ابحث عن مدينتك — حل فوري من غير إذن موقع</p>
-        <p class="muted small">اكتب مدينتك واخترها من النتائج، فيتحفظ مكانك وتظهر مواقيتك والأذان والقبلة على مدينتك من غير ما تحتاج تفعّل الموقع.</p>
-      </div>
-      <label class="reciter-label">طريقة الحساب
-        <select id="methodSelect" aria-label="طريقة حساب المواقيت">
-          <option value="auto">تلقائي حسب الدولة</option>
-          <option value="16">دبي / الإمارات</option>
-          <option value="5">مصر</option>
-          <option value="4">أم القرى (مكة)</option>
-          <option value="10">قطر</option>
-          <option value="21">المغرب</option>
-          <option value="9">الكويت</option>
-          <option value="8">الخليج (البحرين وعمان)</option>
-          <option value="3">رابطة العالم الإسلامي</option>
-          <option value="2">أمريكا الشمالية (ISNA)</option>
-          <option value="1">كراتشي</option>
-          <option value="7">طهران</option>
-          <option value="13">تركيا</option>
-        </select>
-      </label>
-      <label class="reciter-label">مذهب حساب العصر
-        <select id="asrSchoolSelect" aria-label="مذهب حساب العصر">
-          <option value="0">الجمهور (ظل مثله)</option>
-          <option value="1">الحنفية (ظل مثليه)</option>
-        </select>
-      </label>
-      <h3>تعديل دقائق كل صلاة</h3>
-      <p class="muted small">قدّم أو أخّر كل وقت بالدقائق لمطابقة مسجدك المحلي (من ‎-60 إلى ‎+60)، ويُطبق فورًا على الرئيسية والأذان وجدول الشهر.</p>
-      <div class="tune-grid">
-        <label>الفجر <input id="tuneFajr" type="number" min="-60" max="60" step="1"></label>
-        <label>الشروق <input id="tuneSunrise" type="number" min="-60" max="60" step="1"></label>
-        <label>الظهر <input id="tuneDhuhr" type="number" min="-60" max="60" step="1"></label>
-        <label>العصر <input id="tuneAsr" type="number" min="-60" max="60" step="1"></label>
-        <label>المغرب <input id="tuneMaghrib" type="number" min="-60" max="60" step="1"></label>
-        <label>العشاء <input id="tuneIsha" type="number" min="-60" max="60" step="1"></label>
-      </div>
-      <label class="reciter-label">ضبط رؤية الهلال (إزاحة التاريخ الهجري)
-        <select id="hijriOffsetSelect" aria-label="ضبط رؤية الهلال">
-          <option value="-2">يومان للخلف</option>
-          <option value="-1">يوم للخلف</option>
-          <option value="0">بلا إزاحة (الحساب)</option>
-          <option value="1">يوم للأمام</option>
-          <option value="2">يومان للأمام</option>
-        </select>
-      </label>
-      <p class="muted small">إن أعلن بلدك رؤية تخالف الحساب بيوم، حرّك الإزاحة فيتطابق التاريخ الهجري والتقويم وعدّاد رمضان مع بلدك.</p>
-      <div class="row">
-        <input id="cityInput" type="text" placeholder="اكتب مدينتك، مثال: القاهرة" aria-label="ابحث عن مدينتك">
-        <input id="countryInput" type="text" placeholder="الدولة (اختياري)" aria-label="الدولة">
-        <button id="cityBtn">بحث عن المدينة</button>
-      </div>
-      <div id="cityResults" class="city-results" role="listbox" aria-label="نتائج البحث عن المدينة"></div>
-      <div class="row">
-        <input id="latInput" type="number" step="any" min="-90" max="90" placeholder="خط العرض" aria-label="خط العرض">
-        <input id="lonInput" type="number" step="any" min="-180" max="180" placeholder="خط الطول" aria-label="خط الطول">
-        <button id="coordsBtn">حفظ الإحداثيات</button>
-      </div>
-      <p class="muted small">المواقيت من Aladhan API وتتحدث تلقائيًا عند فتح الموقع وعودة الاتصال وتغيّر اليوم أو المكان. دون اتصال تُحسب على جهازك من آخر موقع أو إحداثيات محفوظة بنفس الطريقة والمذهب وتعديلات الدقائق.</p>
-    </div>
+    </section>
+  </div>
 
-    <div class="card">
-      <h2>↺ بدء من جديد كأول مرة</h2>
-      <p class="muted small">لا يوجد حساب أو تسجيل في البرنامج أصلًا حتى يُلغى؛ كل بياناتك محفوظة على هذا الجهاز فقط. هذا الزر يمسح المكان المحفوظ وكل الإعدادات والتقدم والمفضلة والنصوص المحمّلة من هذا الجهاز، ويعيد البرنامج لحالة أول فتح تمامًا فتظهر شاشة تحديد الموقع من جديد. لا يمس بيانات أي موقع آخر، ولا يلغي إذن موقع المتصفح نفسه؛ فإن كان الإذن ممنوحًا أصلًا في المتصفح فقد يُحدَّد مكانك تلقائيًا بعد إعادة التحميل.</p>
-      <div class="row">
-        <button id="factoryResetBtn">↺ بدء من جديد كأول مرة</button>
-        <button id="factoryResetCancelBtn" hidden>إلغاء</button>
-      </div>
-      <p id="factoryResetStatus" class="muted small" role="status"></p>
-    </div>
+  <!-- ======== المميزات الإضافية ======== -->
+  <div class="view" id="view-features">
 
-    <div class="card">
-      <h2>📣 الأذان</h2>
-      <label><input type="checkbox" id="adhanEnabled" style="width:auto"> تشغيل الأذان عند دخول كل صلاة</label>
-      <label class="reciter-label">صوت الأذان
-        <select id="adhanSelect" aria-label="اختر صوت الأذان"></select>
-      </label>
-      <label class="reciter-label">تنبيه قبل الصلاة
-        <select id="prePrayerSelect" aria-label="التنبيه قبل الصلاة">
-          <option value="0">بدون تنبيه</option>
-          <option value="5">قبلها بـ5 دقائق</option>
-          <option value="10">قبلها بـ10 دقائق</option>
-          <option value="15" selected>قبلها بربع ساعة</option>
-          <option value="30">قبلها بنصف ساعة</option>
-        </select>
-      </label>
-      <div class="row">
-        <button id="adhanPreviewBtn">▶️ معاينة الأذان</button>
-        <button id="adhanStopBtn">⏹ إيقاف</button>
-        <button id="duaAfterAdhanBtn">🤲 دعاء بعد الأذان</button>
-      </div>
-      <div id="duaAfterAdhan" class="sub-panel" hidden></div>
-      <div id="adhanPerPrayer"></div>
-      <p id="adhanStatus" class="muted small" role="status"></p>
-      <p class="muted small">أصوات الأذان من مكتبة Aladhan. التشغيل التلقائي في المتصفح قد يتطلب تفاعلًا أولًا مع الصفحة وأن تبقى مفتوحة، فهو ليس كتطبيق أصلي يعمل والهاتف مقفل.</p>
-    </div>
-
-    <div class="card">
-      <h2>🧭 اتجاه القبلة</h2>
-      <div class="qibla-wrap">
-        <div class="qibla-dial"><div id="qiblaNeedle" class="qibla-needle">🕋</div></div>
-      </div>
-      <p id="qiblaDeg" class="center countdown"></p>
-      <p id="qiblaDist" class="muted center"></p>
-      <div class="row"><button id="qiblaBtn">🧭 تفعيل البوصلة والموقع</button></div>
-      <p id="qiblaStatus" class="muted small" role="status"></p>
-      <p class="muted small">الاتجاه محسوب من موقعك إلى الكعبة المشرفة. دقة البوصلة تعتمد على جهازك؛ حرّك الهاتف على شكل 8 لمعايرتها، وابتعد عن المعادن والمغناطيس. الدرجة الثابتة أعلاه بديل موثوق عند اضطراب البوصلة.</p>
-    </div>
-
-    <div class="card">
-      <h2>📖 خطة الختمة</h2>
-      <label class="reciter-label">مدة الختمة
-        <select id="khatmahDays" aria-label="مدة الختمة">
-          <option value="30">30 يومًا</option>
-          <option value="60">60 يومًا</option>
-          <option value="90">90 يومًا</option>
-          <option value="custom">مدة مخصصة</option>
-        </select>
-      </label>
-      <label>أيام مخصصة <input id="khatmahCustomDays" type="number" min="1" placeholder="مثال: 45"></label>
-      <div class="row"><button id="khatmahStartBtn">▶️ بدء الخطة</button></div>
-      <p id="khatmahInfo" class="muted"></p>
-      <div class="progress"><div id="khatmahProgressBar"></div></div>
-      <p id="khatmahPct" class="center countdown"></p>
-      <label>صفحات أُنجزت حتى الآن (من 604) <input id="khatmahPagesDone" type="number" min="0" max="604"></label>
-      <div class="row">
-        <button id="khatmahDoneTodayBtn">✅ أتممت ورد اليوم</button>
-        <button id="khatmahResetBtn">↺ إعادة الخطة</button>
-      </div>
-      <label>تذكير يومي بالورد <input type="time" id="khatmahReminderTime" value="20:00"></label>
-      <div class="row"><button id="khatmahReminderToggle" aria-pressed="false">تفعيل تذكير الورد</button></div>
-      <p class="muted small">التذكير يعمل والصفحة مفتوحة في المتصفح.</p>
-    </div>
-
-    <div class="card">
-      <h2>⏰ التذكيرات</h2>
-      <div id="remindersBox"></div>
-      <p class="muted small">التذكيرات تعمل والصفحة مفتوحة في المتصفح.</p>
-    </div>
-
-    <div class="card">
-      <h2>⭐ المفضلة</h2>
-      <ul id="favList" class="list"></ul>
-    </div>
-
-    <div class="card" id="notificationCenterBox"></div>
-
-    <div class="card" id="backupBox"></div>
-
-    <div class="card" id="powerSaverBox"></div>
-
-    <div class="card credits">
-      <h3>المصادر</h3>
-      <p class="muted small">
-        أذكار الصباح والمساء كاملة بترتيب وأعداد «حصن المسلم» لسعيد بن علي بن وهف القحطاني.
-        تلاوة القرآن والأذكار القرآنية بأصوات القراء الحقيقية من
-        <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a> (استخدام غير تجاري).
-        تسجيلات الأدعية من <a href="https://www.hisnmuslim.com" target="_blank" rel="noopener">hisnmuslim.com</a>.
-        نص المصحف العثماني والتفسير الميسر من <a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a>،
-        ومواقيت الصلاة وأصوات الأذان والتقويم الهجري من <a href="https://aladhan.com" target="_blank" rel="noopener">Aladhan</a>.
-        اتجاه القبلة محسوب من إحداثيات موقعك إلى الكعبة المشرفة.
-        بحث القرآن من AlQuran Cloud، وبيانات المساجد من مساهمي OpenStreetMap (ODbL) عبر Overpass عند ضغط زر البحث فقط.
-        البرنامج لوجه الله تعالى: بلا إعلانات وبلا عضوية، ولا يجمع بياناتك؛ الحفظ على جهازك.
-      </p>
-    </div>
-  </section>
-
-  <section id="view-prayerpage" class="view">
-    <div class="card prayer-hero">
-      <p id="prayerPagePlace" class="prayer-place"></p>
-      <p id="prayerPageHijri" class="prayer-hijri"></p>
-      <div class="prayer-next-row">
-        <div><p class="glass-kicker">الصلاة التالية 🕌</p>
-        <h2 id="prayerPageNextName" class="home-next-name">جارٍ جلب المواقيت…</h2></div>
-        <p id="prayerPageNextTime" class="home-next-time"></p>
-      </div>
-      <p id="prayerPageCountdown" class="home-countdown" role="status"></p>
-      <div id="prayerPageTimes" class="home-prayers" aria-label="مواقيت الصلوات اليوم"></div>
-      <div class="row"><button id="prayerPageLocBtn" class="primary-wide" type="button">تغيير إلى موقعي الحالي 📍</button></div>
-      <p id="prayerPageMeta" class="muted small center"></p>
-      <div class="row"><button id="prayerPageDetailsBtn" type="button">صفحة الصلاة وكل المواقيت والتفاصيل</button></div>
-    </div>
-    <div class="card prayer-quick-card">
-      <h2 class="center">كل ما يخص الصلاة</h2>
-      <div class="prayer-quick">
-        <button type="button" data-prayer-target="afterPrayerBtn"><span>🤲</span>أذكار ما بعد الصلاة</button>
-        <button type="button" data-prayer-target="prayerTrackerBox"><span>✅</span>متتبع الصلوات</button>
-        <button type="button" data-prayer-target="adhanEnabled"><span>📣</span>الأذان والتنبيه</button>
-        <button type="button" data-prayer-target="qiblaBtn"><span>🧭</span>القبلة</button>
-        <button type="button" data-prayer-target="monthlyPrayerBox"><span>📅</span>جدول الشهر</button>
-        <button type="button" data-prayer-target="ramadanBox"><span>🌙</span>إمساكية رمضان</button>
-        <button type="button" data-prayer-target="qadaBox"><span>🕰️</span>قضاء الفائتة</button>
-        <button type="button" data-prayer-target="mosquesBox"><span>📍</span>أقرب مسجد</button>
-      </div>
-      <p class="muted center">وتحت على طول: مواقيت اليوم، تحديث موقعك، بحث مدينتك يدويًا، وطريقة الحساب ومذهب العصر وتعديل الدقائق.</p>
-    </div>
-  </section>
-
-  <section id="view-you" class="view">
-    <div class="card you-profile-card">
-      <div class="you-head">
-        <span id="youAvatar" class="you-avatar"></span>
-        <div>
-          <p id="youName" class="you-name"></p>
-          <p id="youPlace" class="muted you-place"></p>
-          <button id="youEditBtn" class="you-edit">✏️ تغيير الاسم والصورة</button>
+    <section class="panel" id="featWird"><div id="dailyWirdBox"></div></section>
+    <section class="panel" id="featFasting"><div id="fastingBox"></div></section>
+    <section class="panel" id="featMonthly"><div id="monthlyPrayerBox"></div></section>
+    <section class="panel" id="featDateConv"><div id="dateConverterBox"></div></section>
+    <section class="panel" id="featQuick"><div id="quickSearchBox"></div></section>
+    <section class="panel" id="featPower"><div id="powerSaverBox"></div></section>
+    <section class="panel" id="featNames">
+      <h2>✨ أسماء الله الحسنى</h2>
+      <p class="sub">القائمة المشهورة من رواية الترمذي، وفي سندها كلام عند المحدثين.</p>
+      <div class="result-box" data-no-i18n>
+        <b id="nameTitle" style="font-family:'Amiri',serif;font-size:30px"></b>
+        <p id="nameMeaning" style="margin:4px 0"></p>
+        <p class="big-count" id="nameCount">0</p>
+        <div class="btn-row single"><button type="button" class="btn" id="nameListenBtn">🔊 استمع للاسم</button></div>
+        <p class="audio-status" id="nameAudioStatus" role="status"></p>
+        <div class="btn-row three">
+          <button type="button" class="btn primary" id="nameTap">عدّ</button>
+          <button type="button" class="btn" id="nameReset">تصفير</button>
+          <button type="button" class="btn" id="nameShare">مشاركة واتساب</button>
         </div>
       </div>
-    </div>
-    <div class="card you-data-card">
-      <h2>لوحة بياناتك 📊</h2>
-      <p class="muted">كل ما تعمله في أي صفحة يتعدّ هنا: تسبيحك وصلواتك وأذكارك ووردك وختمتك وصيامك.</p>
-      <div class="you-periods" role="tablist" aria-label="فترة الإحصائيات">
-        <button type="button" data-you-period="day" class="active">اليوم</button>
-        <button type="button" data-you-period="month">الشهر</button>
-        <button type="button" data-you-period="year">السنة</button>
-      </div>
-      <p id="youTodayPrayers" class="muted"></p>
-      <div id="youStatsDay" class="you-stats"></div>
-      <div id="youStatsMonth" class="you-stats" hidden></div>
-      <div id="youStatsYear" class="you-stats" hidden></div>
-      <div id="youDetails" class="you-details"></div>
-      <p class="muted small">العدّ يتسجل في يومه من أي صفحة: المسبحة والأذكار والأسماء والأطفال والمصحف والختمة، والصلوات والصيام والورد من متتبعاتها.</p>
-      <div class="row you-reset-row">
-        <button data-reset-period="day">↺ تصفير لوحة البيانات والبدء من جديد</button>
-        <button data-reset-period="month" hidden>↺ تصفير الشهر</button>
-        <button data-reset-period="year" hidden>↺ تصفير السنة</button>
-      </div>
-      <p id="youResetStatsMsg" class="muted small" role="status"></p>
-    </div>
-    <div class="card you-settings-card">
-      <button id="youSettingsBtn" class="settings-entry"><span class="settings-gear">⚙️</span><span class="settings-text"><b>الإعدادات</b><small>السمات، الاسم والصورة، أصوات التطبيق، توفير الطاقة والبيانات، اللغة، والمزيد</small></span><span class="settings-arrow">‹</span></button>
-    </div>
-  </section>
+      <label for="nameSearch">ابحث في الأسماء</label>
+      <input id="nameSearch" maxlength="120" type="search" placeholder="ابحث عن اسم…" autocomplete="off" />
+      <div class="feat-grid" id="namesGrid" data-no-i18n></div>
+    </section>
 
-  <section id="view-settings" class="view">
-    <div class="card">
-      <h2>⚙️ الإعدادات</h2>
-      <div class="row"><button id="settingsEditProfileBtn">✏️ تغيير الاسم والصورة</button></div>
-    </div>
-    <div id="settingsThemesHost"></div>
-    <div id="settingsMoreHost"></div>
-  </section>
+    <section class="panel" id="featZakat">
+      <h2>💰 حاسبة الزكاة</h2>
+      <p class="sub">2.5% إذا بلغ المال النصاب (85 جرام ذهب) وحال عليه الحول.</p>
+      <label for="zkCash">النقود والمدخرات</label><input id="zkCash" type="text" min="0" inputmode="decimal" placeholder="0" />
+      <label for="zkGoldG">الذهب (جرام)</label><input id="zkGoldG" type="text" min="0" inputmode="decimal" placeholder="0" />
+      <label for="zkGoldPrice">سعر جرام الذهب اليوم</label><input id="zkGoldPrice" type="text" min="0" inputmode="decimal" placeholder="0" />
+      <label for="zkSilver">قيمة الفضة</label><input id="zkSilver" type="text" min="0" inputmode="decimal" placeholder="0" />
+      <label for="zkTrade">عروض التجارة (قيمة البضاعة)</label><input id="zkTrade" type="text" min="0" inputmode="decimal" placeholder="0" />
+      <label for="zkDebts">ديون مستحقة تُخصم</label><input id="zkDebts" type="text" min="0" inputmode="decimal" placeholder="0" />
+      <div class="btn-row single"><button type="button" class="btn primary" id="zkCalc">احسب الزكاة</button></div>
+      <div class="result-box" id="zkResult" hidden></div>
+      <p class="sub">حساب تقريبي؛ للحالات الخاصة اسأل أهل العلم.</p>
+      <h3 style="margin-top:20px">🌙 زكاة الفطر والفدية</h3>
+      <p class="sub">زكاة الفطر صاع عن كل شخص، والفدية إطعام مسكين عن كل يوم.</p>
+      <label for="fitrPersons">عدد الأشخاص (زكاة الفطر)</label><input id="fitrPersons" type="text" inputmode="numeric" placeholder="مثال: 5" />
+      <label for="fitrPrice">قيمة الصاع الواحد بعملتك</label><input id="fitrPrice" type="text" inputmode="decimal" placeholder="0" />
+      <label for="fidyaDays">أيام الفدية (إن وجدت)</label><input id="fidyaDays" type="text" inputmode="numeric" placeholder="0" />
+      <label for="fidyaPrice">إطعام مسكين لليوم الواحد بعملتك</label><input id="fidyaPrice" type="text" inputmode="decimal" placeholder="0" />
+      <div class="btn-row single"><button type="button" class="btn primary" id="fitrCalc">احسب الفطر والفدية</button></div>
+      <div class="result-box" id="fitrResult" hidden></div>
+    </section>
+
+    <section class="panel" id="featRamadan">
+      <h2>🌙 إمساكية رمضان</h2>
+      <p class="sub" id="ramadanStatus"></p>
+      <div class="result-box">
+        <p style="margin:0" id="iftarCountdown">جارٍ حساب العدّاد…</p>
+      </div>
+      <div class="btn-row single"><button type="button" class="btn primary" id="imsakiyaBtn">عرض إمساكية رمضان</button></div>
+      <div id="imsakiyaBox" data-no-i18n></div>
+    </section>
+
+    <section class="panel" id="featTracker">
+      <h2>🕌 متتبع الصلوات</h2>
+      <div class="prayer-track" id="trackerRow"></div>
+      <div class="result-box" id="trackerStats"></div>
+    </section>
+
+    <section class="panel" id="featQSearch">
+      <h2>🔍 بحث في القرآن</h2>
+      <p class="sub"></p>
+      <label for="qSearchInput">كلمة البحث</label>
+      <input id="qSearchInput" maxlength="120" type="search" placeholder="مثال: الصبر" autocomplete="off" />
+      <div class="btn-row single"><button type="button" class="btn primary" id="qSearchBtn">ابحث</button></div>
+      <p class="prayer-status" id="qSearchStatus" role="status"></p>
+      <div id="qSearchResults" data-no-i18n></div>
+      <h3 style="margin-top:20px">🔖 علاماتي المرجعية</h3>
+      <div id="qBookmarks" data-no-i18n></div>
+    </section>
+
+    <section class="panel" id="featDuas">
+      <h2>🤲 أدعية مصنفة بالموضوع</h2>
+            <div id="duasBox" data-no-i18n></div>
+    </section>
+
+    <section class="panel" id="featMosque">
+      <h2>📍 أقرب مسجد</h2>
+      <p class="sub">قد لا تظهر كل المساجد، فتحقق على الطبيعة.</p>
+      <div class="btn-row single"><button type="button" class="btn primary" id="mosqueBtn">ابحث عن أقرب مسجد</button></div>
+      <p class="prayer-status" id="mosqueStatus" role="status"></p>
+      <div id="mosqueList" data-no-i18n></div>
+    </section>
+
+    <section class="panel" id="featHijriCal">
+      <h2>📅 التقويم الهجري الكامل</h2>
+      <p class="sub">قد تختلف بيوم عن الرؤية.</p>
+      <div class="btn-row single">
+        <button type="button" class="btn" data-rp-go="featDateConv">🔁 محوّل التاريخ الهجري والميلادي</button>
+      </div>
+      <div id="calOccasionBanner" data-no-i18n></div>
+      <label for="calSearch">بحث سريع بالشهر والسنة</label>
+      <div class="cal-search">
+        <input id="calSearch" maxlength="120" type="search" placeholder="مثال: رمضان 1450 أو 9/1450 أو 1500" autocomplete="off" />
+        <button type="button" class="btn primary" id="calSearchBtn">ابحث</button>
+      </div>
+      <p class="prayer-status" id="calSearchStatus" role="status"></p>
+      <div class="btn-row three">
+        <button type="button" class="btn" id="calYearPrev">السنة السابقة</button>
+        <button type="button" class="btn" id="calToday">اليوم</button>
+        <button type="button" class="btn" id="calYearNext">السنة التالية</button>
+      </div>
+      <div class="cal-year-jump">
+        <div class="cal-year-field">
+          <label for="calYearInput" id="calYearLabel">اذهب إلى سنة هجرية</label>
+          <input id="calYearInput" type="number" inputmode="numeric" />
+        </div>
+        <button type="button" class="btn" id="calYearGo">اذهب</button>
+      </div>
+      <input id="calYearSlider" class="cal-range" type="range" min="0" max="100" step="1" value="0" aria-label="التنقل السريع بين السنوات" />
+      <div class="cal-range-labels"><span id="calRangeMin"></span><span id="calRangeNow"></span><span id="calRangeMax"></span></div>
+      <div class="cal-months" id="calMonths" data-no-i18n></div>
+      <div class="btn-row three">
+        <button type="button" class="btn" id="calPrev">الشهر السابق</button>
+        <button type="button" class="btn" id="calThisMonth">هذا الشهر</button>
+        <button type="button" class="btn" id="calNext">الشهر التالي</button>
+      </div>
+      <h3 id="calTitle" style="text-align:center;margin-top:14px"></h3>
+      <p class="sub" id="calMonthMeta"></p>
+      <div class="cal-grid" id="calGrid" data-no-i18n></div>
+      <div id="calOccasions" data-no-i18n></div>
+      <h3 id="calYearTitle" style="margin-top:22px;text-align:center"></h3>
+      <div class="cal-year-grid" id="calYearGrid" data-no-i18n></div>
+    </section>
+
+    <section class="panel" id="featStories">
+      <h2>📜 قصص الأنبياء والسيرة</h2>
+      <div id="storiesBox" data-no-i18n></div>
+    </section>
+
+    <section class="panel" id="featSearchAll">
+      <h2>🔎 بحث موحد</h2>
+      <p class="sub"></p>
+      <label for="searchAllInput">كلمة البحث</label>
+      <input id="searchAllInput" maxlength="120" type="search" placeholder="مثال: استغفر، الرزق، الرحمن" autocomplete="off" />
+      <p class="prayer-status" id="searchAllStatus" role="status"></p>
+      <div id="searchAllResults" data-no-i18n></div>
+    </section>
+
+    <section class="panel" id="featQada">
+      <h2>🕰️ قضاء الصلوات والصيام</h2>
+      <p class="sub">الأحكام تختلف بالحالة، فراجع أهل العلم.</p>
+      <div id="qadaBox"></div>
+      <div class="btn-row single">
+        <button type="button" class="btn primary" id="fastTodayBtn" aria-pressed="false">🌙 صائم اليوم؟</button>
+      </div>
+      <p class="prayer-status" id="fastStatus" role="status"></p>
+    </section>
+
+    <section class="panel" id="featOffline">
+      <h2>⬇️ تحميل النصوص للاستخدام دون اتصال</h2>
+      <p class="sub"></p>
+      <div class="result-box" data-no-i18n>
+        <b id="offlineShellState">جارٍ التحقق…</b>
+        <p class="sub" id="offlineShellNote"></p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="offlineShellBtn">حفظ البرنامج دون اتصال</button>
+        <button type="button" class="btn" id="offlineDownloadCopyBtn">تنزيل نسخة تعمل دون اتصال</button>
+      </div>
+      <p class="prayer-status" id="offlineShellStatus" role="status"></p>
+
+      <h3 style="margin-top:22px">📖 نص المصحف كاملًا</h3>
+      <p class="sub"></p>
+      <div class="result-box" data-no-i18n>
+        <b id="offlineQuranState">المصحف: جارٍ التحقق…</b>
+        <progress class="offline-progress" id="offlineQuranProgress" max="114" value="0" aria-label="تقدم تحميل نص المصحف"></progress>
+        <p class="sub" id="offlineQuranNote"></p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="offlineQuranBtn">تحميل نص المصحف كاملًا</button>
+        <button type="button" class="btn" id="offlineQuranDeleteBtn">حذف نص المصحف المحمّل</button>
+      </div>
+      <p class="prayer-status" id="offlineQuranStatus" role="status"></p>
+
+      <h3 style="margin-top:22px">📚 الأحاديث</h3>
+      <p class="sub"></p>
+      <div id="offlineHadithList" data-no-i18n></div>
+      <p class="prayer-status" id="offlineHadithStatus" role="status"></p>
+          </section>
+
+    <section class="panel" id="featSmart">
+      <h2>🔕 عدم الإزعاج والتنبيهات الذكية</h2>
+      <label class="check-row"><input type="checkbox" id="dndToggle"> وضع عدم الإزعاج وقت الصلاة (كتم التذكيرات 20 دقيقة من دخول الوقت)</label>
+      <label class="check-row"><input type="checkbox" id="sunnahToggle"> تذكير بالسنن: صيام الاثنين والخميس، وسورة الكهف يوم الجمعة</label>
+      <label class="check-row"><input type="checkbox" id="contrastToggle"> تباين واضح (خط أغمق وحدود أوضح)</label>
+      <p class="sub" id="smartStatus"></p>
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="adhanQuickBtn">📣 تفعيل الأذان</button>
+        <button type="button" class="btn" id="offlineBtn">⬇️ تحميل النصوص دون اتصال</button>
+      </div>
+      <div class="btn-row single">
+        <button type="button" class="btn" id="notifBtn">🔔 إشعارات الجهاز</button>
+      </div>
+      <p class="prayer-status" id="notifStatus" role="status"></p>
+      <p class="prayer-status" id="offlineStatus" role="status"></p>
+    </section>
+
+    <section class="panel" id="featShareImg">
+      <h2>🖼️ مشاركة آية أو حديث كصورة</h2>
+      <label for="shareText">النص</label>
+      <input id="shareText" maxlength="200" type="text" placeholder="اكتب الآية أو الحديث…" autocomplete="off" />
+      <label for="shareSource">المصدر</label>
+      <input id="shareSource" maxlength="200" type="text" placeholder="مثال: صحيح البخاري 1" autocomplete="off" />
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="shareImgBtn">إنشاء الصورة</button>
+        <button type="button" class="btn" id="shareImgDownload" hidden>تنزيل الصورة</button>
+      </div>
+      <div id="shareImgBox" style="text-align:center;margin-top:14px"></div>
+    </section>
+
+    <section class="panel rp-page" id="fridayBox" data-no-i18n></section>
+    <section class="panel rp-page" id="hasanatBox" data-no-i18n></section>
+    <section class="panel rp-page" id="healthBox" data-no-i18n></section>
+    <section class="panel rp-page" id="shahadaBox" data-no-i18n></section>
+    <section class="panel rp-page" id="widgetBox" data-no-i18n></section>
+    <section class="panel rp-page" id="galleryBox" data-no-i18n></section>
+    <section class="panel rp-page" id="tasksBox" data-no-i18n></section>
+    <section class="panel rp-page" id="hadithSettingsBox" data-no-i18n></section>
+    <section class="panel rp-page" id="readerThemesBox" data-no-i18n></section>
+    <section class="panel rp-page" id="profilePlusBox" data-no-i18n></section>
+    <section class="panel rp-page" id="adhanGuideBox" data-no-i18n></section>
+    <section class="panel rp-page" id="sadaqahBox" data-no-i18n></section>
+    <section class="panel rp-page" id="inviteBox" data-no-i18n></section>
+    <section class="panel rp-page" id="guideBox" data-no-i18n></section>
+    <section class="panel rp-page" id="aboutBox" data-no-i18n></section>
+  </div>
+
+  <!-- ======== more view: prayer / reminders / favorites ======== -->
+  <div class="view" id="view-more">
+    <section class="panel" id="langHost">
+      <h3>🌐 لغة الواجهة</h3>
+    </section>
+    <section class="panel calendar-panel">
+      <h3>📅 التقويم الهجري</h3>
+      <p class="cal-date hijri-date">جارٍ عرض التاريخ الهجري…</p>
+      <p class="cal-ramadan ramadan-countdown"></p>
+      <div class="season-box"></div>
+      <p class="sub">قد تختلف بيوم عن الرؤية.</p>
+      <label for="hijriAdjust">ضبط رؤية الهلال في بلدك (للتاريخ المعروض والمواسم)</label>
+      <select id="hijriAdjust">
+        <option value="-2">تقديم يومين</option>
+        <option value="-1">تقديم يوم</option>
+        <option value="0">بدون ضبط (أم القرى)</option>
+        <option value="1">تأخير يوم</option>
+        <option value="2">تأخير يومين</option>
+      </select>
+    </section>
+
+    <section class="panel" id="prayerPanel">
+      <h3>🕌 مواقيت الصلاة</h3>
+      <p class="prayer-info" id="prayerInfo">الموقع غير محدد بعد.</p>
+      <p class="sub" id="prayerPlaceDetails" style="text-align:center"></p>
+      <p class="prayer-countdown" id="prayerCountdown"></p>
+      <div class="prayer-grid" id="prayerTimes"></div>
+      <p class="prayer-status" id="prayerStatus"></p>
+      <div class="btn-row three">
+        <button type="button" class="btn primary" id="locBtn">📍 تحديد موقعي</button>
+        <button type="button" class="btn" id="refreshBtn">🔄 تحديث الآن</button>
+        <button type="button" class="btn" id="afterPrayerBtn">أذكار بعد الصلاة</button>
+      </div>
+      <div class="location-help" id="prayerLocationHelp" hidden>
+        <p><b>المتصفح حظر إذن الموقع.</b> اعمل الآتي:</p>
+        <ol>
+          <li>افتح الرابط في <b>Chrome أو Safari</b>.</li>
+          <li><b>Chrome أندرويد</b>: أيقونة القفل جنب العنوان ← <b>الأذونات</b> ← <b>الموقع</b> ← <b>سماح</b>.</li>
+          <li>أو: <b>إعدادات الهاتف</b> ← <b>التطبيقات</b> ← <b>Chrome</b> ← <b>الأذونات</b> ← <b>الموقع</b> ← <b>سماح</b>.</li>
+          <li>فعّل <b>موقع الهاتف (GPS)</b>.</li>
+          <li>بعدها دوس الزر تحت.</li>
+        </ol>
+        <button type="button" class="btn primary" id="prayerRetryLocateBtn">فعّلت الإذن — حاول تاني</button>
+        <p style="margin-top:10px">أو ابحث عن مدينتك تحت.</p>
+      </div>
+      <form class="city-search" id="prayerCitySearchForm" novalidate>
+        <h4>🔎 ابحث عن مدينتك يدويًا</h4>
+        <p class="sub"></p>
+        <label for="cityInput">المدينة</label>
+        <input id="cityInput" maxlength="80" type="text" placeholder="مثال: القاهرة" autocomplete="off" />
+        <label for="countryInput">الدولة (اختياري)</label>
+        <input id="countryInput" maxlength="80" type="text" placeholder="مثال: مصر" autocomplete="off" />
+        <button type="submit" class="btn primary" id="cityBtn">ابحث عن المدينة</button>
+        <p class="city-search-status" id="prayerCitySearchStatus" role="status" aria-live="polite"></p>
+        <div class="city-results" id="prayerCityResults"></div>
+      </form>
+      <label for="methodSelect">طريقة الحساب</label>
+      <select id="methodSelect">
+        <option value="auto">تلقائي حسب البلد (موصى به)</option>
+        <option value="16">دبي (الإمارات)</option>
+        <option value="5">الهيئة المصرية العامة للمساحة</option>
+        <option value="4">أم القرى (السعودية)</option>
+        <option value="8">الخليج</option>
+        <option value="3">رابطة العالم الإسلامي</option>
+        <option value="2">أمريكا الشمالية ISNA</option>
+        <option value="1">كراتشي</option>
+        <option value="11">سنغافورة</option>
+        <option value="13">تركيا</option>
+        <option value="9">الكويت</option>
+        <option value="10">قطر</option>
+        <option value="23">الأردن</option>
+        <option value="18">تونس</option>
+        <option value="19">الجزائر</option>
+        <option value="21">المغرب</option>
+        <option value="14">روسيا</option>
+        <option value="15">لجنة رؤية الهلال</option>
+        <option value="12">اتحاد منظمات فرنسا UOIF</option>
+        <option value="22">لشبونة (البرتغال)</option>
+        <option value="17">ماليزيا JAKIM</option>
+        <option value="20">إندونيسيا</option>
+        <option value="7">طهران</option>
+        <option value="0">الجعفري (قم)</option>
+      </select>
+      <label for="schoolSelect">مذهب العصر</label>
+      <select id="schoolSelect">
+        <option value="0">الجمهور (شافعي/مالكي/حنبلي): ظل المثل</option>
+        <option value="1">الحنفية: ظل المثلين</option>
+      </select>
+      <label>تعديل يدوي بالدقائق لكل صلاة (لمطابقة مسجدك، من ‎-30 إلى ‎+30)</label>
+      <div class="adjust-grid" id="adjustGrid">
+        <label>الفجر<input type="number" min="-30" max="30" step="1" inputmode="numeric" data-adjust="Fajr"></label>
+        <label>الشروق<input type="number" min="-30" max="30" step="1" inputmode="numeric" data-adjust="Sunrise"></label>
+        <label>الظهر<input type="number" min="-30" max="30" step="1" inputmode="numeric" data-adjust="Dhuhr"></label>
+        <label>العصر<input type="number" min="-30" max="30" step="1" inputmode="numeric" data-adjust="Asr"></label>
+        <label>المغرب<input type="number" min="-30" max="30" step="1" inputmode="numeric" data-adjust="Maghrib"></label>
+        <label>العشاء<input type="number" min="-30" max="30" step="1" inputmode="numeric" data-adjust="Isha"></label>
+      </div>
+      <div class="btn-row single">
+        <button type="button" class="btn" id="clearLocationBtn">مسح الموقع المحفوظ</button>
+      </div>
+      <p class="sub">اسمح بالموقع أو ابحث عن مدينتك يدويًا.</p>
+    </section>
+
+
+    <section class="panel" id="resetPanel" data-no-i18n>
+      <h3>🔄 بدء من جديد كأول مرة</h3>
+      <p class="sub"></p>
+      <p class="sub"></p>
+      <div class="btn-row single">
+        <button type="button" class="btn reset-all" id="resetAllBtn">🔄 بدء من جديد كأول مرة</button>
+      </div>
+      <div class="reset-confirm-box" id="resetConfirmBox" hidden>
+        <p>متأكد؟ سيُمسح كل شيء من هذا الجهاز، ولا يمكن التراجع.</p>
+        <div class="btn-row">
+          <button type="button" class="btn reset-confirm" id="resetConfirmBtn">نعم، امسح كل شيء وابدأ من جديد</button>
+          <button type="button" class="btn" id="resetCancelBtn">إلغاء، لا تمسح شيئًا</button>
+        </div>
+      </div>
+      <p class="prayer-status" id="resetStatus" role="status"></p>
+    </section>
+
+    <section class="panel" id="adhanPanel">
+      <h3>📣 الأذان</h3>
+      <div class="btn-row single"><button type="button" class="btn primary" id="adhanEnableBtn">📣 تفعيل الأذان عند دخول كل صلاة</button></div>
+      <label class="check-row"><input type="checkbox" id="adhanEnabled"> تشغيل الأذان عند دخول كل صلاة</label>
+      <label for="adhanSelect">صوت الأذان</label>
+      <select id="adhanSelect" aria-label="اختر صوت الأذان"></select>
+      <label for="prePrayerSelect">تنبيه قبل الصلاة</label>
+      <select id="prePrayerSelect" aria-label="التنبيه قبل الصلاة">
+        <option value="0">بدون تنبيه</option>
+        <option value="5">قبلها بـ5 دقائق</option>
+        <option value="10">قبلها بـ10 دقائق</option>
+        <option value="15" selected>قبلها بربع ساعة</option>
+        <option value="30">قبلها بنصف ساعة</option>
+      </select>
+      <div class="btn-row three">
+        <button type="button" class="btn primary" id="adhanPreviewBtn">▶️ معاينة الأذان</button>
+        <button type="button" class="btn" id="adhanStopBtn">⏹ إيقاف</button>
+        <button type="button" class="btn" id="duaAfterAdhanBtn">🤲 دعاء بعد الأذان</button>
+      </div>
+      <div class="btn-row single"><button type="button" class="btn" id="adhanScreenPreviewBtn">🌙 معاينة شاشة الأذان الكاملة وثيماتها</button></div>
+      <div id="adhanPerPrayer"></div>
+      <div id="duaAfterAdhan" class="sub-panel" hidden></div>
+      <p id="adhanStatus" class="prayer-status" role="status"></p>
+      <p class="sub"></p>
+    </section>
+
+    <section class="panel" id="qiblaPanel">
+      <h3>🧭 اتجاه القبلة</h3>
+      <div class="qibla-wrap">
+        <div class="qibla-dial"><div id="qiblaNeedle" class="qibla-needle" aria-hidden="true">🕋</div></div>
+      </div>
+      <p id="qiblaDeg" class="qibla-deg"></p>
+      <p id="qiblaDist" class="daily-meta"></p>
+      <div class="btn-row single">
+        <button type="button" class="btn primary" id="qiblaBtn">🧭 تفعيل البوصلة والموقع</button>
+      </div>
+      <p id="qiblaStatus" class="prayer-status" role="status"></p>
+      <p class="sub">للمعايرة: ابتعد عن المعادن، وحرّك الهاتف على شكل 8، وأمسكه أفقيًا.</p>
+    </section>
+
+    <section class="panel" id="khatmahPanel">
+      <h3>📖 خطة الختمة</h3>
+      <label for="khatmahDays">مدة الختمة</label>
+      <select id="khatmahDays" aria-label="مدة الختمة">
+        <option value="30">30 يومًا</option>
+        <option value="60">60 يومًا</option>
+        <option value="90">90 يومًا</option>
+        <option value="custom">مدة مخصصة</option>
+      </select>
+      <label>أيام مخصصة <input id="khatmahCustomDays" type="number" min="1" max="3650" placeholder="مثال: 45" inputmode="numeric"></label>
+      <div class="btn-row single">
+        <button type="button" class="btn primary" id="khatmahStartBtn">▶️ بدء الخطة</button>
+      </div>
+      <p id="khatmahInfo" class="prayer-info" style="margin-top:14px"></p>
+      <div class="progress"><div id="khatmahProgressBar"></div></div>
+      <p id="khatmahPct" class="khatmah-pct"></p>
+      <label for="khatmahPagesDone">صفحات أُنجزت حتى الآن (من 604)</label>
+      <input id="khatmahPagesDone" type="number" min="0" max="604" inputmode="numeric">
+      <div class="btn-row">
+        <button type="button" class="btn" id="khatmahDoneTodayBtn">✅ أتممت ورد اليوم</button>
+        <button type="button" class="btn" id="khatmahResetBtn">↺ إعادة الخطة</button>
+      </div>
+      <label for="khatmahReminderTime">تذكير يومي بالورد</label>
+      <input type="time" id="khatmahReminderTime" value="20:00">
+      <div class="btn-row single">
+        <button type="button" class="btn" id="khatmahReminderToggle" aria-pressed="false">تفعيل تذكير الورد</button>
+      </div>
+      <p class="sub"></p>
+    </section>
+    <section class="panel">
+      <h3>⏰ تذكيرات الأذكار</h3>
+      <div id="remindersBox"></div>
+    </section>
+
+    <section class="panel" id="backupPanel"><div id="backupBox"></div></section>
+
+    <section class="panel">
+      <h3>⭐ المفضلة</h3>
+      <div id="favBox"></div>
+    </section>
+  </div>
+
 </main>
 
-<nav id="bottomNav" class="bottom-nav" aria-label="لوحة التحكم">
-  <span id="bottomNavGloss" class="bottom-nav-gloss" aria-hidden="true"></span>
-  <button type="button" data-page="home"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/><path d="M9.5 19v-5h5v5"/></svg></span><span>الرئيسية</span></button>
-  <button type="button" data-page="prayerpage"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2.5 2.2 4 4 4 6.5V12H8V9.5C8 7 9.5 5.2 12 3Z"/><path d="M5 21v-9M19 21v-9M5 12h14M4 21h16"/><path d="M10.5 21v-3.5a1.5 1.5 0 0 1 3 0V21"/></svg></span><span>الصلاة</span></button>
-  <button type="button" data-page="you"><span class="bn-icon bn-avatar" id="bottomNavAvatar"></span><span>أنت</span></button>
+<!-- لوحة التحكم السفلية الثابتة: الرئيسية | القرآن | الصلاة | أنت، واللمعة على المفتوح -->
+<nav class="bottom-nav" id="bottomNav" aria-label="لوحة التحكم">
+  <span class="bn-gloss" id="bottomGloss" aria-hidden="true"></span>
+  <button type="button" data-bottom="home" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+    <span>الرئيسية</span>
+  </button>
+  <button type="button" data-bottom="quran">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 4.8 8.3 4 5.5 4H4v14.5h1.5c2.8 0 5 .8 6.5 2.5 1.5-1.7 3.7-2.5 6.5-2.5H20V4h-1.5c-2.8 0-5 .8-6.5 2.5z"/><path d="M12 6.5V21"/></svg>
+    <span>القرآن</span>
+  </button>
+  <button type="button" data-bottom="prayer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.4 2.5 3.8 4.4 3.8 6.2a3.8 3.8 0 0 1-7.6 0C8.2 7.4 9.6 5.5 12 3z"/><path d="M4 21h16M6.5 21v-2.5a5.5 5.5 0 0 1 11 0V21M3 21v-6M21 21v-6"/></svg>
+    <span>الصلاة</span>
+  </button>
+  <button type="button" data-bottom="you">
+    <span class="bn-avatar" id="bottomYouAvatar" aria-hidden="true"></span>
+    <span>أنت</span>
+  </button>
 </nav>
-<div id="toast" role="status"></div>
 
-<p id="securityStatus" class="muted small center" role="alert" hidden></p>
+<div class="edge-back" id="edgeBack" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
 
-<script src="js/security/input-guard.js"></script>
-<script src="js/azkar/azkar-data.js"></script>
-<script src="js/azkar/extra-azkar-data.js"></script>
-<script src="js/quran/surahs-data.js"></script>
-<script src="js/core/audio.js"></script>
-<script src="js/audio/app-sounds.js"></script>
-<script src="js/offline/prayer-calc.js"></script>
-<script src="js/prayer/prayer-times.js"></script>
-<script src="js/alerts/reminders.js"></script>
-<script src="js/quran/quran-reader.js"></script>
-<script src="js/prayer/adhan.js"></script>
-<script src="js/prayer/qibla.js"></script>
-<script src="js/calendar/hijri-settings.js"></script>
-<script src="js/calendar/hijri-date.js"></script>
-<script src="js/quran/hifz.js"></script>
-<script src="js/quran/tafsir.js"></script>
-<script src="js/quran/khatmah.js"></script>
-<script src="js/azkar/kids.js"></script>
-<script src="js/share/share-zikr.js"></script>
-<script src="js/azkar/tasbih-data.js"></script>
-<script src="js/azkar/tasbih.js"></script>
-<script src="js/hadith/hadith.js"></script>
-<script src="js/tools/names99.js"></script>
-<script src="js/tools/zakat.js"></script>
-<script src="js/azkar/topic-duas.js"></script>
-<script src="js/prayer/ramadan.js"></script>
-<script src="js/prayer/prayer-tracker.js"></script>
-<script src="js/calendar/hijri-calendar.js"></script>
-<script src="js/quran/quran-search.js"></script>
-<script src="js/tools/mosques.js"></script>
-<script src="js/library/stories.js"></script>
-<script src="js/alerts/smart-alerts.js"></script>
-<script src="js/share/share-card.js"></script>
-<script src="js/ui/accessibility.js"></script>
-<script src="js/ui/scroll-memory.js"></script>
-<script src="js/calendar/date-converter.js"></script>
-<script src="js/worship/daily-wird.js"></script>
-<script src="js/worship/fasting-tracker.js"></script>
-<script src="js/prayer/monthly-prayer.js"></script>
-<script src="js/tools/backup.js"></script>
-<script src="js/tools/factory-reset.js"></script>
-<script src="js/ui/power-saver.js"></script>
-<script src="js/ui/quick-search.js"></script>
-<script src="js/ui/unified-search.js"></script>
-<script src="js/alerts/notification-center.js"></script>
-<script src="js/worship/qada-tracker.js"></script>
-<script src="js/tools/zakat-fitr.js"></script>
-<script src="js/quran/juz-nav.js"></script>
-<script src="js/quran/playback-controls.js"></script>
-<script src="js/quran/reading-modes.js"></script>
-<script src="js/offline/offline.js"></script>
-<script src="js/ui/router.js"></script>
-<script src="js/core/app.js"></script>
-<script src="js/ui/themes.js"></script>
-<script src="js/ui/translations.js"></script>
-<script src="js/ui/translations-extra.js"></script>
-<script src="js/ui/translations-tools.js"></script>
-<script src="js/ui/translations-settings.js"></script>
-<script src="js/ui/i18n.js"></script>
-<script src="js/profile/profile.js"></script>
-<script src="js/pages/stats-log.js"></script>
-<script src="js/pages/home-page.js"></script>
-<script src="js/pages/prayer-page.js"></script>
-<script src="js/pages/you-page.js"></script>
-<script src="js/pages/settings-page.js"></script>
-<script src="js/pages/bottom-nav.js"></script>
-<script src="js/pages/pages-init.js"></script>
-<script src="js/worship/rafiq-plus.js"></script>
-
-<section id="locGate" class="profile-page loc-gate" hidden aria-label="تحديد الموقع">
-  <div class="profile-card">
-    <div class="profile-avatar">📍</div>
-    <h2>أهلًا بيك 🌿</h2>
-    <p class="muted small center">أول حاجة نحدد موقعك عشان مواقيت الصلاة والأذان والقبلة تتظبط على مكانك بالظبط. الموقع بيتحفظ على جهازك بس.</p>
-    <p id="locGateMsg" class="muted small center" role="status"></p>
-    <div id="locGateConfirm" hidden>
-      <p id="locGateConfirmText" class="center"></p>
-      <div class="profile-actions"><button id="locGateContinueBtn" class="profile-save" type="button">تمام، كمّل التسجيل</button></div>
-    </div>
-    <div class="profile-actions">
-      <button id="locGateAllowBtn" class="profile-save" type="button">📍 السماح بتحديد موقعي</button>
-      <button id="locGateRetryBtn" class="profile-back" type="button" hidden>فعّلت الإذن — حاول تاني</button>
-    </div>
-    <div id="locGateHelp" class="loc-help" hidden></div>
-    <p class="city-search-title">🔎 أو ابحث عن مدينتك — حل فوري من غير إذن موقع</p>
-    <div class="row city-search-row">
-      <input id="locGateCity" type="text" placeholder="اكتب مدينتك، مثال: القاهرة" aria-label="ابحث عن مدينتك">
-      <input id="locGateCountry" type="text" placeholder="الدولة (اختياري)" aria-label="الدولة">
-      <button id="locGateCityBtn" type="button">بحث عن المدينة</button>
-    </div>
-    <div id="locGateCityResults" class="city-results" role="listbox" aria-label="نتائج البحث عن المدينة"></div>
-    <div class="row"><button id="locGateLaterBtn" type="button">ليس الآن</button></div>
-  </div>
-</section>
-
-<section id="profilePage" class="profile-page" hidden aria-label="تسجيل البيانات">
-  <div class="profile-card">
-    <div id="profileAvatar" class="profile-avatar"></div>
-    <h2 id="profileTitle">أهلًا بيك 🌿</h2>
-    <p class="muted small center">بياناتك بتتحفظ على جهازك ده بس، من غير حساب ولا كلمة مرور.</p>
-    <label for="profileFirst">الاسم الأول</label>
-    <input id="profileFirst" type="text" autocomplete="given-name" maxlength="30" placeholder="اكتب اسمك الأول">
-    <p id="profileFirstErr" class="profile-err" hidden></p>
-    <label for="profileLast">الاسم الثاني</label>
-    <input id="profileLast" type="text" autocomplete="family-name" maxlength="30" placeholder="اكتب اسمك الثاني">
-    <p id="profileLastErr" class="profile-err" hidden></p>
-    <p id="profilePlaceLine" class="muted small"></p>
-    <div class="row">
-      <button id="profilePhotoBtn" type="button">🖼️ اختيار صورة</button>
-      <button id="profileDeletePhotoBtn" type="button" hidden>حذف الصورة</button>
-      <input id="profilePhotoInput" type="file" accept="image/*" hidden>
-    </div>
-    <div class="profile-actions">
-      <button id="profileSaveBtn" class="profile-save" type="button">حفظ ومتابعة</button>
-      <button id="profileBackBtn" class="profile-back" type="button">رجوع</button>
-    </div>
-    <div class="row"><button id="profileDeleteBtn" type="button" hidden>حذف بياناتي من الجهاز</button></div>
-  </div>
-</section>
-
-<div id="msgBox" class="msgbox-overlay" hidden role="alertdialog" aria-modal="true" aria-labelledby="msgBoxText">
-  <div class="msgbox">
-    <div class="msgbox-icon">⚠️</div>
-    <p id="msgBoxText"></p>
-    <div class="row">
-      <button id="msgBoxOk" type="button">تمام</button>
-      <button id="msgBoxCancel" type="button" hidden>إلغاء</button>
-    </div>
-  </div>
+<!-- صفحة التسجيل الأولى قبل الرئيسية: نفس فكرة نافذة Tk (Label وEntry وButton وBack) -->
+<div class="profile-gate" id="profileGate" hidden data-no-i18n>
+  <section class="profile-window" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="profile-titlebar" aria-hidden="true"><i></i><i></i><i></i><span id="profileTitlebar">التسجيل</span></div>
+    <form class="profile-form" id="profileForm" novalidate>
+      <h2 id="profileTitle">أهلًا بيك 👋</h2>
+      <p class="pf-sub" id="profileSub">سجّل اسمك مرة واحدة.</p>
+      <div class="pf-avatar" id="profileAvatar" aria-hidden="true"></div>
+      <div class="pf-photo-row">
+        <button type="button" id="profilePhotoBtn">📷 اختيار صورة (اختياري)</button>
+        <button type="button" id="profilePhotoRemoveBtn" hidden>حذف الصورة</button>
+      </div>
+      <input type="file" id="profilePhotoInput" accept="image/*" hidden />
+      <div class="pf-field">
+        <label for="profileFirstName">الاسم الأول</label>
+        <input id="profileFirstName" type="text" maxlength="40" autocomplete="given-name" placeholder="مثال: كريم" />
+        <p class="pf-error" id="profileFirstError" role="alert"></p>
+      </div>
+      <div class="pf-field">
+        <label for="profileLastName">الاسم الثاني</label>
+        <input id="profileLastName" type="text" maxlength="40" autocomplete="family-name" placeholder="مثال: راجح" />
+        <p class="pf-error" id="profileLastError" role="alert"></p>
+      </div>
+      <p class="pf-place" id="profilePlaceLine">📍 الموقع: <b>لسه ما اتحددش</b></p>
+      <div class="pf-actions">
+        <button type="submit" class="primary" id="profileSaveBtn">حفظ ومتابعة</button>
+        <button type="button" id="profileBackBtn">رجوع Back</button>
+      </div>
+      <button type="button" class="pf-delete" id="profileDeleteBtn" hidden>حذف الملف الشخصي</button>
+    </form>
+  </section>
 </div>
+<!-- Message Box: رسائل تنبيهية مصممة داخل البرنامج، لا alert من المتصفح -->
+<div class="msgbox-backdrop" id="msgBox" hidden data-no-i18n>
+  <section class="msgbox error" id="msgBoxCard" role="alertdialog" aria-modal="true" aria-labelledby="msgBoxTitle" aria-describedby="msgBoxText">
+    <div class="mb-icon" id="msgBoxIcon" aria-hidden="true">!</div>
+    <h3 id="msgBoxTitle">تنبيه</h3>
+    <p id="msgBoxText"></p>
+    <div class="mb-actions" id="msgBoxActions">
+      <button type="button" class="primary" id="msgBoxOkBtn">حاضر</button>
+      <button type="button" id="msgBoxCancelBtn" hidden>إلغاء</button>
+    </div>
+  </section>
+</div>
+<!-- بوابة الموقع: أول صفحة في أول فتح، وحدها ملء الشاشة قبل التسجيل والرئيسية -->
+<div class="location-sheet-backdrop" id="locationPrompt" hidden>
+  <section class="location-sheet" role="dialog" aria-modal="true" aria-labelledby="locationPromptTitle" aria-describedby="locationPromptText">
+    <p class="location-gate-step" id="locationGateStep">الخطوة الأولى — تحديد الموقع</p>
+    <h2 id="locationPromptTitle">📍 تحديد موقعك لمواقيت الصلاة والقبلة</h2>
+    <p id="locationPromptText">اسمح بالموقع لضبط مواقيتك، أو ابحث عن مدينتك يدويًا، أو دوس «ليس الآن».</p>
+    <p class="location-gate-status info" id="locationGateStatus" role="status" aria-live="polite" hidden></p>
+    <div class="location-help" id="locationGateHelp" hidden>
+      <p><b>المتصفح حظر إذن الموقع.</b> اعمل الآتي:</p>
+      <ol>
+        <li>افتح الرابط في <b>Chrome أو Safari</b>.</li>
+        <li><b>Chrome أندرويد</b>: أيقونة القفل جنب العنوان ← <b>الأذونات</b> ← <b>الموقع</b> ← <b>سماح</b>.</li>
+        <li>أو: <b>إعدادات الهاتف</b> ← <b>التطبيقات</b> ← <b>Chrome</b> ← <b>الأذونات</b> ← <b>الموقع</b> ← <b>سماح</b>.</li>
+        <li>فعّل <b>موقع الهاتف (GPS)</b>.</li>
+        <li>بعدها دوس «فعّلت الإذن — حاول تاني».</li>
+      </ol>
+      <p style="margin-top:10px">أو ابحث عن مدينتك تحت.</p>
+    </div>
+    <div class="location-confirm" id="locationConfirm" hidden>
+      <p class="location-confirm-place" id="locationConfirmPlace"></p>
+      <div class="location-times" id="locationConfirmTimes" aria-label="مواقيت الصلاة اليوم في مكانك"></div>
+      <p class="location-confirm-meta" id="locationConfirmMeta"></p>
+    </div>
+    <div class="location-sheet-actions">
+      <button type="button" class="primary" id="locationContinueBtn" hidden>متابعة</button>
+      <button type="button" class="primary" id="locationRetryTimesBtn" hidden>حاول جلب المواقيت تاني</button>
+      <button type="button" class="primary" id="locationAllowBtn">أنا موافق — حدّد موقعي</button>
+      <button type="button" id="locationManualBtn">🔎 ابحث عن مدينتي يدويًا</button>
+      <button type="button" id="locationDeclineBtn">ليس الآن</button>
+    </div>
+    <form class="location-manual" id="locationManualForm" hidden novalidate>
+      <h4>🔎 ابحث عن مدينتك يدويًا</h4>
+      <p class="sub"></p>
+      <label for="gateCityInput">المدينة</label>
+      <input id="gateCityInput" type="text" maxlength="80" autocomplete="address-level2" placeholder="مثال: القاهرة" />
+      <label for="gateCountryInput">الدولة (اختياري)</label>
+      <input id="gateCountryInput" type="text" maxlength="80" autocomplete="country-name" placeholder="مثال: مصر" />
+      <button type="submit" id="gateCityBtn">ابحث عن المدينة</button>
+      <p class="city-search-status" id="gateCitySearchStatus" role="status" aria-live="polite"></p>
+      <div class="city-results" id="gateCityResults"></div>
+    </form>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span></div>
+
+<!--
+  بنية البرنامج (ملف لكل مسؤولية، مجمعة هنا لأن النسخة المنشورة ملف واحد):
+  scroll.js حفظ التمرير | app.js الأذكار والتبويبات والرئيسية | audio الصوت الحقيقي
+  quran.js المصحف | hadith.js الأحاديث | tasbih المسبحة 37 | prayer.js المواقيت
+  adhan.js الأذان | qibla.js القبلة | hijri.js التقويم | hifz/tafsir الحفظ والتفسير
+  khatmah.js الختمة | kids.js الأطفال | share.js المشاركة | features.js المميزات
+  themes.js الثيمات الخمسة | i18n.js اللغات 18
+  حلول مشاكل المستخدمين: مكان وطريقة حساب واضحان في حالة المواقيت، زر تفعيل أذان
+  بارز، إرشاد معايرة بوصلة مع درجة ثابتة، تحميل كسول وكاش للعمل دون اتصال،
+  خط قابل للتكبير وتباين واضح، خصوصية بلا جمع بيانات ولا إعلانات.
+-->
+<script src="js/06-حفظ-موضع-التمرير.js"></script>
+
+<script src="js/07-قسم-الأحاديث-النبوية.js"></script>
+
+<script src="js/08-بيانات-المسبحة-أذكار.js"></script>
+<script src="js/09-window-azkarfeatures-function.js"></script>
+<script src="js/10-الثيمات-ملف-مستقل.js"></script>
+<script src="js/11-لغات-الواجهة-ملف.js"></script>
+<script src="js/12-محوّل-التاريخ-الهجري.js"></script>
+<script src="js/13-function-use-strict.js"></script>
+
+<link rel="stylesheet" href="css/05-toast-left-50.css" />
+<script src="js/14-function-use-strict.js"></script>
+
+<link rel="stylesheet" href="css/06-rp-task-display.css" />
+<script src="js/15-إضافات-رفيق-المؤمن.js"></script>
+<link rel="stylesheet" href="css/07-home-place-min.css" />
+<script src="js/16-window-rafiqdiscover-function.js"></script>
+
+<link rel="stylesheet" href="css/08-root-shadow-0.css" />
+<link rel="stylesheet" href="css/09-wrap-max-width.css" />
+<link rel="stylesheet" href="css/10-html-body-overflow.css" />
+<script src="js/17-function-use-strict.js"></script>
+<link rel="stylesheet" href="css/11-bottom-nav-grid.css" />
+<script src="js/18-var-reciterlibrary-function.js"></script>
+<link rel="stylesheet" href="css/12-lux-hero-min.css" />
+<script src="js/19-function-use-strict.js"></script>
+<link rel="stylesheet" href="css/13-all-sections-margin.css" />
+<link rel="stylesheet" href="css/14-root-bottom-nav.css" />
+<script src="js/20-function-use-strict.js"></script>
+<link rel="stylesheet" href="css/15-bottom-nav-page.css" />
+<link rel="stylesheet" href="css/16-sr-text-small.css" />
+<link rel="stylesheet" href="css/17-bottom-nav-page.css" />
+<link rel="stylesheet" href="css/18-body-scene-filter.css" />
+<link rel="stylesheet" href="css/19-lux-count-block.css" />
+<script src="js/21-function-var-home.js"></script>
+<link rel="stylesheet" href="css/20-pp-lead-color.css" />
+
+<script src="js/22-window-phonepowers-function.js"></script>
+
+<link rel="stylesheet" href="css/21-body-position-relative.css" />
+
+<script src="js/native-bridge.js"></script>
 </body>
+
 </html>

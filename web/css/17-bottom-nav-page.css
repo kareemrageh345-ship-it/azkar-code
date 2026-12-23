@@ -1,0 +1,20 @@
+/* ===== حذف الشروح + سرعة: طبقة أخيرة =====
+   البلور الزجاجي فوق محتوى يتحرك هو أثقل ما في السكرول والتنقل على
+   هاتف متوسط: كل إطار تمرير يعيد رسم البلور تحت الشريطين الثابتين
+   والبطاقات الزجاجية. العلاج: عتمة أعلى قليلًا بلا بلور إطلاقًا،
+   فالشكل الزجاجي باقٍ والرسم أخف بكثير. وحركات الدخول على البطاقات
+   الزجاجية ومواقيت الرئيسية كانت تعيد الرسم مع كل تنقل، فأُلغيت. */
+.bottom-nav,.page-bar,.glass-hero,.glass-panel,.you-head,
+.rp-adhan-btn{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.glass-hero,.glass-panel,.home-prayers{animation:none!important}
+/* الشريطان فوق السكرول: عتمة شبه كاملة بدل البلور، قراءة واضحة ورسم خفيف */
+.bottom-nav,.page-bar{background:var(--card);
+  background:color-mix(in srgb,var(--card) 93%,transparent)}
+/* تخطي رسم ما خارج الشاشة في القوائم الطويلة الباقية */
+#reciterList>*,#list>*,#namesGrid>*,.rl-quick-results>*{
+  content-visibility:auto;contain-intrinsic-size:auto 64px}
+#namesGrid>*{contain-intrinsic-size:auto 88px}
+/* العدّادات: لا إعادة تخطيط حول الرقم المتغير */
+#tapNum,#tbNum{font-variant-numeric:tabular-nums}
+.tap,.kids-card{touch-action:manipulation}
