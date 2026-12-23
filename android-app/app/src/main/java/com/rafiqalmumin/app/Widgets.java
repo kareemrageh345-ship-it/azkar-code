@@ -97,7 +97,7 @@ public class Widgets {
                 rv.setTextViewText(R.id.w_place, data(ctx).optString("place", ""));
                 rv.setTextViewText(R.id.w_next, nextPrayer(t));
                 rv.setTextViewText(R.id.w_times, sb.toString());
-                rv.setOnClickPendingIntent(R.id.w_title, openApp(ctx));
+                rv.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
                 m.updateAppWidget(id, rv);
             }
         }
@@ -111,7 +111,7 @@ public class Widgets {
                 rv.setTextViewText(R.id.w_title, "القبلة");
                 rv.setTextViewText(R.id.w_body, q < 0
                         ? "افتح التطبيق لتحديد موقعك" : q + "° من الشمال");
-                rv.setOnClickPendingIntent(R.id.w_title, openApp(ctx));
+                rv.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
                 m.updateAppWidget(id, rv);
             }
         }
@@ -133,7 +133,7 @@ public class Widgets {
                 RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_ramadan);
                 rv.setTextViewText(R.id.w_title, "إمساكية رمضان");
                 rv.setTextViewText(R.id.w_body, body);
-                rv.setOnClickPendingIntent(R.id.w_title, openApp(ctx));
+                rv.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
                 m.updateAppWidget(id, rv);
             }
         }
@@ -146,7 +146,7 @@ public class Widgets {
                 RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_dhikr);
                 rv.setTextViewText(R.id.w_title, "ذكر اليوم");
                 rv.setTextViewText(R.id.w_body, DHIKR[day % DHIKR.length]);
-                rv.setOnClickPendingIntent(R.id.w_title, openApp(ctx));
+                rv.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
                 m.updateAppWidget(id, rv);
             }
         }

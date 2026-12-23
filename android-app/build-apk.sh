@@ -16,6 +16,8 @@ mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
 rm -rf "$APP/assets/web"
 cp -r ../web "$APP/assets/web"
 rm -f "$APP/assets/web/README.md" "$APP/assets/web/_headers"
+rm -rf "$APP/assets/web/css" "$APP/assets/web/images"
+find "$APP/assets/web/js" -type f ! -name "native-bridge.js" -delete
 
 if [ ! -f "$APP/res/mipmap-xxxhdpi/ic_launcher.png" ]; then
   python3 - <<'PY'

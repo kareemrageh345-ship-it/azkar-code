@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(webView);
 
-        webView.setBackgroundColor(Color.parseColor("#07332E"));
+        webView.setBackgroundColor(Color.parseColor("#E9F0EC"));
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
 
         WebSettings s = webView.getSettings();
         s.setUseWideViewPort(true);
-        s.setLoadWithOverviewMode(true);
+        s.setLoadWithOverviewMode(false);
         s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
@@ -272,6 +272,7 @@ public class MainActivity extends Activity {
             if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg";
             if (path.endsWith(".webp")) return "image/webp";
             if (path.endsWith(".woff2")) return "font/woff2";
+            if (path.endsWith(".ttf")) return "font/ttf";
             if (path.endsWith(".mp3")) return "audio/mpeg";
             return "application/octet-stream";
         }
