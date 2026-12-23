@@ -1,8 +1,4 @@
-// إضافات رفيق المؤمن: أفكار عبادة مستوحاة من تطبيقات كبيرة، مبنية بهويتنا
-// - صفحة جمعة بمهام وسجل أسابيع، نقاط حسنات وشجرة نمو وميداليات محلية بلا حساب ولا منافسة
-// - شاشة أذان كاملة بثيمات، قبلة محسّنة بثيمات وتصحيح زاوية ومعايرة مصوّرة بالرسم
-// - فحص صحة التنبيهات، صفحة الشهادة، اختصارات الشاشة الرئيسية
-// كل البيانات على الجهاز فقط، بلا إعلانات ولا تتبع ولا دفع.
+// إضافات رفيق المؤمن
 window.RafiqPlus = (function () {
   "use strict";
   function $(id){return document.getElementById(id);}
@@ -12,7 +8,6 @@ window.RafiqPlus = (function () {
   function todayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
   function toast(m){if(window.AzkarApp&&window.AzkarApp.toast)window.AzkarApp.toast(m);}
 
-  /* ---------- نقاط الحسنات والشجرة والميداليات ---------- */
   var PTS_KEY="azkar_hasanat_v1";
   function pts(){return load(PTS_KEY,{total:0,log:{},collected:{},checkin:{}});}
   function addPoints(n,why){var p=pts();p.total+=n;var t=todayKey();p.log[t]=(p.log[t]||0)+n;save(PTS_KEY,p);renderHasanat();if(why)toast("+"+n+" نقطة حسنات — "+why);return p;}
@@ -38,7 +33,7 @@ window.RafiqPlus = (function () {
     if(next){var bar=el("div","rp-bar");var fill=el("div","rp-bar-fill");fill.style.width=Math.min(100,p.total/next.need*100)+"%";bar.appendChild(fill);info.appendChild(bar);
       info.appendChild(el("div","muted small","الميدالية التالية: "+next.icon+" "+next.name+" عند "+next.need.toLocaleString("ar-EG")+" نقطة"));}
     hero.appendChild(info);host.appendChild(hero);
-    // فقاعات نقاط اليوم
+
     var t=todayKey();var bub=el("div","rp-bubbles");
     [5,5,10].forEach(function(n,i){
       var id=t+":"+i;var b=el("button","rp-bubble","+"+n);
@@ -49,14 +44,14 @@ window.RafiqPlus = (function () {
     var all=el("button","rp-collect-all","اجمع الكل");
     all.addEventListener("click",function(){var q=pts(),sum=0;[5,5,10].forEach(function(n,i){var id=t+":"+i;if(!q.collected[id]){q.collected[id]=1;sum+=n;}});save(PTS_KEY,q);if(sum)addPoints(sum,"نقاط اليوم");else toast("جمعت نقاط اليوم كلها، بارك الله فيك");});
     bub.appendChild(all);host.appendChild(bub);
-    // تسجيل يومي
+
     var ci=el("button","rp-checkin",p.checkin[t]?"✓ سجّلت حضورك اليوم":"📿 تسجيل حضور اليوم (+٥)");
     ci.disabled=!!p.checkin[t];
     ci.addEventListener("click",function(){var q=pts();q.checkin[t]=1;save(PTS_KEY,q);addPoints(5,"تسجيل الحضور اليومي");});
     host.appendChild(ci);
     var days=Object.keys(p.checkin).length;
     host.appendChild(el("p","muted small","أيام التسجيل المتراكمة: "+days.toLocaleString("ar-EG")+" يوم"));
-    // الميداليات
+
     var wall=el("div","rp-medals");
     MEDALS.forEach(function(m){
       var got=p.total>=m.need;var card=el("div","rp-medal"+(got?" got":" locked"));
@@ -68,7 +63,6 @@ window.RafiqPlus = (function () {
     host.appendChild(wall);
   }
 
-  /* ---------- صفحة الجمعة ---------- */
   var FRI_KEY="azkar_friday_v1";
   var FRI_TASKS=[
     {id:"prayer",icon:"🕌",name:"صلاة الجمعة",desc:"احضر الخطبة وصلِّ الجمعة في المسجد"},
@@ -98,7 +92,7 @@ window.RafiqPlus = (function () {
     var allBtn=el("button","rp-collect-all","سجّل الكل");
     allBtn.addEventListener("click",function(){var d=load(FRI_KEY,{});d[wk]=d[wk]||{};var n=0;FRI_TASKS.forEach(function(t){if(!d[wk][t.id]){d[wk][t.id]=1;n++;}});save(FRI_KEY,d);if(n)addPoints(n*10,"مهام الجمعة");renderFriday();});
     host.appendChild(allBtn);
-    // سجل آخر ٤ جمعات
+
     var hist=el("div","rp-fri-history");hist.appendChild(el("h3",null,"سجل الجمعات"));
     for(var i=0;i<4;i++){var d=new Date();d.setDate(d.getDate()-i*7);var k=fridayKey(d);var c=Object.keys(data[k]||{}).length;
       hist.appendChild(el("div","rp-fri-week",(i===0?"هذه الجمعة":"قبل "+i+" أسبوع")+" — "+c.toLocaleString("ar-EG")+" من ٤ مهام"));}
@@ -108,7 +102,6 @@ window.RafiqPlus = (function () {
     host.appendChild(kahf);
   }
 
-  /* ---------- فحص صحة التنبيهات ---------- */
   function renderHealth(){
     var host=$("healthBox");if(!host)return;host.innerHTML="";
     host.appendChild(el("h2",null,"🩺 فحص صحة التنبيهات والأذان"));
@@ -127,7 +120,6 @@ window.RafiqPlus = (function () {
     host.appendChild(el("p","muted small","تنبيه صادق: في نسخة المساحة/المتصفح، الأذان يعمل والصفحة مفتوحة أو مصغّرة حيث تسمح البيئة. الأذان والتطبيق مغلق تمامًا يأتي مع نسخة التطبيق الأصلية."));
   }
 
-  /* ---------- الشهادة ---------- */
   function renderShahada(){
     var host=$("shahadaBox");if(!host)return;host.innerHTML="";
     host.appendChild(el("h2",null,"☪️ الشهادتان"));
@@ -144,7 +136,6 @@ window.RafiqPlus = (function () {
     host.appendChild(share);
   }
 
-  /* ---------- اختصارات الشاشة الرئيسية (بديل الويدجت في المساحة) ---------- */
   var deferredInstall=null;
   window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;renderWidget();});
   function renderWidget(){
@@ -165,7 +156,6 @@ window.RafiqPlus = (function () {
     }
   }
 
-  /* ---------- شاشة الأذان الكاملة ---------- */
   var adhanTheme=load("azkar_adhan_theme","emerald");
   function showAdhan(prayerName,timeText){
     var old=$("rpAdhanOverlay");if(old)old.remove();
@@ -196,19 +186,18 @@ window.RafiqPlus = (function () {
     document.body.appendChild(ov);
   }
 
-  /* ---------- تحسين القبلة: قرص درجات وجهات وثيمات وتصحيح زاوية ومعايرة ---------- */
   function enhanceQibla(){
     var dial=document.querySelector(".qibla-dial");if(!dial||dial.getAttribute("data-rp"))return;
     dial.setAttribute("data-rp","1");dial.classList.add("rp-qibla-dial");
     var theme=load("azkar_qibla_theme","emerald");dial.classList.add("qtheme-"+theme);
-    // علامات الدرجات والجهات الثماني
+
     var dirs=["N","NE","E","SE","S","SW","W","NW"];
     for(var i=0;i<72;i++){var tick=el("span","rp-tick"+(i%18===0?" major":i%6===0?" mid":""));tick.style.transform="rotate("+(i*5)+"deg) translateY(-88px)";dial.appendChild(tick);}
     dirs.forEach(function(d,i){var s=el("span","rp-dir"+(d==="N"?" north":""),d);var a=i*45*Math.PI/180;s.style.left=(50+42*Math.sin(a))+"%";s.style.top=(50-42*Math.cos(a))+"%";dial.appendChild(s);});
     var needle=$("qiblaNeedle");
     if(needle){needle.innerHTML='<span class="rp-needle-arrow">▲</span><span class="rp-needle-kaaba">🕋</span>';}
     var wrap=dial.parentElement;
-    // ثيمات القبلة المجانية
+
     var themes=el("div","rp-qibla-themes");
     [["emerald","زمردي"],["night","ليلي"],["gold","ذهبي"]].forEach(function(t){
       var b=el("button","rp-theme-dot"+(theme===t[0]?" active":""),t[1]);
@@ -216,7 +205,7 @@ window.RafiqPlus = (function () {
       themes.appendChild(b);
     });
     wrap.appendChild(themes);
-    // تصحيح زاوية يدوي محفوظ
+
     var fix=Number(load("azkar_qibla_fix",0))||0;
     var fixBox=el("div","rp-qibla-fix");
     fixBox.appendChild(el("label",null,"تصحيح انحراف البوصلة يدويًا: "));
@@ -229,13 +218,13 @@ window.RafiqPlus = (function () {
     wrap.appendChild(fixBox);
     function applyFix(){var n=$("qiblaNeedle");if(!n)return;var m=/rotate\(([-\d.]+)deg\)/.exec(n.style.transform||"");var base=m?parseFloat(m[1]):0;var prev=Number(n.getAttribute("data-rp-fix")||0);n.style.transform="rotate("+(base-prev+Number(load("azkar_qibla_fix",0)||0))+"deg)";n.setAttribute("data-rp-fix",String(load("azkar_qibla_fix",0)||0));}
     if(needle&&window.MutationObserver){new MutationObserver(function(){applyFix();}).observe(needle,{attributes:true,attributeFilter:["style"]});}
-    // معايرة مصوّرة بالرسم المتحرك
+
     var cal=el("div","rp-calibration");
     cal.appendChild(el("h3",null,"معايرة البوصلة خطوة خطوة"));
     var phone=el("div","rp-cal-phone","📱");cal.appendChild(phone);
     ["١. ابتعد عن المعدن والمغناطيس وغطاء الهاتف المغناطيسي","٢. أمسك الهاتف أفقيًا كما في الرسم","٣. حرّكه ببطء على شكل رقم 8 عدة مرات","٤. أدره حتى تشير إبرة الكعبة إلى الأعلى وتتوهج"].forEach(function(s){cal.appendChild(el("p","muted small",s));});
     wrap.appendChild(cal);
-    // خريطة الاتجاه
+
     var mapBtn=el("button","rp-checkin","🗺️ عرض خط الاتجاه إلى الكعبة على الخريطة");
     mapBtn.addEventListener("click",function(){
       var p=null;try{p=window.PrayerPlace&&window.PrayerPlace();}catch(e){}

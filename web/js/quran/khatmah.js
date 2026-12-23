@@ -1,6 +1,4 @@
-// خطة ختمة: المصحف 604 صفحات / 30 جزءًا. الورد اليومي = ceil(الصفحات المتبقية / الأيام المتبقية)
-// فيتعدّل تلقائيًا عند التأخر أو التقدم. الحفظ محليًا: azkar_khatmah.
-// التذكير اليومي بالورد يعمل والصفحة مفتوحة فقط (Notification أو تنبيه داخل الصفحة)، مرة يوميًا.
+// خطة ختمة
 window.Khatmah = (function () {
   "use strict";
   var KEY = "azkar_khatmah";
@@ -12,7 +10,6 @@ window.Khatmah = (function () {
 
   function $(id) { return document.getElementById(id); }
 
-  // تواريخ محلية بصيغة YYYY-MM-DD (لا UTC حتى لا ينزاح اليوم قرب منتصف الليل)
   function todayStr(d) {
     d = d || new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
@@ -31,7 +28,7 @@ window.Khatmah = (function () {
     d.setDate(d.getDate() + n);
     return todayStr(d);
   }
-  function diffDays(a, b) { // b - a بالأيام
+  function diffDays(a, b) {
     var da = parseDate(a), db = parseDate(b);
     if (!da || !db) return 0;
     return Math.round((db - da) / 86400000);
@@ -61,7 +58,6 @@ window.Khatmah = (function () {
   }
   function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
-  // حساب نقي قابل للاختبار: حالة + تاريخ اليوم -> أرقام الخطة
   function calc(st, today) {
     var days = Math.min(3650, Math.max(1, Math.floor(Number(st.days) || 30)));
     var done = Math.max(0, Math.min(TOTAL_PAGES, Number(st.pagesDone) || 0));
@@ -74,10 +70,10 @@ window.Khatmah = (function () {
     if (!st.startDate) {
       out.ward = Math.ceil(TOTAL_PAGES / days);
     } else {
-      out.dayIndex = Math.max(1, diffDays(st.startDate, today) + 1); // يوم البدء = اليوم الأول، ولا يوم سالب لبداية مستقبلية
+      out.dayIndex = Math.max(1, diffDays(st.startDate, today) + 1);
       out.endDate = addDays(st.startDate, days - 1);
       out.overdue = out.dayIndex > days && !out.complete;
-      out.daysLeft = Math.max(1, days - out.dayIndex + 1); // شاملًا اليوم؛ وبعد الموعد: كل المتبقي اليوم
+      out.daysLeft = Math.max(1, days - out.dayIndex + 1);
       out.ward = remaining ? Math.ceil(remaining / out.daysLeft) : 0;
     }
     out.wardAjza = Math.round((out.ward / (TOTAL_PAGES / TOTAL_AJZA)) * 10) / 10;
@@ -89,7 +85,7 @@ window.Khatmah = (function () {
     var v = sel ? String(sel.value) : "30";
     var n = parseInt(v, 10);
     if (!isNaN(n) && n > 0 && String(n) === v.trim()) return { days: n, custom: false };
-    // قيمة غير رقمية (مثل custom أو مخصص) = مدة مخصصة
+
     var custom = parseInt(($("khatmahCustomDays") || {}).value, 10);
     return { days: (!isNaN(custom) && custom > 0) ? custom : 40, custom: true };
   }
@@ -100,7 +96,7 @@ window.Khatmah = (function () {
     var sel = $("khatmahDays"), customEl = $("khatmahCustomDays");
     if (sel && document.activeElement !== sel) {
       var wanted = [30, 60, 90].indexOf(st.days) !== -1 ? String(st.days) : null;
-      // طابق قيمة الخيار المخصص مهما كانت صيغتها في الصفحة
+
       var has = false;
       for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === wanted) has = true;
       if (wanted && has) sel.value = wanted;
@@ -202,11 +198,10 @@ window.Khatmah = (function () {
     toastFn("صُفّرت خطة الختمة");
   }
 
-  // ---------- التذكير اليومي (والصفحة مفتوحة، مرة يوميًا) ----------
   function checkReminder() {
     var st = load();
     if (!st.reminderEnabled || !st.startDate) return;
-    if (window.SmartAlerts && window.SmartAlerts.shouldSuppressNotification("khatmah")) return; // عدم إزعاج وقت الصلاة
+    if (window.SmartAlerts && window.SmartAlerts.shouldSuppressNotification("khatmah")) return;
     var today = todayStr();
     if (st.lastReminderDate === today || st.lastDoneDate === today) return;
     var now = new Date();
@@ -251,7 +246,7 @@ window.Khatmah = (function () {
       var s = selectedDays();
       st.days = s.days;
       if (s.custom) st.customDays = s.days;
-      // تغيير المدة قبل البدء يحدّث المعاينة فقط؛ وبعد البدء يعيد حساب الورد على المتبقي
+
       save(st); render();
     }
     if (sel) sel.addEventListener("change", onDaysChange);
@@ -267,7 +262,7 @@ window.Khatmah = (function () {
     if (timeEl) timeEl.addEventListener("change", function () {
       var st = load();
       st.reminderTime = timeEl.value || st.reminderTime;
-      st.lastReminderDate = null; // اسمح بتذكير اليوم بالوقت الجديد إن لم يحن بعد
+      st.lastReminderDate = null;
       save(st); render();
     });
     var remToggle = $("khatmahReminderToggle");

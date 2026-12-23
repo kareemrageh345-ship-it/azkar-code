@@ -1,16 +1,10 @@
-// التنبيهات الذكية وعدم الإزعاج وقت الصلاة والسنن.
-// تشبيه بسيط: هذا الملف «منبّه مهذّب»؛ يذكّرك بالسنن، ويصمت أثناء نافذة الصلاة.
-// حدود المتصفح بصراحة: الإشعارات تعمل ما دامت الصفحة مفتوحة (أو مثبتة كتطبيق ويب
-// يدعمه المتصفح)، ولا نعد بوصولها والهاتف مقفل تمامًا مثل التطبيقات الأصلية.
-// «عدم الإزعاج» هنا يكتم إشعارات هذا البرنامج التي تستشير shouldSuppressNotification()
-// (تنبيهات هذه الوحدة أولًا)، ولا يستطيع كتم الهاتف أو التطبيقات الأخرى،
-// ولا يكتم صوت الأذان نفسه؛ الأذان يتحكم فيه قسم الأذان (adhan.js).
+// التنبيهات الذكية وعدم الإزعاج وقت الصلاة والسنن
 (function (root) {
   "use strict";
 
   var SETTINGS_KEY = "azkar_smart_alerts_v1";
   var FIRED_KEY = "azkar_smart_alerts_fired_v1";
-  var GRACE_MS = 2 * 60 * 60 * 1000; // مهلة إرسال متأخر بعد انتهاء كتم الصلاة
+  var GRACE_MS = 2 * 60 * 60 * 1000;
   var CHECK_MS = 30000;
 
   var STRINGS = {
@@ -62,7 +56,6 @@
     return (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)) ? v : fallback;
   }
 
-  // تطبيع الإعدادات: أي قيمة فاسدة ترجع للافتراضي، حتى لا تكسر نسخة قديمة الواجهة
   function normalizeSettings(raw) {
     var s = clone(DEFAULTS);
     if (!raw || typeof raw !== "object") return s;
@@ -117,10 +110,9 @@
     return d.getTime();
   }
 
-  // نافذة عدم الإزعاج: [الصلاة - قبل، الصلاة + بعد) — النهاية نفسها غير مكتومة
   function dndWindow(nowMs, scheduleRows, settings) {
     var s = normalizeSettings(settings);
-    if (!s.dnd.enabled || !scheduleRows) return null; // الكتم يعمل ولو المفتاح الرئيسي مغلقًا
+    if (!s.dnd.enabled || !scheduleRows) return null;
     for (var i = 0; i < scheduleRows.length; i++) {
       var r = scheduleRows[i];
       if (!r || !isFinite(r.epoch)) continue;
@@ -133,7 +125,6 @@
     return null;
   }
 
-  // دعاء بعد الأذان مستثنى عمدًا: هو مقصود داخل النافذة، والمستخدم فعّله بنفسه
   function shouldSuppressNotification(nowMs, scheduleRows, settings, kind) {
     if (kind === "dua-after-adhan") return false;
     return !!dndWindow(nowMs, scheduleRows, settings);
@@ -154,12 +145,11 @@
       (h.month === 12 && h.day >= 10 && h.day <= 13));
   }
 
-  // أحداث يوم محلي واحد (دالة نقية قابلة للاختبار). scheduleRows لصلوات ذلك اليوم فقط.
   function buildEventsForDate(day, settings, scheduleRows) {
     var s = normalizeSettings(settings);
     var events = [];
     if (!s.enabled) return events;
-    var dow = day.getDay(); // 0 الأحد ... 5 الجمعة
+    var dow = day.getDay();
     var key = dateKey(day);
 
     var tomorrowDate = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
@@ -190,7 +180,7 @@
     if (s.dua.enabled && scheduleRows) {
       scheduleRows.forEach(function (r) {
         if (!r || !isFinite(r.epoch)) return;
-        // لا نولّد دعاءً لصلاة من يوم آخر إن مرّرت الواجهة جدولًا قديمًا
+
         if (dateKey(new Date(r.epoch)) !== key) return;
         events.push({
           id: "dua-after-adhan:" + key + ":" + r.key, kind: "dua-after-adhan",
@@ -205,11 +195,10 @@
     return events.sort(function (a, b) { return a.at - b.at; });
   }
 
-  // المستحق الآن: وقته مرّ، ضمن مهلة الإرسال، لم يُرسل، وغير مكتوم بنافذة الصلاة
   function dueEvents(nowMs, settings, scheduleRows, fired) {
     var today = new Date(nowMs);
     var yesterday = new Date(nowMs - 86400000);
-    // أحداث أمس قد تكون مكتومة حتى بعد منتصف الليل (عشاء متأخرة) فتُفحص أيضًا
+
     var all = buildEventsForDate(yesterday, settings, null)
       .concat(buildEventsForDate(today, settings, scheduleRows));
     return all.filter(function (ev) {
@@ -219,7 +208,6 @@
     });
   }
 
-  // أقرب حدث قادم خلال 8 أيام (دعاء بعد الأذان معروف لليوم فقط لأن الجدول يومي)
   function nextEvent(nowMs, settings, scheduleRows) {
     var found = null;
     for (var i = 0; i < 8 && !found; i++) {
@@ -232,7 +220,6 @@
     return found;
   }
 
-  // ---------- الواجهة ----------
   var settings = loadSettings();
   var timer = null;
   var els = {};
@@ -268,7 +255,7 @@
     var fired = loadFired();
     var due = dueEvents(now, settings, rows, fired);
     due.forEach(function (ev) {
-      fired[ev.id] = now; // التسجيل قبل الإرسال يمنع التكرار كل 30 ثانية
+      fired[ev.id] = now;
       if (!notify(ev.title, ev.body)) toast(ev.title + ": " + ev.body);
     });
     if (due.length) saveFired(fired, now);
@@ -427,7 +414,7 @@
     STRINGS: STRINGS,
     DEFAULTS: clone(DEFAULTS),
     getSettings: function () { return clone(settings); },
-    // للوحدات الأخرى (التذكيرات/الختمة): هل نكتم إشعارًا الآن؟
+
     isDndActive: function (nowMs) { return !!dndWindow(nowMs || Date.now(), schedule(), settings); },
     shouldSuppressNotification: function (kind, nowMs) {
       return shouldSuppressNotification(nowMs || Date.now(), schedule(), settings, kind);

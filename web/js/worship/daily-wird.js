@@ -1,7 +1,4 @@
-// الورد اليومي: أهداف عبادة يومية يختارها المستخدم ويعلّم إنجازها بنفسه.
-// تشبيه بسيط: قائمة مهام روحية خفيفة، مثل «أهداف اليوم» في البرامج المشهورة،
-// لكن بلا نقاط ولا منافسة ولا حساب؛ الحفظ على الجهاز فقط.
-// لا نصوص شرعية جديدة هنا: أسماء أهداف عامة، والتفاصيل في أقسام البرنامج.
+// الورد اليومي
 (function (root) {
   "use strict";
 
@@ -23,7 +20,6 @@
     return dateKey(d);
   }
 
-  // تطبيع الحالة: أهداف صالحة فقط، وأيام بصيغة تاريخ صحيحة، وسجل آخر 366 يومًا
   function normalize(raw) {
     var state = { goals: DEFAULT_GOALS.slice(), days: {} };
     if (!raw || typeof raw !== "object") return state;
@@ -45,7 +41,7 @@
         var dp = k.split("-").map(Number);
         var probe = new Date(dp[0], dp[1] - 1, dp[2]);
         if (probe.getFullYear() !== dp[0] || probe.getMonth() !== dp[1] - 1 ||
-            probe.getDate() !== dp[2]) return; // تاريخ مستحيل مثل 30 فبراير
+            probe.getDate() !== dp[2]) return;
         var done = raw.days[k];
         if (!Array.isArray(done)) return;
         var seenDay = {};
@@ -71,7 +67,7 @@
     }).length;
     return Math.min(100, Math.round(done / state.goals.length * 100));
   }
-  // سلسلة أيام كاملة الورد: اليوم إن اكتمل، وإلا نبدأ من أمس حتى لا تنكسر قبل انتهاء اليوم
+
   function streak(state, today) {
     var key = pct(state, today) === 100 ? today : addDays(today, -1);
     var n = 0;
@@ -86,7 +82,6 @@
     return state;
   }
 
-  // ---------- الواجهة ----------
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -143,7 +138,6 @@
         host.appendChild(btn);
       });
 
-      // آخر 7 أيام في أعمدة صغيرة
       host.appendChild(el("h3", null, "آخر 7 أيام"));
       var hist = el("div", "wird-history");
       var names = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
@@ -161,7 +155,6 @@
       }
       host.appendChild(hist);
 
-      // هدف مخصص من المستخدم
       var row = el("div", "plus-row");
       var input = el("input");
       input.type = "text"; input.maxLength = 60;

@@ -1,19 +1,12 @@
 // الأذان التلقائي عند دخول وقت الصلاة + تنبيه قبلها + دعاء بعد الأذان
-// - الأصوات من مكتبة Aladhan الموثقة (cdn.aladhan.com/audio/adhans).
-// - يعتمد على window.PrayerSchedule() من prayer.js: [{key,name,epoch,time}] للصلوات الخمس.
-// - حدّ المتصفح بصراحة: التشغيل التلقائي للصوت قد يتطلب تفاعلًا أولًا مع الصفحة،
-//   والتصغير لا يوقفه من جهة الكود، لكن إغلاق الصفحة تمامًا يوقفه؛
-//   وليس بديلًا عن تطبيق أذان أصلي والهاتف مقفل.
 window.Adhan = (function () {
   "use strict";
 
   var SETTINGS_KEY = "azkar_adhan";
   var FIRED_KEY = "azkar_adhan_fired";
-  var CHECK_MS = 20000;        // فحص كل 20 ثانية
-  var WINDOW_MS = 300000;      // نافذة 5 دقائق بعد دخول الوقت (لا نشغّل قبل الوقت أبدًا)
+  var CHECK_MS = 20000;
+  var WINDOW_MS = 300000;
 
-  // a9 موثق في صفحة aladhan.com/download-adhans باسم مشاري راشد العفاسي.
-  // الباقي خيارات إضافية من نفس المكتبة دون نسبة لمؤذن لم يثبت اسمه.
   var VOICES = [
     { id: "a9", label: "مشاري راشد العفاسي", url: "audio/adhan/a9.mp3" },
     { id: "a1", label: "أذان إضافي ١ من مكتبة Aladhan", url: "audio/adhan/a1.mp3" },
@@ -26,7 +19,6 @@ window.Adhan = (function () {
   var DUA_TEXT = "اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، " +
     "آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ";
   var DUA_SOURCE = "دعاء بعد الأذان — رواه البخاري";
-  // لا يوجد رقم تسجيل حصن مسلم مؤكد لهذا الدعاء في بيانات المشروع، لذا يُعرض نصًا فقط.
 
   var HONEST_NOTE = "الأذان التلقائي مفعّل. تنبيه: التشغيل التلقائي للصوت قد يتطلب تفاعلًا " +
     "أولًا مع الصفحة (لمس أي زر مثلًا). تصغير التطبيق لا يوقف الصوت من جهة البرنامج، " +
@@ -37,7 +29,7 @@ window.Adhan = (function () {
     { key: "Asr", name: "العصر" }, { key: "Maghrib", name: "المغرب" },
     { key: "Isha", name: "العشاء" }
   ];
-  // إعداد لكل صلاة: تفعيلها وصوتها وتنبيهها، و«افتراضي» يعني اتباع الإعداد العام
+
   function defaultPerPrayer() {
     var out = {};
     PRAYERS.forEach(function (p) {
@@ -66,7 +58,7 @@ window.Adhan = (function () {
     }
     return out;
   }
-  // الإعداد الفعلي لصلاة: العام مفتاح رئيسي، والخاص يتغلب عند اختياره
+
   function resolvePrayer(cfg, key) {
     var c = normalizeSettings(cfg);
     var per = c.perPrayer[key] || { enabled: true, sound: "default", pre: "default" };
@@ -77,7 +69,7 @@ window.Adhan = (function () {
     };
   }
   var settings = normalizeSettings(null);
-  var ownAudio = null;       // بديل عند غياب AzkarAudio
+  var ownAudio = null;
   var duaBuilt = false;
   var lastStatusKey = "";
 
@@ -94,8 +86,6 @@ window.Adhan = (function () {
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
   }
 
-  // سجل منع التكرار: { "YYYY-MM-DD:Fajr": {adhan:true, pre:true}, ... }
-  // يُنظَّف من الأيام الأقدم من أمس حتى لا يكبر بلا حد.
   function loadFired() {
     try {
       var f = JSON.parse(localStorage.getItem(FIRED_KEY) || "null");
@@ -103,7 +93,7 @@ window.Adhan = (function () {
     } catch (e) { return {}; }
   }
   function saveFired(fired) {
-    var cutoff = dateKey(new Date(Date.now() - 86400000)); // أمس
+    var cutoff = dateKey(new Date(Date.now() - 86400000));
     Object.keys(fired).forEach(function (k) {
       if (k.slice(0, 10) < cutoff) delete fired[k];
     });
@@ -176,7 +166,6 @@ window.Adhan = (function () {
     if (box) { box.hidden = true; box.style.display = "none"; }
   }
 
-  // تشغيل رابط صوتي: عبر AzkarAudio إن وجد، وإلا عنصر Audio خاص بهذا الموديول.
   function playUrl(url, key) {
     if (window.AzkarAudio && window.AzkarAudio.playQueue) {
       if (window.AzkarAudio.playQueue([url], key)) return true;
@@ -184,7 +173,7 @@ window.Adhan = (function () {
     try {
       if (!ownAudio) {
         ownAudio = new Audio(); ownAudio.preload = "auto";
-        // تحكم النظام أثناء التصغير حيث تسمح البيئة، من غير وعد باستمرار مضمون.
+
         try {
           if ("mediaSession" in navigator) {
             if ("MediaMetadata" in window) {
@@ -210,7 +199,7 @@ window.Adhan = (function () {
 
   function stopAdhan() {
     if (window.AzkarAudio && window.AzkarAudio.stop) {
-      // لا نوقف تلاوة/ذكرًا آخر لا علاقة له بالأذان إن أمكن معرفة ما يُشغَّل الآن
+
       var cur = window.AzkarAudio.currentKey ? window.AzkarAudio.currentKey() : null;
       if (!cur || String(cur).indexOf("adhan:") === 0) window.AzkarAudio.stop();
     }
@@ -220,15 +209,15 @@ window.Adhan = (function () {
   }
 
   function playAdhan(prayer) {
-    // التسجيل قبل التشغيل: يمنع إعادة المحاولة كل 20 ثانية (والتشغيل/الإيقاف المتناوب)
+
     markFired(prayer, "adhan");
     var name = prayer.name || prayer.key;
-    showDua(); // يظهر الدعاء فورًا ليُقرأ بعد انتهاء الأذان
+    showDua();
     playUrl(selectedVoice(resolvePrayer(settings, prayer.key).sound).url, "adhan:" + prayer.key);
     notify("حان وقت صلاة " + name, "تقبل الله منك — " + (prayer.time || ""));
     toast("حان وقت صلاة " + name);
     if (window.RafiqPlus && window.RafiqPlus.showAdhan) window.RafiqPlus.showAdhan(name, prayer.time || "");
-    // المواقيت والإشعار والدعاء تعمل دون اتصال؛ صوت الأذان وحده يحتاج النت
+
     setStatus(navigator.onLine === false
       ? "حان وقت صلاة " + name + " — الصوت يحتاج اتصالًا بالإنترنت، ودعاء بعد الأذان معروض بالأسفل."
       : "حان وقت صلاة " + name + " — يُشغَّل الأذان الآن، ودعاء بعد الأذان معروض بالأسفل.", "playing:" + prayer.key);
@@ -265,7 +254,7 @@ window.Adhan = (function () {
     var now = Date.now();
     rows.forEach(function (prayer) {
       var cfg = resolvePrayer(settings, prayer.key);
-      if (!cfg.enabled) return; // صلاة أوقفها المستخدم من إعدادها الخاص
+      if (!cfg.enabled) return;
       var diff = now - prayer.epoch;
       if (diff >= 0 && diff <= WINDOW_MS) {
         if (!firedFlag(prayer, "adhan")) playAdhan(prayer);
@@ -280,7 +269,6 @@ window.Adhan = (function () {
     else setStatus("الأذان التلقائي غير مفعّل. فعّله ليُشغَّل عند دخول وقت الصلاة ما دامت الواجهة غير مغلقة تمامًا.", "off");
   }
 
-  // واجهة إعداد كل صلاة على حدة داخل بطاقة الأذان إن وُجدت الحاوية
   function buildPerPrayer() {
     var host = $("adhanPerPrayer");
     if (!host || host.getAttribute("data-built")) return;
@@ -413,7 +401,7 @@ window.Adhan = (function () {
     }
     if (previewBtn) {
       previewBtn.addEventListener("click", function () {
-        // إيقاف أي معاينة سابقة أولًا حتى لا يستأنف الصوت القديم عند تغيير الاختيار
+
         stopAdhan();
         playUrl(selectedVoice().url, "adhan:preview");
         setStatus("معاينة: " + selectedVoice().label + " — اضغط «إيقاف» لإنهائها.", "preview");
@@ -438,11 +426,11 @@ window.Adhan = (function () {
     hideDua();
     refreshStatus();
     setInterval(tick, CHECK_MS);
-    // التصغير/الإخفاء: لا نوقف الأذان؛ نفحص المواعيد فقط عند الرجوع للواجهة.
+
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) tick();
     });
-    // الإغلاق التام فقط يوقف صوت الأذان الاحتياطي أيضًا.
+
     window.addEventListener("pagehide", stopAdhan);
     window.addEventListener("beforeunload", stopAdhan);
     tick();

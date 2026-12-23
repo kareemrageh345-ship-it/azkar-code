@@ -1,8 +1,4 @@
-// بطاقة مشاركة آية/حديث كصورة: canvas ‏1080×1080 بخلفيات الثيمات الخمسة نفسها.
-// تشبيه بسيط: «بطاقة معايدة» نرسمها على ورقة مربعة؛ النص يُلفّ ويُصغَّر حتى يتسع.
-// آخر آية من azkar_quran_pos + كاش السورة azkar_surah_<رقم>، وآخر حديث من
-// azkar_hadith_last (النص إن وُجد في المفضلة أو حديث اليوم المعروض، وإلا يُكتب يدويًا:
-// لا نخترع نص آية أو حديث أبدًا).
+// بطاقة مشاركة آية/حديث كصورة
 (function (root) {
   "use strict";
 
@@ -35,7 +31,6 @@
     note: "تُصنع الصورة على جهازك ولا تُرفع لأي خادم. تأكد من النص والمصدر قبل المشاركة."
   };
 
-  // ألوان الثيمات الخمسة من css/themes.css (نفس الدرجات حتى تطابق مظهر البرنامج)
   var THEMES = [
     { id: "glass-green", name: "الزجاجية الخضراء", bg: ["#0d6a5e", "#134e4a", "#0b2e2a"],
       text: "#f2fff9", muted: "#cdeee0", accent: "#2dd4a8", frame: "rgba(255,255,255,.45)" },
@@ -50,7 +45,7 @@
   ];
   function themeById(id) {
     for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i];
-    // مسودة محفوظة بثيم لم يعد موجودًا تأخذ الثيم الأزرق الذي حلّ مكانه
+
     return id ? THEMES[THEMES.length - 1] : THEMES[0];
   }
   function currentThemeId() {
@@ -63,7 +58,6 @@
     return THEMES[0].id;
   }
 
-  // لفّ نصي نقي (measure يقيس العرض)، مع كسر الكلمة الطويلة جدًا حرفيًا عند الحاجة
   function wrapText(text, maxWidth, measure) {
     var words = String(text || "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
     var lines = [], line = "";
@@ -85,9 +79,6 @@
     return lines;
   }
 
-  // تصغير الخط حتى يتسع النص داخل المنطقة؛ إن بقي أطول يُختصر آخره بعلامة
-  // حذف واضحة (….) مع ضمان أن السطر الأخير نفسه لا يتجاوز العرض المتاح.
-  // opts: {maxSize, minSize, lineFactor} — القيم الافتراضية للنص الرئيسي.
   function fitText(text, maxWidth, maxHeight, measureForSize, opts) {
     opts = opts || {};
     var maxSize = opts.maxSize || 74, minSize = opts.minSize || 26;
@@ -105,7 +96,7 @@
     if (lines.length > maxLines) {
       lines = lines.slice(0, maxLines);
       var last = lines[maxLines - 1];
-      // نقصّ كلمة كلمة (ثم حرفًا حرفًا عند الحاجة) حتى يتسع السطر مع العلامة
+
       while (last && measure(last + " …") > maxWidth) {
         var cut = last.replace(/\s+\S+$/, "");
         last = cut === last ? last.slice(0, -1) : cut;
@@ -117,8 +108,6 @@
              height: lines.length * lineHeight };
   }
 
-  // عنوان البطاقة: سطر واحد يُصغَّر من 52 حتى 28، ويُقصّ بعلامة إن بقي أعرض
-  // من البطاقة (العنوان الطويل كان يخرج عن الإطار قبل ذلك).
   function fitTitle(title, maxWidth, measureForSize) {
     var size = 52, text = String(title || "").replace(/\s+/g, " ").trim();
     while (size > 28 && measureForSize(size)(text) > maxWidth) size -= 2;
@@ -138,7 +127,6 @@
     return (weight || 700) + " " + size + "px 'Segoe UI', Tahoma, Arial, sans-serif";
   }
 
-  // الرسم على canvas جاهز (يُمرَّر من الواجهة، أو وهمي في الاختبار)
   function drawCard(canvas, item, themeId) {
     var theme = themeById(themeId);
     canvas.width = SIZE; canvas.height = SIZE;
@@ -150,7 +138,6 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, SIZE, SIZE);
 
-    // زخرفة هادئة: دوائر شفافة وإطار داخلي بلون الثيم
     ctx.fillStyle = "rgba(255,255,255,0.07)";
     [[150, 140, 210], [950, 200, 260], [880, 960, 230], [120, 930, 180]].forEach(function (c) {
       ctx.beginPath(); ctx.arc(c[0], c[1], c[2], 0, Math.PI * 2); ctx.fill();
@@ -161,7 +148,7 @@
 
     ctx.direction = "rtl";
     ctx.textAlign = "center";
-    // مناطق آمنة داخل الإطار (48..1032): عنوان أعلى، نص وسط، مصدر، تذييل
+
     var titleFit = fitTitle("🌿 " + (item.title || STRINGS.defaultTitle), SIZE - 200,
       function (size) {
         return function (t) { ctx.font = font(size); return ctx.measureText(t).width; };
@@ -172,7 +159,7 @@
     ctx.fillRect(SIZE / 2 - 90, 220, 180, 4);
 
     var hasSource = !!(item.source && String(item.source).trim());
-    // النص الرئيسي بين 255 و795 (أو 875 بلا مصدر): لا يلمس العنوان ولا المصدر
+
     var textTop = 255, textBottom = hasSource ? 795 : 875;
     var fit = fitText(item.text || "", SIZE - 220, textBottom - textTop, function (size) {
       return function (t) { ctx.font = font(size); return ctx.measureText(t).width; };
@@ -201,7 +188,6 @@
              lines: fit.lines.length, fontSize: fit.size };
   }
 
-  // ---------- آخر آية / حديث محفوظ ----------
   function readJson(key) {
     try { return JSON.parse(root.localStorage.getItem(key) || "null"); } catch (e) { return null; }
   }
@@ -226,7 +212,7 @@
     if (!last || !last.source || last.number == null) return { error: STRINGS.noSavedHadith };
     var title = HADITH_TITLES[last.source] || last.source;
     var source = title + "، حديث رقم " + last.number;
-    // النص إن كان الحديث في المفضلة (محفوظ حتى 400 حرف) — ننبّه إن بدا مقطوعًا
+
     var favs = readJson("azkar_hadith_favs") || [];
     if (!Array.isArray(favs)) favs = [];
     for (var i = 0; i < favs.length; i++) {
@@ -238,7 +224,6 @@
     return { error: STRINGS.hadithTextMissing, source: source, title: "حديث نبوي" };
   }
 
-  // ---------- الواجهة ----------
   var els = {};
   function toast(msg) { if (root.AzkarApp && root.AzkarApp.toast) root.AzkarApp.toast(msg); }
   function el(tag, cls, text) {

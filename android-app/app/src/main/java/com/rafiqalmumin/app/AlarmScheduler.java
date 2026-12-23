@@ -1,3 +1,4 @@
+// إلغاء كل المنبهات السابقة أولًا حتى لا تتكرر بعد تغيير الإعدادات
 package com.rafiqalmumin.app;
 
 import android.app.AlarmManager;
@@ -9,7 +10,6 @@ import android.os.Build;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** جدولة منبهات الأذان والتنبيه قبل الصلاة من مواقيت يحسبها التطبيق نفسه. */
 public class AlarmScheduler {
     static final String PREFS = "rafiq_alarms";
     static final String KEY_JSON = "alarms_json";
@@ -27,7 +27,7 @@ public class AlarmScheduler {
                 .getString(KEY_JSON, "[]");
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
-        // إلغاء كل المنبهات السابقة أولًا حتى لا تتكرر بعد تغيير الإعدادات
+
         for (int i = 0; i < MAX_ALARMS; i++) {
             PendingIntent pi = pendingIntent(ctx, BASE_ID + i, null);
             if (pi != null) am.cancel(pi);
@@ -52,12 +52,12 @@ public class AlarmScheduler {
                 if (exact) {
                     am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
                 } else {
-                    // بلا صلاحية الدقة: أقرب ما يسمح به الأندرويد بدل الفشل
+
                     am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
                 }
             }
         } catch (Exception ignored) {
-            // JSON تالف لا يجب أن يعطل التطبيق
+
         }
     }
 

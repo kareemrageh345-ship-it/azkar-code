@@ -1,15 +1,10 @@
-// التفسير الميسّر (مجمع الملك فهد) من AlQuran Cloud — edition: ar.muyassar
-// تحقُّق فعلي: GET /v1/ayah/2:255/ar.muyassar و /v1/surah/112/ar.muyassar يردّان
-// { code:200, data:{ ayahs:[{ text, numberInSurah }] } } للسورة الكاملة.
-// يُجلب تفسير السورة كاملة مرة واحدة ويُحفظ محليًا: azkar_tafsir_<رقم السورة>.
-// أسلوب العرض (الأبسط موثوقية): عند تفعيل الوضع، الضغط على الآية يعرض تفسيرها
-// في tafsirBox بدل تشغيل الصوت، ويُوضَّح ذلك في الزر وفي الصندوق نفسه.
+// التفسير الميسّر (مجمع الملك فهد) من AlQuran Cloud — edition
 window.Tafsir = (function () {
   "use strict";
   var CACHE_PREFIX = "azkar_tafsir_";
   var active = false;
   var bound = false;
-  var inflight = {}; // رقم سورة -> Promise، لمنع جلب مكرر
+  var inflight = {};
   var lastSurah = null;
   var NOTE = "ملحوظة: المعروض هو «التفسير الميسّر» فقط؛ أسباب النزول غير مضمّنة " +
     "لعدم توفر مصدر موثوق بسيط لها حاليًا.";
@@ -37,7 +32,7 @@ window.Tafsir = (function () {
     try {
       var v = JSON.parse(localStorage.getItem(CACHE_PREFIX + n) || "null");
       if (isComplete(v, n)) return v;
-      if (v) localStorage.removeItem(CACHE_PREFIX + n); // ناقص لا يُعامل كمكتمل
+      if (v) localStorage.removeItem(CACHE_PREFIX + n);
     } catch (e) {}
     return null;
   }
@@ -54,7 +49,7 @@ window.Tafsir = (function () {
     }).catch(function (e) { delete bundledPromise[kind]; throw e; });
     return bundledPromise[kind];
   }
-  var mode = "tafsir"; // tafsir | translation
+  var mode = "tafsir";
   function fetchTafsir(n) {
     var key = mode + ":" + n;
     if (inflight[key]) return inflight[key];
@@ -87,7 +82,7 @@ window.Tafsir = (function () {
   function showAyah(surah, ayahNum) {
     renderBox((mode === "translation" ? "🌍 ترجمة المعاني (Sahih International) — سورة " : "📚 التفسير الميسّر — سورة ") + surahName(surah) + "، الآية " + ayahNum, "جارٍ الفتح من داخل التطبيق…");
     fetchTafsir(surah).then(function (data) {
-      if (!active || currentSurah() !== surah) return; // تغيّرت السورة أثناء الجلب
+      if (!active || currentSurah() !== surah) return;
       var item = null;
       for (var i = 0; i < data.length; i++) if (data[i].n === ayahNum) { item = data[i]; break; }
       if (!item) {
@@ -123,7 +118,7 @@ window.Tafsir = (function () {
       renderBox(mode === "translation" ? "🌍 وضع ترجمة المعاني مفعّل" : "📚 وضع التفسير مفعّل",
         mode === "translation" ? "اضغط على أي آية لعرض ترجمة معناها هنا بدل تشغيل الصوت. الترجمة كاملة داخل التطبيق وتعمل دون نت."
                                : "اضغط على أي آية لعرض تفسيرها هنا بدل تشغيل الصوت. التفسير كامل داخل التطبيق ويعمل دون نت.");
-      // تجهيز تفسير السورة الحالية في الخلفية لتكون أول ضغطة فورية
+
       if (lastSurah) fetchTafsir(lastSurah).catch(function () {});
     } else if (box) {
       box.hidden = true;
@@ -133,13 +128,13 @@ window.Tafsir = (function () {
 
   function onAyahsClick(e) {
     if (!active) return;
-    // الكلمة المخفية في وضع الحفظ لها الأولوية (يكشفها hifz.js)
+
     if (e.target.closest && e.target.closest(".hifz-hidden")) return;
     var span = e.target.closest ? e.target.closest("span.ayah[data-ayah]") : null;
     if (!span) return;
     var surah = currentSurah();
     if (!surah) return;
-    e.preventDefault(); e.stopPropagation(); // تفسير بدل تشغيل الصوت
+    e.preventDefault(); e.stopPropagation();
     showAyah(surah, parseInt(span.getAttribute("data-ayah"), 10));
   }
 
@@ -177,7 +172,7 @@ window.Tafsir = (function () {
       if (active && mode === "translation") setActive(false); else setActive(true, "translation");
     });
     var ayahs = $("ayahs");
-    if (ayahs) ayahs.addEventListener("click", onAyahsClick, true); // capture قبل معالج الآية الأصلي
+    if (ayahs) ayahs.addEventListener("click", onAyahsClick, true);
     observeSurahChange();
   }
 

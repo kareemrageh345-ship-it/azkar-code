@@ -1,15 +1,8 @@
-// أسماء الله الحسنى التسعة والتسعون: عرض وبحث وعدّاد لكل اسم وحفظ محلي.
-// ملف مستقل تمامًا: window.Names99.init("names99Host") يبني الواجهة داخل الحاوية.
-// مصدر القائمة بصدق: أصل العدد في الحديث المتفق عليه «إن لله تسعة وتسعين اسمًا...»،
-// وسرد الأسماء هنا هو السرد المشهور المروي عند الترمذي وابن ماجه، وفي ثبوت هذا
-// السرد مرفوعًا كلام عند أهل العلم؛ والمعاني مختصرة مشهورة للتقريب لا شرحًا وافيًا.
-// لا تسجيل مؤكد لكل اسم على حدة، ولا قراءة آلية أبدًا؛ زر الاستماع
-// يشغّل آية الأسماء (الأعراف 180) بتلاوة القارئ المختار من مصدرها الموثق.
+// أسماء الله الحسنى التسعة والتسعون
 (function (global) {
   "use strict";
   var KEY = "azkar_names99_counts";
 
-  // كل عنصر: [الاسم، معنى مختصر مشهور] — بالترتيب المشهور في رواية الترمذي.
   var NAMES = [
     ["الرحمن", "واسع الرحمة بخلقه جميعًا"],
     ["الرحيم", "المنعم برحمته على عباده المؤمنين"],
@@ -112,7 +105,6 @@
     ["الصبور", "الذي لا يعجّل العقوبة على العصاة"]
   ];
 
-  // تطبيع البحث: بلا تشكيل، وهمزات وألفات موحدة، مثل بقية البرنامج.
   function normalize(text) {
     return String(text || "")
       .replace(/[\u064B-\u065F\u0670]/g, "")
@@ -244,7 +236,7 @@
         var tapAnim = null;
         function tap() {
           counts[name] = (Number(counts[name]) || 0) + 1;
-          // الرقم أولًا، والحفظ مجمّع، والنبضة WAAPI بلا إعادة تخطيط قسرية.
+
           countEl.textContent = String(counts[name]);
           saveCountsSoon(counts);
           if (card.animate) {
@@ -260,7 +252,7 @@
         }
         card.addEventListener("click", tap);
         card.addEventListener("keydown", function (event) {
-          if (event.target !== card) return; // زر الإنقاص يفعّل نفسه فقط
+          if (event.target !== card) return;
           if (event.key === "Enter" || event.key === " ") { event.preventDefault(); tap(); }
         });
         frag.appendChild(card);

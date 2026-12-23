@@ -1,6 +1,4 @@
-// أصوات التطبيق الداخلية فقط: تُولَّد بـWebAudio داخل الجهاز،
-// بلا ملفات صوت وبلا خادم وبلا نت، فحجمها من حجم الكود نفسه.
-// هادئة ورزينة كالنسمة: نقرة حبة سبحة، رنة إتمام خفيفة، ونسمة تنقل زجاجية.
+// أصوات التطبيق الداخلية فقط
 window.AppSounds = (function () {
   "use strict";
   var KEY = "azkar_app_sounds_v1";
@@ -33,8 +31,7 @@ window.AppSounds = (function () {
   function allowed(name) {
     return settings.enabled && settings[categoryOf(name)] && settings.volume > 0;
   }
-  // لا صوت فوق تلاوة أو أذان أو أي تسجيل يعمل الآن.
-  // مجموعات حية مخزنة: لا بحث في الصفحة كلها مع كل عدّة مسبحة.
+
   var audioEls = null, videoEls = null;
   function sacredAudioPlaying() {
     try {
@@ -54,7 +51,7 @@ window.AppSounds = (function () {
     return false;
   }
   function ensureContext() {
-    if (!interacted) return null; // لا يبدأ قبل أول تفاعل من المستخدم
+    if (!interacted) return null;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     if (!ctx) {
@@ -63,7 +60,7 @@ window.AppSounds = (function () {
       master.connect(ctx.destination);
     }
     if (ctx.state === "suspended") ctx.resume().catch(function () {});
-    var gain = settings.volume * 0.32; // سقف هادئ دائمًا
+    var gain = settings.volume * 0.32;
     if (master.gain.value !== gain) master.gain.value = gain;
     return ctx;
   }
@@ -80,10 +77,10 @@ window.AppSounds = (function () {
     osc.connect(g); g.connect(master);
     osc.start(t); osc.stop(t + dur + 0.03);
   }
-  // مخزن نسمة واحد يعاد استعماله: لا تخصيص ولا ملء عينات مع كل عدّة.
+
   var breezeBuffer = null;
   function breeze(start, dur, gain, freq) {
-    // نسمة هواء: ضجيج قصير جدًا مرشح، لا ملف صوت.
+
     if (!breezeBuffer) {
       var len = Math.max(1, Math.floor(ctx.sampleRate * 0.3));
       breezeBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -105,26 +102,26 @@ window.AppSounds = (function () {
     src.start(t); src.stop(t + dur + 0.03);
   }
   function render(name) {
-    if (name === "tasbih") {          // حبة سبحة ونسمة خفيفة
+    if (name === "tasbih") {
       tone(1180, 0, 0.075, 0.16, "sine", 760);
       breeze(0, 0.07, 0.025, 2100);
-    } else if (name === "complete") { // رنة إتمام الهدف
+    } else if (name === "complete") {
       tone(880, 0, 0.34, 0.16); tone(1318.5, 0.09, 0.42, 0.13);
       tone(1760, 0.18, 0.5, 0.08); breeze(0, 0.28, 0.018, 1200);
-    } else if (name === "nav") {      // تنقل زجاجي بين الصفحات الثلاث
+    } else if (name === "nav") {
       tone(740, 0, 0.16, 0.09, "sine", 1046.5); breeze(0, 0.14, 0.02, 1600);
     } else if (name === "open") {
       tone(659.3, 0, 0.14, 0.075, "sine", 987.8);
     } else if (name === "back") {
       tone(987.8, 0, 0.14, 0.07, "sine", 659.3);
-    } else {                          // حفظ وتأكيد موقع وإتمام ذكر
+    } else {
       tone(784, 0, 0.22, 0.11); tone(1174.7, 0.08, 0.3, 0.09);
     }
   }
   function play(name) {
     if (!allowed(name) || sacredAudioPlaying()) return false;
     var now = Date.now();
-    // نقرات المسبحة المتقاربة جدًا تندمج في واحدة فلا تتراكم ولا تحجز العدّ
+
     var minGap = name === "tasbih" ? 40 : 45;
     if (lastPlayed[name] && now - lastPlayed[name] < minGap) return false;
     if (!ensureContext()) return false;
@@ -140,7 +137,6 @@ window.AppSounds = (function () {
     return settings;
   }
 
-  // ---------- واجهة التحكم: علامة المسبحة وقسم الإعدادات ----------
   function paintControls() {
     var mute = document.getElementById("tbSoundMuteBtn");
     if (mute) {
@@ -165,7 +161,7 @@ window.AppSounds = (function () {
       '<input id="' + id + '" type="checkbox" role="switch"></label>';
   }
   function buildControls() {
-    // علامة صغيرة جنب زر العد في المسبحة: كتم/تشغيل فوري.
+
     var counter = document.getElementById("tbBtn");
     if (counter && !document.getElementById("tbSoundMuteBtn")) {
       var mute = document.createElement("button");
@@ -178,7 +174,7 @@ window.AppSounds = (function () {
         if (settings.tasbih) play("tasbih");
       });
     }
-    // قسم «أصوات التطبيق» داخل الإعدادات.
+
     var settingsView = document.getElementById("view-settings");
     if (settingsView && !document.getElementById("appSoundsCard")) {
       var card = document.createElement("div");

@@ -1,16 +1,13 @@
-// تنقل الصفحات المستقلة: كل خيار يفتح صفحته الخاصة، والرجوع خطوة خطوة.
-// مثل تطبيقات الهاتف: زر رجوع واضح، سحب من حافة الشاشة، وزر رجوع الهاتف نفسه
-// يرجع داخل البرنامج بدل الخروج منه، حتى في التنقل المتداخل (مصحف ← سورة).
+// تنقل الصفحات المستقلة
 window.PageRouter = (function () {
   "use strict";
-  var stack = [];        // صفحات مفتوحة: {id, title, apply}
+  var stack = [];
   var bar = null, titleEl = null;
   var suppressPop = false;
 
   function current() { return stack[stack.length - 1] || null; }
   function depth() { return stack.length; }
 
-  // شريط الرجوع: يظهر في كل صفحة غير الرئيسية
   function buildBar() {
     bar = document.createElement("div");
     bar.className = "page-backbar";
@@ -50,11 +47,10 @@ window.PageRouter = (function () {
     paintBar();
   }
 
-  // فتح صفحة جديدة: تُحفظ في المكدس وفي تاريخ المتصفح ليعمل زر رجوع الهاتف.
   function navigate(id, title, apply) {
     var page = { id: id, title: title || "", apply: apply };
     if (current() && current().id === id) {
-      stack[stack.length - 1] = page; // لا تبقى apply قديمة تعود لاحقًا
+      stack[stack.length - 1] = page;
       applyPage(page, "forward"); return page;
     }
     stack.push(page);
@@ -63,8 +59,6 @@ window.PageRouter = (function () {
     return page;
   }
 
-  // صفحة متداخلة داخل صفحة (سورة داخل المصحف، مصدر داخل الأحاديث):
-  // apply يعيد عرضها، وonBack يعيد عرض الصفحة الأم عند الرجوع منها.
   function pushNested(id, title, apply, onBack) {
     var page = { id: id, title: title || "", apply: apply, onBack: onBack, nested: true };
     if (current() && current().id === id) return page;
@@ -74,16 +68,15 @@ window.PageRouter = (function () {
     return page;
   }
 
-  // رجوع خطوة واحدة: من زر الرجوع أو سحب الحافة، ويُزامن تاريخ المتصفح.
   function back() {
     if (stack.length <= 1) return false;
     suppressPop = true;
     try { history.back(); } catch (e) { suppressPop = false; stepBack(); }
-    // إن لم يصل popstate (بيئة عرض بلا تاريخ حقيقي) نرجع بأنفسنا بعد لحظة.
+
     setTimeout(function () { if (suppressPop) { suppressPop = false; stepBack(); } }, 350);
     return true;
   }
-  // الرئيسية قاعدة المكدس: تفريغ كل ما فوقها دفعة واحدة مع إغلاق المتداخل بترتيبه
+
   function goHome() {
     if (stack.length <= 1) return false;
     while (stack.length > 1) {
@@ -103,15 +96,13 @@ window.PageRouter = (function () {
     else paintBar();
   }
 
-  // زر رجوع الهاتف/المتصفح: يرجع خطوة داخل البرنامج بدل الخروج منه.
   window.addEventListener("popstate", function (e) {
     if (suppressPop) { suppressPop = false; stepBack(); return; }
     var d = e.state && e.state.depth;
-    if (typeof d === "number" && d >= stack.length) { paintBar(); return; } // Forward: لا نرجع خطوة
+    if (typeof d === "number" && d >= stack.length) { paintBar(); return; }
     if (stack.length > 1) stepBack();
   });
 
-  // سحب من حافة الشاشة للرجوع بانسيابية، مثل تطبيقات الهاتف.
   function initEdgeSwipe() {
     var startX = 0, startY = 0, dx = 0, dragging = false, fromEdge = false, edgeSide = 0;
     var main = document.querySelector("main");
@@ -119,7 +110,7 @@ window.PageRouter = (function () {
       if (stack.length <= 1) return;
       var w = window.innerWidth || 360;
       fromEdge = e.clientX <= 28 || e.clientX >= w - 28;
-      edgeSide = e.clientX <= 28 ? 1 : -1; // الرجوع سحب للداخل من الحافة
+      edgeSide = e.clientX <= 28 ? 1 : -1;
       if (!fromEdge) return;
       startX = e.clientX; startY = e.clientY; dx = 0; dragging = true;
       if (main) main.style.transition = "none";

@@ -1,6 +1,4 @@
-// ذكر اليوم + مشاركة نص/صورة: اختيار حتمي بتاريخ اليوم من أذكار قصيرة موثوقة بمصادرها،
-// مشاركة نص منسق لواتساب، وصورة PNG ‏1080×1080 (canvas) تُشارك كملف إن دُعم وإلا تُنزَّل.
-// تنطبق الصورة على ذكر اليوم (dailyImageBtn) وعلى الذكر الحالي (shareImageBtn من #zikrText/#zikrSource).
+// ذكر اليوم + مشاركة نص/صورة
 window.ShareZikr = (function () {
   "use strict";
   var bound = false;
@@ -38,7 +36,6 @@ window.ShareZikr = (function () {
 
   function $(id) { return document.getElementById(id); }
 
-  // اختيار حتمي: رقم اليوم (محليًا) منذ بداية العصر مقسومًا على عدد الأذكار
   function dailyIndex(date) {
     var d = date || new Date();
     var dayNum = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
@@ -49,7 +46,6 @@ window.ShareZikr = (function () {
     return { text: ADHKAR[i].text, source: ADHKAR[i].source, index: i };
   }
 
-  // لفّ نصي نقي: measure(text) -> العرض، حتى يُختبر في Node بدالة قياس بديلة
   function wrapText(text, maxWidth, measure) {
     var words = String(text || "").split(/\s+/).filter(function (w) { return w.length; });
     var lines = [], line = "";
@@ -70,7 +66,6 @@ window.ShareZikr = (function () {
     window.open("https://wa.me/?text=" + encodeURIComponent(formatText(item, heading)), "_blank", "noopener,noreferrer");
   }
 
-  // ---------- صورة canvas ‏1080×1080 ----------
   function drawImage(item, heading) {
     var S = 1080;
     var canvas = document.createElement("canvas");
@@ -82,7 +77,7 @@ window.ShareZikr = (function () {
     grad.addColorStop(1, "#0a4630");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, S, S);
-    // زخرفة هادئة: دوائر شفافة وإطار داخلي
+
     ctx.fillStyle = "rgba(255,255,255,0.06)";
     [[150, 140, 210], [950, 200, 260], [880, 960, 230], [120, 930, 180]].forEach(function (c) {
       ctx.beginPath(); ctx.arc(c[0], c[1], c[2], 0, Math.PI * 2); ctx.fill();
@@ -95,11 +90,10 @@ window.ShareZikr = (function () {
     ctx.fillStyle = "#ffe9b8";
     ctx.font = "700 52px 'Segoe UI', Tahoma, Arial, sans-serif";
     ctx.fillText("🌿 " + heading, S / 2, 190);
-    // خط فاصل مزخرف
+
     ctx.fillStyle = "rgba(255,233,184,0.8)";
     ctx.fillRect(S / 2 - 90, 225, 180, 4);
 
-    // نص الذكر: تصغير الخط تدريجيًا حتى يتسع في المنطقة الوسطى
     var maxWidth = S - 220, maxHeight = 520, size = 76, lines = [];
     while (size >= 24) {
       ctx.font = "700 " + size + "px 'Segoe UI', Tahoma, Arial, sans-serif";
@@ -107,7 +101,7 @@ window.ShareZikr = (function () {
       if (lines.length * size * 1.75 <= maxHeight) break;
       size -= 4;
     }
-    // أطول ذكر لا يفيض أبدًا: اختصار واضح بعلامة بدل تداخل مع المصدر
+
     var maxLines = Math.max(1, Math.floor(maxHeight / (size * 1.75)));
     if (lines.length > maxLines) {
       lines = lines.slice(0, maxLines);
@@ -146,7 +140,7 @@ window.ShareZikr = (function () {
       if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
         navigator.share({ files: [file], title: heading, text: formatText(item, heading) })
           .catch(function (err) {
-            if (err && err.name === "AbortError") return; // ألغى المستخدم بنفسه
+            if (err && err.name === "AbortError") return;
             download(blob);
           });
       } else {
@@ -200,7 +194,7 @@ window.ShareZikr = (function () {
     if (currentBtn) currentBtn.addEventListener("click", function () {
       shareImage(currentZikr(), "ذكرٌ من القلب");
     });
-    // تبديل ذكر اليوم تلقائيًا عند منتصف الليل والصفحة مفتوحة
+
     setInterval(function () {
       if (new Date().toDateString() !== shownDate) renderDaily();
     }, 60000);

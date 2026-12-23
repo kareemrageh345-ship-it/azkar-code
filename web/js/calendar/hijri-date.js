@@ -1,14 +1,11 @@
 // التاريخ الهجري + عدّاد رمضان + تنبيهات المواسم (العشر، عرفة، عاشوراء، العشر الأواخر)
-// - التاريخ اليومي من Intl بتقويم أم القرى، وعند تعذره من Aladhan gToH.
-// - عدّاد رمضان من Aladhan hToG (1 رمضان)، مع كاش محلي وتقدير تقريبي موضّح عند انقطاع النت.
-// - كل التواريخ الهجرية قد تختلف بيوم حسب رؤية الهلال في بلدك.
 window.Hijri = (function () {
   "use strict";
 
   var CACHE_KEY = "azkar_ramadan_cache";
   var MONTHS = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة",
     "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
-  var SYNODIC = 29.53059; // متوسط طول الشهر القمري بالأيام (للتقديرات التقريبية فقط)
+  var SYNODIC = 29.53059;
 
   var renderedDateKey = "";
 
@@ -22,8 +19,6 @@ window.Hijri = (function () {
     return n + " يومًا";
   }
 
-  // أجزاء التاريخ الهجري (أم القرى) عبر Intl، أو null إن لم يدعمه المتصفح
-  // منطقة مكان المواقيت الزمنية إن حُدد، فالتاريخ الهجري على يوم مكانك لا جهازك فقط
   function placeTz() {
     try {
       if (typeof window.PrayerTimezone === "function") return window.PrayerTimezone();
@@ -52,7 +47,6 @@ window.Hijri = (function () {
       .catch(function (e) { if (timer) clearTimeout(timer); throw e; });
   }
 
-  // بديل gToH عند تعذر Intl: يرجع {day, month, year} أو يرفض
   function hijriFromApi(date) {
     var dmy = pad(date.getDate()) + "-" + pad(date.getMonth() + 1) + "-" + date.getFullYear();
     return fetchJSON("https://api.aladhan.com/v1/gToH/" + dmy).then(function (j) {
@@ -75,11 +69,10 @@ window.Hijri = (function () {
     el.textContent = (weekday ? weekday + "، " : "") +
       h.day + " " + MONTHS[h.month - 1] + " " + h.year + " هـ" +
       (greg ? " — الموافق " + greg + " م" : "");
-    // نفس التاريخ أعلى بطاقة الصلاة المستطيلة في الرئيسية
+
     if (homeEl) homeEl.textContent = el.textContent;
   }
 
-  // فرق الأيام بين تاريخين ميلاديين (باليوم المحلي، بلا أثر للساعة/التوقيت الصيفي)
   function dayDiff(fromDate, toY, toM, toD) {
     var a = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
     var b = Date.UTC(toY, toM - 1, toD);
@@ -103,7 +96,7 @@ window.Hijri = (function () {
   }
 
   function ramadanTargetYear(h) {
-    // في رمضان نفسه نعرض رسالة الشهر، والعدّاد للسنة التالية عند الحاجة
+
     return h.month < 9 ? h.year : h.year + 1;
   }
 
@@ -125,7 +118,7 @@ window.Hijri = (function () {
           .toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }) + " م)";
       } catch (e) {}
     } else {
-      // تقدير بلا نت: أشهر قمرية متوسطة من اليوم حتى 1 رمضان
+
       var monthsDiff = (targetYear * 12 + 9) - (h.year * 12 + h.month);
       days = Math.max(0, Math.round(monthsDiff * SYNODIC - (h.day - 1)));
     }
@@ -164,7 +157,6 @@ window.Hijri = (function () {
       });
   }
 
-  // أيام تقريبية حتى حدث هجري (شهر/يوم) من اليوم، بمتوسط الشهر القمري
   function daysUntil(h, month, day) {
     var cur = (h.month - 1) * SYNODIC + h.day;
     var evt = (month - 1) * SYNODIC + day;
@@ -212,7 +204,6 @@ window.Hijri = (function () {
       });
     }
 
-    // تنبيهات الاقتراب (خلال 10 أيام تقريبًا) لما لم يدخل بعد
     if (!inDhulHijjahTen) {
       var dTen = daysUntil(h, 12, 1);
       if (dTen > 0 && dTen <= 10) {
@@ -276,7 +267,7 @@ window.Hijri = (function () {
 
   function renderAll() {
     var today = new Date();
-    // ضبط رؤية الهلال: الهجري يُحسب من تاريخ مزاح، والميلادي المعروض هو اليوم الحقيقي
+
     var hijriDay = window.HijriOffset ? window.HijriOffset.shiftedDate(today) : today;
     renderedDateKey = today.getFullYear() + "-" + pad(today.getMonth() + 1) + "-" + pad(today.getDate());
     var h = hijriParts(hijriDay);
@@ -286,7 +277,7 @@ window.Hijri = (function () {
       renderSeasons(h);
       return;
     }
-    // متصفح بلا تقويم إسلامي في Intl: بديل Aladhan
+
     var dateEl = $("hijriDate");
     if (dateEl) dateEl.textContent = "جارٍ جلب التاريخ الهجري…";
     hijriFromApi(hijriDay).then(function (apiH) {
@@ -304,9 +295,9 @@ window.Hijri = (function () {
 
   function init() {
     renderAll();
-    // مكان جديد/منطقة زمنية جديدة: التاريخ والمواسم يتظبطان على مكانك فورًا
+
     window.addEventListener("azkar:place-changed", renderAll);
-    // إعادة العرض عند تغيّر اليوم والصفحة مفتوحة (فحص كل نصف ساعة وعند الرجوع للواجهة)
+
     setInterval(function () {
       var now = new Date();
       var key = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());

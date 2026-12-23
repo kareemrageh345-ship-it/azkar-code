@@ -1,6 +1,4 @@
-/* شاشة بداية «رفيق المؤمن»: أول ما يُرسم عند الفتح، فوق كل شيء،
-   بينما تكتمل تهيئة التطبيق خلفها بلا حجز ولا تهنيجة.
-   تشبيه بسيط: ستارة هادئة تُرفع بعد ثلاث ثوانٍ على المشهد الجاهز. */
+/* شاشة بداية «رفيق المؤمن» */
 #splashPage{
   position:fixed;inset:0;z-index:3000;
   display:flex;align-items:center;justify-content:center;
@@ -11,12 +9,12 @@
   color:#f7ead0;text-align:center;
   opacity:1;visibility:visible;
   transition:opacity .24s ease,visibility 0s linear .24s;
-  /* شبكة أمان: حتى لو تعطل أي سكربت، تنسحب الشاشة وحدها بعد ثلاث ثوانٍ */
+
   animation:splashFailsafe .3s ease 3s forwards;
 }
 #splashPage.splash-leaving{opacity:0;visibility:hidden;pointer-events:none;animation:none}
 @keyframes splashFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
-/* بوابتا أول فتح تخفيان كل شيء إلا نفسيهما؛ شاشة البداية تسبقهما دائمًا */
+
 html.loc-required body>#splashPage,
 html.profile-required body>#splashPage{display:flex!important}
 .splash-inner{

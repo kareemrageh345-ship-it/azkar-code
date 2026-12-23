@@ -1,5 +1,4 @@
-// منطق المسبحة فقط: اختيار الذكر من التصنيفات أو البحث، العدّ، الهدف، والحفظ المحلي.
-// البيانات في tasbih-data.js، والصوت في audio.js؛ لا قراءة آلية هنا أبدًا.
+// منطق المسبحة فقط
 window.Tasbih = (function () {
   "use strict";
   var KEY = "azkar_tasbeeh";
@@ -14,12 +13,12 @@ window.Tasbih = (function () {
     var saved = {};
     try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
     if (!saved || typeof saved !== "object" || Array.isArray(saved)) saved = {};
-    // ترحيل الحالة القديمة التي كانت تحفظ النص والهدف والعد فقط.
+
     return {
       id: typeof saved.id === "string" ? saved.id : "subhanallah",
       text: typeof saved.text === "string" && saved.text ? saved.text : "سُبْحَانَ اللَّهِ",
       source: typeof saved.source === "string" ? saved.source : "",
-      audio: null, // الصوت من بيانات الذكر المعروف فقط، لا من قيمة مستوردة
+      audio: null,
       category: typeof saved.category === "string" ? saved.category : "all",
       target: saved.target === 0 ? 0 :
         Math.min(100000, Math.max(1, Math.floor(Number(saved.target)) || 100)),
@@ -30,8 +29,7 @@ window.Tasbih = (function () {
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   }
-  // الحفظ مجمّع ومؤجل: العدّ السريع لا يكتب التخزين مع كل عدّة،
-  // ويُفرَّغ فورًا عند إخفاء الصفحة أو إغلاقها فلا تضيع عدّة.
+
   var saveTimer = null;
   function saveSoon() {
     if (saveTimer) return;
@@ -65,8 +63,7 @@ window.Tasbih = (function () {
       .replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
       .trim();
   }
-  // نبضة قصيرة بـWAAPI: بلا إعادة تخطيط قسرية، وتُلغى السابقة فتلاحق
-  // أسرع ضغط متتالٍ، وحركة transform فقط.
+
   var pulseAnim = null;
   function pulse() {
     if (!el.tbBtn.animate) return;
@@ -78,7 +75,6 @@ window.Tasbih = (function () {
   }
   function targetLabel() { return state.target === 0 ? "∞" : state.target; }
 
-  // عرض العدّ فقط: رقمان وشريط، يحدث في نفس إطار اللمس مهما أسرع الضغط.
   function renderCount() {
     el.tbBtn.textContent = state.count + " / " + targetLabel();
     el.tbBar.style.transform = "scaleX(" + (state.target === 0
@@ -174,12 +170,12 @@ window.Tasbih = (function () {
     }
     state.count++;
     resetArmed = false;
-    renderCount(); // الرقم أولًا وفي نفس الإطار، قبل أي عمل آخر
+    renderCount();
     pulse();
     if (window.AppSounds) {
       window.AppSounds.play(state.target > 0 && state.count >= state.target ? "complete" : "tasbih");
     }
-    // اهتزاز خفيف لا يتراكم مع الضغط السريع
+
     var now = Date.now();
     if (navigator.vibrate && now - lastVibrate >= 45) {
       lastVibrate = now; navigator.vibrate(8);
@@ -207,7 +203,6 @@ window.Tasbih = (function () {
      "tbAudioBtn", "tbAudioSource", "tbText", "tbUseCustom", "tbTarget", "tbBtn", "tbBar", "tbReset"]
       .forEach(function (id) { el[id] = document.getElementById(id); });
 
-    // إن كان المحفوظ ذكرًا جاهزًا، حدّث نصه ومصدره من البيانات الحالية.
     var current = findItem(state.id);
     if (current) {
       state.text = current.item.text;
@@ -217,7 +212,7 @@ window.Tasbih = (function () {
 
     renderCategories(); renderList(); render();
     flushSave();
-    // بحث المسبحة مجمّع في إطار واحد مهما أسرعت الكتابة
+
     var searchRaf = 0;
     el.tbSearch.addEventListener("input", function () {
       if (searchRaf) return;
@@ -236,7 +231,7 @@ window.Tasbih = (function () {
     });
     el.tbTarget.addEventListener("change", function () {
       var value = Number(el.tbTarget.value);
-      state.target = value > 0 ? Math.floor(value) : 0; // فارغ/صفر = عدّ مفتوح
+      state.target = value > 0 ? Math.floor(value) : 0;
       state.count = 0; resetArmed = false; render();
     });
     el.tbUseCustom.addEventListener("click", function () {

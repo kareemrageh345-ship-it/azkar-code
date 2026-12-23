@@ -1,27 +1,20 @@
-// بدء من جديد كأول مرة بطلب كريم: «الغي تسجيلي خالص وهاتلي نسخه اول مره
-// استخدمها عشان برضوا موقعي محفوظ زي مهو».
-// لا يوجد حساب أو تسجيل أصلًا في البرنامج؛ كل البيانات محفوظة محليًا على
-// الجهاز، فهذا الزر يمسحها كلها ويعيد البرنامج لحالة أول فتح تمامًا.
-// تشبيه بسيط: «مسح السبورة» — نمسح ما كتبه البرنامج على هذا الجهاز فقط،
-// ولا نمس بيانات أي موقع آخر، ولا نلغي إذن موقع المتصفح نفسه.
+// بدء من جديد كأول مرة بطلب كريم
 (function (root) {
   "use strict";
 
-  var KEY_PREFIX = "azkar_";            // كل مفاتيح البرنامج تبدأ بهذا
-  var DB_PREFIX = "azkar-";             // قواعد IndexedDB الخاصة بالبرنامج
-  var KNOWN_DBS = ["azkar-offline-texts-v1"]; // نصوص المصحف المحمّلة
-  var CACHE_PREFIX = "azkar-";          // كاشات البرنامج في Cache API
-  var SHELL_PREFIX = "azkar-shell-";    // هيكل البرنامج: يبقى ليعاد التحميل دون اتصال
-  var CONFIRM_MS = 6000;                // مهلة الضغطة الثانية للتأكيد
+  var KEY_PREFIX = "azkar_";
+  var DB_PREFIX = "azkar-";
+  var KNOWN_DBS = ["azkar-offline-texts-v1"];
+  var CACHE_PREFIX = "azkar-";
+  var SHELL_PREFIX = "azkar-shell-";
+  var CONFIRM_MS = 6000;
 
   function $(id) { return document.getElementById(id); }
 
-  // مفتاح يخص البرنامج؟ كل مفاتيحه تبدأ بـ azkar_ فلا نمس غيرها أبدًا.
   function isProgramKey(key) {
     return typeof key === "string" && key.indexOf(KEY_PREFIX) === 0;
   }
 
-  // مسح مفاتيح البرنامج من مخزن واحد، وإعادة عدد ما مُسح.
   function clearStorage(storage) {
     var removed = 0;
     if (!storage) return removed;
@@ -30,14 +23,12 @@
       for (var i = 0; i < storage.length; i++) keys.push(storage.key(i));
     } catch (e) { return removed; }
     keys.forEach(function (key) {
-      if (!isProgramKey(key)) return; // بيانات مواقع أخرى لا تُمس
+      if (!isProgramKey(key)) return;
       try { storage.removeItem(key); removed++; } catch (e) {}
     });
     return removed;
   }
 
-  // حذف قاعدة IndexedDB واحدة: نفرّغ مخازنها أولًا ثم نحذفها،
-  // فإن حجب اتصال مفتوح الحذف اكتفينا بالتفريغ فلا تبقى نصوص محمّلة.
   function deleteDb(idb, name) {
     return new Promise(function (resolve) {
       var settled = false;
@@ -58,7 +49,7 @@
           var del;
           try { del = idb.deleteDatabase(name); } catch (e) { done(true); return; }
           del.onsuccess = function () { done(true); };
-          del.onerror = function () { done(true); }; // فرّغنا المخازن على الأقل
+          del.onerror = function () { done(true); };
           del.onblocked = function () { done(true); };
           setTimeout(function () { done(true); }, 1500);
         }
@@ -75,7 +66,6 @@
     });
   }
 
-  // مسح قواعد نصوص البرنامج المحمّلة، المعروفة وما يظهر في قائمة القواعد.
   function clearDatabases(idb) {
     if (!idb) return Promise.resolve(0);
     var names = KNOWN_DBS.slice();
@@ -96,8 +86,6 @@
     });
   }
 
-  // مسح كاشات البرنامج عدا هيكله، فتبقى إعادة التحميل ممكنة دون اتصال
-  // ولا تبقى أحاديث أو نصوص محمّلة. كاشات المواقع الأخرى لا تُمس.
   function clearCaches(cacheStorage) {
     if (!cacheStorage || typeof cacheStorage.keys !== "function") {
       return Promise.resolve(0);
@@ -115,8 +103,6 @@
     }).catch(function () { return 0; });
   }
 
-  // المسح الكامل: تخزين محلي وجلسة وقواعد نصوص وكاشات، بلا حساب يُلغى.
-  // env قابلة للحقن للاختبار؛ افتراضيًا بيئة المتصفح الحالية.
   function clearProgramData(env) {
     env = env || {};
     var local = "localStorage" in env ? env.localStorage : root.localStorage;
@@ -134,14 +120,13 @@
       return clearCaches(cachesApi);
     }).then(function (n) {
       summary.caches = n;
-      // جولة أخيرة: أي مفتاح كُتب أثناء المسح من مؤقتات البرنامج يُمسح أيضًا
+
       summary.localKeys += clearStorage(local);
       summary.sessionKeys += clearStorage(session);
       return summary;
     });
   }
 
-  // ---------- واجهة الزر: تأكيد بضغطة ثانية داخل الصفحة بلا confirm ----------
   var armed = false;
   var armTimer = null;
 
@@ -169,7 +154,7 @@
         "إن لم تؤكد خلال ثوانٍ يُلغى الطلب ولا يُمسح شيء.";
     }
     if (armTimer) clearTimeout(armTimer);
-    armTimer = setTimeout(disarm, CONFIRM_MS); // إلغاء تلقائي بلا تأكيد
+    armTimer = setTimeout(disarm, CONFIRM_MS);
   }
 
   function runReset() {
@@ -180,10 +165,10 @@
     if (btn) btn.disabled = true;
     if (cancel) cancel.hidden = true;
     if (status) status.textContent = "جارٍ مسح كل شيء محفوظ على هذا الجهاز…";
-    // علم يمنع حفظ حالة الصوت وغيرها أثناء إعادة التحميل فلا يعود شيء
+
     root.__azkarFactoryResetting = true;
     clearProgramData().then(function () {
-      // إعادة تحميل نظيفة من أول الصفحة: تظهر شاشة تحديد الموقع كأول فتح
+
       try {
         var url = root.location.pathname + root.location.search;
         root.location.replace(url);
@@ -205,9 +190,9 @@
     if (!btn || btn.__factoryResetBound) return;
     btn.__factoryResetBound = true;
     btn.addEventListener("click", function () {
-      if (!armed) { arm(); return; } // الضغطة الأولى تسليح فقط، لا مسح
+      if (!armed) { arm(); return; }
       armed = false;
-      runReset();                    // الضغطة الثانية تأكيد وتنفيذ
+      runReset();
     });
     var cancel = $("factoryResetCancelBtn");
     if (cancel) cancel.addEventListener("click", disarm);
@@ -221,7 +206,6 @@
     }
   }
 
-  // للاختبار وإعادة الاستخدام
   root.AzkarFactoryReset = {
     isProgramKey: isProgramKey,
     clearStorage: clearStorage,

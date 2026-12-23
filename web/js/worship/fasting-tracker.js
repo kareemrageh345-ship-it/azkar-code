@@ -1,8 +1,4 @@
-// متتبع الصيام: تسجيل أيام الصيام وأنواعها كما يختارها المستخدم،
-// مع أقرب أيام بيض (13 و14 و15 هجريًا) واثنين وخميس، وتنبيه مسائي قبل الأيام البيض.
-// بصدق: التصنيف (فرض/سنة/قضاء/نذر) اختيار المستخدم لنفسه، وليس فتوى من البرنامج.
-// التواريخ الهجرية حسابية بأم القرى وقد تختلف بيوم عن رؤية الهلال في بلدك.
-// التنبيه يعمل والصفحة مفتوحة، ويحترم «عدم الإزعاج وقت الصلاة» إن فُعّل.
+// متتبع الصيام
 (function (root) {
   "use strict";
 
@@ -27,7 +23,7 @@
   function normalize(raw) {
     var records = {};
     if (!raw || typeof raw !== "object") return records;
-    var cutoff = addDays(dateKey(new Date()), -1826); // خمس سنوات تكفي للمتابعة
+    var cutoff = addDays(dateKey(new Date()), -1826);
     Object.keys(raw).forEach(function (k) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || k < cutoff) return;
       var type = raw[k] && raw[k].type;
@@ -54,8 +50,7 @@
     });
     return { month: month, year: year, total: total, byType: byType };
   }
-  // أقرب أيام صيام سنة قادمة: نمسح 45 يومًا ميلاديًا ونحوّل كل يوم لهجري،
-  // فلا نخمن طول الشهر الهجري. اليوم نفسه يُعرض إن كان منها.
+
   function upcoming(fromISO, limit) {
     var out = [];
     for (var i = 0; i < 45 && out.length < (limit || 8); i++) {
@@ -72,7 +67,7 @@
     }
     return out;
   }
-  // لا اقتراح صيام سنة في رمضان (فرض) ولا العيدين ولا أيام التشريق
+
   function forbidden(h) {
     return !!h && (h.month === 9 ||
       (h.month === 10 && h.day === 1) ||
@@ -83,7 +78,6 @@
     return !!(h && h.day >= 13 && h.day <= 15 && !forbidden(h));
   }
 
-  // ---------- تنبيه الأيام البيض ----------
   function loadAlert() {
     try {
       var s = JSON.parse(root.localStorage.getItem(SETTINGS_KEY) || "null") || {};
@@ -127,7 +121,6 @@
     alertTick();
   }
 
-  // ---------- الواجهة ----------
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -170,7 +163,6 @@
         });
       host.appendChild(grid);
 
-      // تسجيل يوم
       var row = el("div", "plus-row");
       var dateInput = el("input");
       dateInput.type = "date"; dateInput.value = today; dateInput.max = today;
@@ -203,7 +195,6 @@
       row2.appendChild(todayBtn); row2.appendChild(addBtn);
       host.appendChild(row2);
 
-      // القادم
       host.appendChild(el("h3", null, "أقرب أيام صيام السنة"));
       var up = el("div", "fast-upcoming");
       var list = upcoming(today, 8);
@@ -215,7 +206,6 @@
       });
       host.appendChild(up);
 
-      // تنبيه الأيام البيض
       var alert = loadAlert();
       var aRow = el("label", "plus-row");
       var aCheck = el("input");
@@ -242,7 +232,6 @@
       aNote.setAttribute("data-no-i18n", "");
       host.appendChild(aNote);
 
-      // آخر المسجل
       host.appendChild(el("h3", null, "آخر أيام مسجلة"));
       var keys = Object.keys(records).sort().reverse().slice(0, 14);
       if (!keys.length) {

@@ -1,15 +1,11 @@
-// النسخ الاحتياطي المحلي: تصدير بيانات المستخدم من هذا المتصفح إلى ملف،
-// واستيرادها في متصفح أو جهاز آخر، بلا حساب وبلا إرسال لأي خادم.
-// تشبيه بسيط: صورة من دفترك تحملها معك؛ من يملك الملف يملك ما فيه، فاحفظه عندك.
-// تنبيه خصوصية صريح: الملف قد يضم مكان المواقيت المحفوظ وإعداداتك ومتابعاتك،
-// لذلك لا يُنشأ ولا يُستورد إلا بضغطة منك، وكاش النصوص الكبير مستثنى افتراضيًا.
+// النسخ الاحتياطي المحلي
 (function (root) {
   "use strict";
 
   var FORMAT = "azkar-backup";
   var VERSION = 1;
   var MAX_BYTES = 5 * 1024 * 1024;
-  // كاش نصوص يُعاد جلبه من مصادره، فلا حاجة لحمله في النسخة إلا بطلب صريح
+
   var CACHE_RE = /^azkar_(surah_|tafsir_|riyad_|qsearch_cache|hadith_cache|monthly_prayer|hijri_calendar|ramadan_imsakiya|ramadan_cache|prayer_cache)/;
 
   function isAzkarKey(key) {
@@ -37,8 +33,7 @@
       data: collect(storage, includeCache)
     };
   }
-  // التحقق قبل أي كتابة: صيغة صحيحة، مفاتيح البرنامج فقط، قيم نصية، وحجم معقول.
-  // مفاتيح مثل __proto__ مرفوضة حتى لا تلوث كائنات جافاسكريبت.
+
   function validateBackup(obj) {
     if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { ok: false, error: "الملف ليس نسخة احتياطية صالحة." };
     if (obj.format !== FORMAT) return { ok: false, error: "هذا الملف ليس من هذا البرنامج." };
@@ -53,7 +48,7 @@
     for (var i = 0; i < keys.length; i++) {
       var key = keys[i];
       if (!isAzkarKey(key) || key === "__proto__" || key === "constructor") {
-        // لا نعرض اسم المفتاح الغريب للمستخدم؛ يكفي أن النسخة مرفوضة كلها
+
         return { ok: false, error: "في النسخة بيانات غريبة عن البرنامج، فرفضناها كلها." };
       }
       if (typeof obj.data[key] !== "string" || obj.data[key].length > 2 * 1024 * 1024) {
@@ -65,12 +60,11 @@
     return { ok: true, keys: keys, bytes: total,
       exportedAt: typeof obj.exportedAt === "string" ? obj.exportedAt : "" };
   }
-  // الاستيراد: «دمج» يكتب مفاتيح النسخة فوق الحالية ويبقي الباقي،
-  // و«استبدال» يمسح مفاتيح البرنامج الحالية أولًا. يرجع عدد ما كُتب.
+
   function applyBackup(storage, obj, mode) {
     var check = validateBackup(obj);
     if (!check.ok) return check;
-    // لقطة قبل أي مسح/كتابة: فشل في المنتصف (امتلاء تخزين) يعيد القديم كما كان
+
     var snapshot = {};
     for (var i = 0; i < storage.length; i++) {
       var k0 = storage.key(i);
@@ -98,7 +92,6 @@
     }
   }
 
-  // ---------- الواجهة ----------
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -177,7 +170,7 @@
       importBtn.textContent = "⬆️ استيراد النسخة المختارة";
       var file = fileInput.files && fileInput.files[0];
       if (!file) return;
-      // فحص النوع والحجم قبل قراءة أي بايت من الملف
+
       var fileCheck = root.AzkarSecurity
         ? root.AzkarSecurity.checkImportFile(file, { maxBytes: MAX_BYTES, extensions: [".json"] })
         : (file.size > MAX_BYTES

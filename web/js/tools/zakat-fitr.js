@@ -1,17 +1,10 @@
-// زكاة الفطر وفدية الصيام: حسابان نقيان قابلان للاختبار في
-// window.ZakatFitr._test، وواجهة مستقلة window.ZakatFitr.init("zakatFitrBox").
-// الأصل في زكاة الفطر صاع من طعام عن كل شخص (نحو 2.5 كجم افتراضيًا وقابل
-// للتعديل)، والقيمة النقدية خيار بسعر الكجم الذي يدخله المستخدم بنفسه.
-// هذه أداة إرشادية للحساب فقط وليست فتوى؛ المقادير والقيم تختلف باختلاف
-// البلد والمذهب، فاسأل أهل العلم أو جهة بلدك. تُحفظ المدخلات على الجهاز فقط.
+// زكاة الفطر وفدية الصيام
 (function (root) {
   "use strict";
 
   var KEY = "azkar_zakat_fitr_v1";
-  var DEFAULT_SA_KG = 2.5; // مقدار الصاع التقريبي بالكيلو، قابل للتعديل
+  var DEFAULT_SA_KG = 2.5;
 
-  // رقم آمن: الفارغ وغير الرقمي يُعامل صفرًا، والسالب صفر مع تحذير،
-  // وبسقف معقول حتى لا تخرج نتائج لا نهائية من إدخال عبثي.
   function num(value, warnings, field, max) {
     if (value === "" || value == null) return 0;
     var n = Number(value);
@@ -19,15 +12,11 @@
     if (n < 0) { if (warnings) warnings.push("negative:" + field); return 0; }
     return Math.min(n, max);
   }
-  // عدد صحيح آمن للأشخاص والأيام: الكسري يُقتطع لجزئه الصحيح.
+
   function count(value, warnings, field) {
     return Math.floor(num(value, warnings, field, 100000));
   }
 
-  // زكاة الفطر: أشخاص × كجم الصاع للشخص = مجموع الكجم،
-  // وإن أُدخل سعر الكجم حُسبت القيمة النقدية أيضًا (وإلا فهي null).
-  // input: { people, kgPerPerson, pricePerKg }
-  // kgPerPerson الفارغ أو غير الرقمي يرجع للافتراضي 2.5، والسالب صفر بتحذير.
   function calculateFitr(input) {
     input = input || {};
     var warnings = [];
@@ -52,9 +41,6 @@
     };
   }
 
-  // فدية الصيام: أيام × إطعام مسكين، بقيمة نقدية يدخلها المستخدم
-  // أو بكجم لليوم أو بهما معًا؛ ما لم يُدخل منهما يرجع مجموعه null.
-  // input: { days, valuePerDay, kgPerDay }
   function calculateFidyah(input) {
     input = input || {};
     var warnings = [];
@@ -75,7 +61,6 @@
     };
   }
 
-  // ---------- الواجهة ----------
   function el(tag, cls, text) {
     var node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -103,7 +88,6 @@
 
     host.appendChild(el("h2", null, "زكاة الفطر وفدية الصيام"));
 
-    // حقل رقمي واحد مسؤول عن نفسه: عنوان وقيمة محفوظة وخطوة مناسبة.
     var fields = {};
     function addField(id, label, step, fallback) {
       var row = el("label", "plus-row");
@@ -121,7 +105,7 @@
       fields[id] = input;
       return input;
     }
-    // بطاقة نتيجة واحدة: قيمة كبيرة ووصف صغير تحتها.
+
     function addStat(grid, label) {
       var box = el("div", "plus-stat");
       var value = el("b", null, "—");
@@ -131,7 +115,6 @@
       return value;
     }
 
-    // ----- زكاة الفطر -----
     host.appendChild(el("h3", null, "زكاة الفطر"));
     addField("people", "عدد الأشخاص", "1");
     addField("kgPerPerson", "مقدار الصاع للشخص (كجم)", "any", String(DEFAULT_SA_KG));
@@ -148,7 +131,6 @@
     fitrNote.setAttribute("data-no-i18n", "");
     host.appendChild(fitrNote);
 
-    // ----- فدية الصيام -----
     host.appendChild(el("h3", null, "فدية الصيام"));
     addField("fidyahDays", "عدد الأيام", "1");
     addField("fidyahValuePerDay", "قيمة إطعام مسكين لليوم بعملتك (اختياري)", "any");
@@ -200,7 +182,6 @@
       status.textContent = hasNegative
         ? "تنبيه: أدخلت قيمة سالبة، فعوملت كصفر. راجع الأرقام." : "";
 
-      // حفظ المدخلات كما هي على الجهاز فقط، لتجدها عند عودتك.
       try {
         root.localStorage.setItem(KEY, JSON.stringify({
           people: fields.people.value,

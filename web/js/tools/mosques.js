@@ -1,25 +1,17 @@
-// أقرب مسجد إليك من بيانات OpenStreetMap عبر Overpass API (بلا مفتاح).
-// الخصوصية: لا نطلب موقعك ولا نرسل أي إحداثيات إلا بعد أن تضغط زر البحث بنفسك،
-// ولا نحفظ موقعك على الجهاز إطلاقًا (يبقى في ذاكرة الصفحة فقط ما دامت مفتوحة).
-// الاستعمال: Mosques.init("معرّف الحاوية")
+// أقرب مسجد إليك من بيانات OpenStreetMap عبر Overpass API (بلا مفتاح)
 window.Mosques = (function () {
   "use strict";
 
-  // مرايا Overpass العامة: نجربها بالترتيب، فأي منها قد تزدحم أو ترد بخطأ أحيانًا
-  // (اختُبرت حقيقيًا: الرئيسية ردت 502 وقت الازدحام، ومرآة mail.ru ردت بنتائج صحيحة).
   var ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass.private.coffee/api/interpreter"
   ];
-  var RADII = [500, 1000, 2000, 3000, 5000]; // بالمتر
+  var RADII = [500, 1000, 2000, 3000, 5000];
   var DEFAULT_RADIUS = 2000;
   var MAX_SHOW = 20;
   var TIMEOUT_MS = 25000;
 
-  // ---------- دوال نقية (قابلة للاختبار في Node) ----------
-
-  // المسافة بالمتر بين نقطتين (صيغة هافرساين)
   function haversine(lat1, lon1, lat2, lon2) {
     var R = 6371000;
     var p = Math.PI / 180;
@@ -29,7 +21,6 @@ window.Mosques = (function () {
     return 2 * R * Math.asin(Math.sqrt(a));
   }
 
-  // اتجاه المسجد من موقعك بالدرجات (0 = شمال، 90 = شرق)
   function bearing(lat1, lon1, lat2, lon2) {
     var p = Math.PI / 180;
     var y = Math.sin((lon2 - lon1) * p) * Math.cos(lat2 * p);
@@ -48,7 +39,6 @@ window.Mosques = (function () {
     return "على بعد " + (meters / 1000).toFixed(1).replace(".", "٫") + " كم تقريبًا";
   }
 
-  // استعلام Overpass: أماكن عبادة المسلمين + مبانٍ موسومة مساجد (قد ينقصها وسم العبادة)
   function buildQuery(lat, lon, radius) {
     var around = "(around:" + radius + "," + lat + "," + lon + ")";
     return "[out:json][timeout:25];(" +
@@ -57,7 +47,6 @@ window.Mosques = (function () {
       ");out center tags 200;";
   }
 
-  // تحويل عناصر Overpass إلى قائمة مرتبة بالأقرب، بلا تكرار
   function parseElements(elements, lat, lon) {
     var seen = {};
     var list = [];
@@ -91,7 +80,6 @@ window.Mosques = (function () {
     return list;
   }
 
-  // ---------- أدوات واجهة صغيرة ----------
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -99,7 +87,6 @@ window.Mosques = (function () {
     return node;
   }
 
-  // طلب واحد لمرآة واحدة مع مهلة زمنية
   function fetchFrom(endpoint, query) {
     var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
     var timer = controller ? setTimeout(function () { controller.abort(); }, TIMEOUT_MS) : null;
@@ -109,8 +96,8 @@ window.Mosques = (function () {
       body: "data=" + encodeURIComponent(query),
       signal: controller ? controller.signal : undefined
     }).then(function (r) {
-      if (!r.ok) throw new Error("HTTP " + r.status); // ازدحام/خطأ: نجرب المرآة التالية
-      return r.json(); // رد غير JSON (صفحة خطأ) سيرمي هنا أيضًا
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
     }).then(function (j) {
       if (timer) clearTimeout(timer);
       if (!j || !Array.isArray(j.elements)) throw new Error("bad response");
@@ -121,7 +108,6 @@ window.Mosques = (function () {
     });
   }
 
-  // تجربة المرايا بالترتيب حتى تنجح واحدة
   function fetchMosques(lat, lon, radius) {
     var query = buildQuery(lat, lon, radius);
     var attempt = function (i) {
@@ -131,14 +117,13 @@ window.Mosques = (function () {
     return attempt(0);
   }
 
-  // ---------- الوحدة ----------
   function init(containerId) {
     var container = document.getElementById(containerId);
     if (!container) return;
     container.textContent = "";
     container.classList.add("feat-c");
 
-    var myLat = null, myLon = null; // في الذاكرة فقط، لا تُحفظ على الجهاز
+    var myLat = null, myLon = null;
 
     container.appendChild(el("h3", "fc-title", "🕌 أقرب مسجد إليك"));
     container.appendChild(el("p", "fc-hint",
@@ -268,12 +253,11 @@ window.Mosques = (function () {
       );
     });
 
-    // تغيير النطاق بعد معرفة الموقع يعيد البحث فورًا (بفعل صريح منك)، وقبلها لا يرسل شيئًا
     radiusSelect.addEventListener("change", function () {
       if (myLat != null && myLon != null) runSearch();
     });
 
-    return { _searchAt: function (lat, lon, radius) { // للاختبار اليدوي فقط
+    return { _searchAt: function (lat, lon, radius) {
       myLat = lat; myLon = lon;
       if (radius) radiusSelect.value = String(radius);
       runSearch();
@@ -282,7 +266,7 @@ window.Mosques = (function () {
 
   return {
     init: init,
-    // للاختبار في Node فقط
+
     _haversine: haversine,
     _bearing: bearing,
     _compassName: compassName,

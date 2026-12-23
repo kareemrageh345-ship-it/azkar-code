@@ -1,15 +1,10 @@
-// متتبع قضاء الصلوات والصيام: عدّادات بسيطة يديرها المستخدم بنفسه،
-// لكل صلاة من الصلوات الخمس عدّاد فائتة، وعدّاد لأيام صيام القضاء.
-// بصدق: هذه أداة عدّ وتنظيم فقط، وليست فتوى في وجوب القضاء أو ترتيبه
-// أو كيفيته؛ من عنده سؤال عن حالته يرجع لأهل العلم.
-// تُحفظ الأعداد على الجهاز فقط في localStorage ولا تُرسل لأي مكان.
+// متتبع قضاء الصلوات والصيام
 (function (root) {
   "use strict";
 
   var KEY = "azkar_qada_v1";
-  var MAX = 100000; // سقف صارم يمنع أرقامًا عبثية أو كسر التخزين
+  var MAX = 100000;
 
-  // الصلوات الخمس بترتيب اليوم، ولكل واحدة مفتاح ثابت في التخزين.
   var PRAYERS = [
     { id: "fajr", label: "الفجر" },
     { id: "dhuhr", label: "الظهر" },
@@ -18,15 +13,12 @@
     { id: "isha", label: "العشاء" }
   ];
 
-  // تطبيع صارم لعدد واحد: صحيح بين صفر وMAX، وما عداه يرجع صفرًا.
-  // الفارغ وغير الرقمي والسالب صفر، والكسري يُقتطع لجزئه الصحيح.
   function cleanCount(value) {
     var n = Number(value);
     if (!isFinite(n) || n <= 0) return 0;
     return Math.min(MAX, Math.floor(n));
   }
 
-  // تطبيع الحالة كاملة: مفاتيح معروفة فقط، فلا تتسلل بيانات غريبة للتخزين.
   function normalize(raw) {
     var state = { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, fastingDays: 0 };
     if (!raw || typeof raw !== "object") return state;
@@ -37,7 +29,6 @@
     return state;
   }
 
-  // مجموع الصلوات الفائتة الخمس فقط، بلا أيام الصيام فهي وحدة مختلفة.
   function totalPrayers(state) {
     var clean = normalize(state);
     var total = 0;
@@ -54,7 +45,6 @@
     catch (e) {}
   }
 
-  // ---------- الواجهة ----------
   function el(tag, cls, text) {
     var node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -78,7 +68,6 @@
     intro.setAttribute("data-no-i18n", "");
     host.appendChild(intro);
 
-    // ملخص سريع أعلى العدّادات: مجموع الصلوات وأيام الصيام.
     var grid = el("div", "plus-grid");
     var prayersStat = el("div", "plus-stat");
     var prayersValue = el("b", null, "0");
@@ -92,15 +81,12 @@
     grid.appendChild(fastingStat);
     host.appendChild(grid);
 
-    // سطر تشجيع قصير يظهر بعد كل قضاء، بلا مبالغة.
     var status = el("p", "plus-status");
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
     host.appendChild(status);
 
-    // كل صف عدّاد مسؤول عن نفسه: اسم، +1 لتصحيح/إضافة، إدخال مباشر،
-    // −1 لتصحيح العد، وزر قضاء ينقص واحدة عند أدائها فعلًا.
-    var rows = {}; // id -> { input, plusBtn, minusBtn, doneBtn }
+    var rows = {};
     function addRow(id, label, doneLabel) {
       var row = el("div", "plus-row");
       row.appendChild(el("span", null, label));
@@ -152,8 +138,7 @@
         save(state);
         update();
       });
-      // أثناء الكتابة نحدّث المجموع والحفظ دون لمس قيمة الحقل نفسه،
-      // حتى لا يقفز المؤشر؛ والتطبيع الظاهر يتم عند مغادرة الحقل.
+
       input.addEventListener("input", function () {
         state[id] = cleanCount(input.value);
         save(state);
@@ -162,7 +147,6 @@
       input.addEventListener("change", function () { update(); });
     }
 
-    // مزامنة الواجهة مع الحالة: الحقول والأزرار والمجموع.
     function update(exceptInput) {
       Object.keys(rows).forEach(function (id) {
         var row = rows[id];

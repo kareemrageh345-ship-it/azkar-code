@@ -1,18 +1,14 @@
-// صفحة التسجيل الأولية بنفس فكرة Tkinter: Label وEntry وButton وBack وMessage Box.
-// تشبيه بسيط: بطاقة تعريف في جيبك، مكتوبة JSON ومحفوظة على جهازك فقط،
-// بلا حساب خادم وبلا كلمة مرور وبلا بريد. شبكة الأمان try/catch وفرع
-// النجاح else: أي خطأ يظهر رسالة عربية بسيطة ولا يُسقط البرنامج أبدًا.
+// صفحة التسجيل الأولية بنفس فكرة Tkinter
 (function () {
   "use strict";
-  var KEY = "azkar_profile_v1"; // يبدأ بـazkar_ فيمسحه «بدء من جديد كأول مرة»
+  var KEY = "azkar_profile_v1";
   var PLACE_KEY = "azkar_prayer_place";
   var MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-  var profile = null;      // الملف المحفوظ أو null
-  var draftPhoto = "";     // صورة قيد التعديل قبل الحفظ
-  var editing = false;     // true عند تعديل ملف موجود
+  var profile = null;
+  var draftPhoto = "";
+  var editing = false;
   function $(id) { return document.getElementById(id); }
 
-  // قراءة مكان المستخدم الحالي من حفظ المواقيت، بلا اختراع مكان
   function currentPlaceLabel() {
     try {
       var p = JSON.parse(localStorage.getItem(PLACE_KEY) || "null");
@@ -25,7 +21,6 @@
     } catch (e) { return ""; }
   }
 
-  // التحقق من اسم واحد: يرمي خطأً يحمل الخانة والرسالة ليمسكه catch
   function cleanName(value, field, label) {
     var name = String(value == null ? "" : value).replace(/\s+/g, " ").trim();
     if (!name) throw { field: field, message: "محتاجين ندخل " + label };
@@ -35,7 +30,6 @@
     return name;
   }
 
-  // قراءة JSON المحفوظ بشبكة أمان: التالف لا يُسقط البرنامج
   function loadProfile() {
     try {
       var raw = localStorage.getItem(KEY);
@@ -51,11 +45,10 @@
         updatedAt: (data && data.updatedAt) || null
       };
     } catch (e) {
-      return null; // else ضمنيًا: نبدأ من صفحة التسجيل كأول مرة
+      return null;
     }
   }
 
-  // Message Box مصممة داخل البرنامج، ليست alert المتصفح
   var msgCallback = null;
   function messageBox(text, options) {
     options = options || {};
@@ -97,7 +90,6 @@
     }
   }
 
-  // تحديث الهيدر فورًا: دائرة الصورة والاسم الأول فقط، بلا موقع في الشريحة
   function renderHeader() {
     var chip = $("profileChip");
     if (!chip) return;
@@ -125,7 +117,7 @@
     $("profileTitle").textContent = editing ? "تعديل بياناتي" : "أهلًا بيك 🌿";
     $("profileDeleteBtn").hidden = !editing;
     renderDraft();
-    // صفحة كاملة وحدها: الرئيسية مخفية تمامًا حتى يكتمل التسجيل/التعديل
+
     document.documentElement.classList.add("profile-required");
     $("profilePage").hidden = false;
     window.scrollTo(0, 0);
@@ -136,7 +128,6 @@
     document.documentElement.classList.remove("profile-required");
   }
 
-  // الحفظ بشبكة الأمان: try للتحقق والحفظ، catch للرسالة، else للنجاح
   function saveProfile() {
     var saved = null, failure = null;
     try {
@@ -153,14 +144,14 @@
       failure = e;
     }
     if (failure) {
-      // catch: رسالة حمراء تحت الخانة وMessage Box وتركيز عليها
+
       var input = failure.field ? setFieldError(failure.field, failure.message) : null;
       messageBox(failure.message || "حصلت مشكلة في الحفظ، جرب تاني", {
         danger: true,
         onOk: function () { if (input) try { input.focus(); } catch (e) {} }
       });
     } else {
-      // else: النجاح فقط يغلق التسجيل ويفتح الرئيسية/شاشة الموقع
+
       profile = saved;
       clearErrors();
       renderHeader();
@@ -169,7 +160,6 @@
     }
   }
 
-  // اختيار صورة: نوع وحجم وتصغير قبل الحفظ حتى لا تملأ التخزين
   function onPhotoChosen(file) {
     try {
       if (!file) return;
@@ -208,7 +198,7 @@
         try { localStorage.removeItem(KEY); } catch (e) {}
         profile = null; draftPhoto = "";
         renderHeader();
-        openPage(false); // يعود للتسجيل كأول مرة
+        openPage(false);
       }
     });
   }
@@ -219,7 +209,7 @@
     profile = loadProfile();
     renderHeader();
     $("profileSaveBtn").addEventListener("click", saveProfile);
-    // Back: يرجع بلا حفظ؛ وفي أول تسجيل لا يحجب البرنامج للأبد
+
     $("profileBackBtn").addEventListener("click", function () {
       clearErrors();
       if (editing || profile) { closePage(); }
@@ -242,19 +232,19 @@
       });
       $(id).addEventListener("keydown", function (ev) { if (ev.key === "Enter") saveProfile(); });
     });
-    // حفظ المكان الجديد في الملف عند تغيره (لا يُعرض في شريحة الهيدر)
+
     window.addEventListener("azkar:place-changed", function () {
       renderHeader(); renderDraft();
       if (profile) { profile.place = currentPlaceLabel();
         try { localStorage.setItem(KEY, JSON.stringify(profile)); } catch (e) {} }
     });
-    // الترتيب: الموقع أولًا ثم التسجيل ثم الرئيسية
+
     if (!profile && !document.documentElement.classList.contains("loc-required")) openPage(false);
     window.addEventListener("azkar:loc-gate-done", function () {
       if (!profile) openPage(false);
     });
   }
-  // زائر أجل التسجيل: دائرة فوق تفتح التسجيل متى شاء
+
   function showGuestChip() {
     var chip = $("profileChip");
     if (!chip) return;
@@ -264,6 +254,6 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
-  // للاختبار فقط: كشف الدوال النقية
+
   window.__azkarProfile = { cleanName: cleanName, loadProfile: loadProfile, KEY: KEY };
 })();

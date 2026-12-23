@@ -1,7 +1,4 @@
-// ضبط رؤية الهلال: إزاحة التاريخ الهجري المعروض من -2 إلى +2 يوم
-// لمطابقة الرؤية الشرعية المعلنة في بلد المستخدم إن خالفت الحساب.
-// تشبيه بسيط: عدسة التقويم — لا تغيّر الحساب الفلكي، بل تقدّم العرض أو تؤخّره.
-// تُطبق على التاريخ الهجري اليومي والتقويم الهجري وعدّاد رمضان والمواسم.
+// ضبط رؤية الهلال
 (function (root) {
   "use strict";
   var KEY = "azkar_hijri_offset";
@@ -18,13 +15,13 @@
     try { root.localStorage.setItem(KEY, String(n)); } catch (e) {}
     return n;
   }
-  // التاريخ الميلادي الذي نحسب هجريّه: الإزاحة الموجبة تقدّم الهجري يومًا.
+
   function shiftedDate(date) {
     var d = new Date(date.getTime());
     d.setDate(d.getDate() + get());
     return d;
   }
-  // بداية الشهر الهجري ميلاديًا تنعكس: هجري متقدّم يعني بداية أبكر بيوم.
+
   function shiftISO(iso, days) {
     var p = iso.split("-").map(Number);
     var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + days));

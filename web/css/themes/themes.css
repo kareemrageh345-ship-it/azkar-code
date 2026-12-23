@@ -1,8 +1,4 @@
-/* الثيمات الخمسة: ملف مستقل مسؤول عن ألوان البرنامج فقط.
-   كل ثيم يغيّر متغيرات CSS نفسها، فتتأثر كل الأقسام فورًا بلا إعادة بناء.
-   --on-accent: لون النص فوق accent (أزرار مفعّلة/صلاة تالية)؛ الأبيض وحده كان
-   دون 3:1 في أغلب الثيمات، فصار غامقًا ملوّنًا بهوية الثيم وتباينه ≥4.5:1.
-   --accent-deep: الطرف الأغمق لتدرّج زر العداد، وتباينه مع --on-accent ≥4.5:1 أيضًا. */
+/* الثيمات الخمسة */
 body{--bg-grad:linear-gradient(180deg,var(--accent-soft),var(--bg) 220px);
   --glass-bg:linear-gradient(160deg,rgba(255,255,255,.72),rgba(255,255,255,.38));
   --glass-border:rgba(255,255,255,.55);--glass-shadow:0 18px 42px rgba(28,60,38,.14),inset 0 1px 0 rgba(255,255,255,.8);
@@ -11,7 +7,6 @@ body.dark{--glass-bg:linear-gradient(160deg,rgba(38,54,43,.78),rgba(24,34,28,.55
   --glass-border:rgba(255,255,255,.14);--glass-shadow:0 18px 42px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);
   --surface-soft:rgba(255,255,255,.06)}
 
-/* 1) الزجاجية الخضراء */
 body[data-theme="glass-green"]{--bg:#0b2e2a;--card:#14463d;--text:#f2fff9;--muted:#b9ddd0;
   --accent:#2dd4a8;--accent-soft:#144f43;--on-accent:#04231b;--accent-deep:#25b892;--border:rgba(255,255,255,.28);
   --bg-grad:linear-gradient(160deg,#0d6a5e,#134e4a 55%,#0b2e2a);
@@ -21,7 +16,6 @@ body[data-theme="glass-green"]{--bg:#0b2e2a;--card:#14463d;--text:#f2fff9;--mute
 body.dark[data-theme="glass-green"]{--bg:#06201c;--card:#0d332c;--accent-soft:#11453b;
   --bg-grad:linear-gradient(160deg,#0a4f47,#0b352f 55%,#041713)}
 
-/* 2) الرملية الذهبية */
 body[data-theme="sand-gold"]{--bg:#f7ead0;--card:#fffaf0;--text:#4a3419;--muted:#755c38;
   --accent:#855a16;--accent-soft:#f3e2c2;--on-accent:#ffffff;--accent-deep:#7d5514;--border:#e5cf9f;
   --bg-grad:linear-gradient(170deg,#faf3e3,#f3e2c2);
@@ -34,7 +28,6 @@ body.dark[data-theme="sand-gold"]{--bg:#241a0d;--card:#332511;--text:#f7ead0;--m
   --glass-bg:linear-gradient(160deg,rgba(69,49,23,.85),rgba(36,26,13,.7));--glass-border:#6b5226;
   --surface-soft:rgba(255,250,240,.08)}
 
-/* 3) ليلة رمضان */
 body[data-theme="ramadan-night"]{--bg:#0b1026;--card:#171f42;--text:#eef1ff;--muted:#aeb9e8;
   --accent:#f59e0b;--accent-soft:#232c5c;--on-accent:#2a1802;--accent-deep:#d98a08;--border:rgba(255,255,255,.18);
   --bg-grad:linear-gradient(170deg,#0b1026,#1b2450);
@@ -45,7 +38,6 @@ body[data-theme="ramadan-night"]{--bg:#0b1026;--card:#171f42;--text:#eef1ff;--mu
 body.dark[data-theme="ramadan-night"]{--bg:#05081a;--card:#101736;--accent-soft:#1a2250;
   --bg-grad:linear-gradient(170deg,#05081a,#121a40)}
 
-/* 4) النعناعية النظيفة */
 body[data-theme="mint-clean"]{--bg:#d9f5e6;--card:#ffffff;--text:#064e3b;--muted:#3f6f5f;
   --accent:#065f46;--accent-soft:#d1fae5;--on-accent:#ffffff;--accent-deep:#054e3a;--border:#b7e6cf;
   --bg-grad:linear-gradient(170deg,#ecfdf5,#d1fae5);
@@ -58,7 +50,6 @@ body.dark[data-theme="mint-clean"]{--bg:#06231a;--card:#0c3527;--text:#e6fff3;--
   --glass-bg:linear-gradient(160deg,rgba(17,71,52,.85),rgba(6,35,26,.7));--glass-border:#1d5c43;
   --surface-soft:rgba(255,255,255,.07)}
 
-/* 5) أزرق آبل السماوي: سماوي فاتح نظيف وأبيض مزرق ولمسات زرقاء هادئة */
 body[data-theme="apple-sky-blue"]{--bg:#dceefb;--card:#f7fbff;--text:#0b3556;--muted:#3d647f;
   --accent:#0a6ebd;--accent-soft:#d6ecfd;--on-accent:#ffffff;--accent-deep:#085a9c;--border:#a9d3f2;
   --bg-grad:linear-gradient(170deg,#f2f9ff,#d9eefe 55%,#bfe3fb);
@@ -71,7 +62,6 @@ body.dark[data-theme="apple-sky-blue"]{--bg:#071a2c;--card:#0d2a44;--text:#eaf6f
   --glass-bg:linear-gradient(160deg,rgba(18,58,92,.88),rgba(7,26,44,.72));--glass-border:#1f4d73;
   --surface-soft:rgba(234,246,255,.08);--shadow:0 14px 34px rgba(0,0,0,.42)}
 
-/* خيار الثيمات فوق في الرئيسية: معاينة مصغرة لكل ثيم */
 .theme-picker{margin:14px 0 4px}
 .theme-picker h3{margin:0 0 10px;text-align:center}
 .theme-row{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}

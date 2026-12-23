@@ -1,11 +1,9 @@
-// أذكار الأطفال: بطاقات ملونة كبيرة بأذكار قصيرة وعداد بسيط، ونجمة عند إتمام كل بطاقة.
-// النجوم محفوظة محليًا: azkar_kids_stars. بلا صوت آلي وبلا تسجيلات غير مؤكدة —
-// يقرأ الطفل أو يردّد مع وليّه، والعدّ بالضغط على البطاقة نفسها.
+// أذكار الأطفال
 window.Kids = (function () {
   "use strict";
   var KEY = "azkar_kids_stars";
   var bound = false;
-  var counts = {}; // index -> العدد الحالي في هذه الجلسة
+  var counts = {};
   var toastFn = function (m) { if (window.AzkarApp && window.AzkarApp.toast) window.AzkarApp.toast(m); };
 
   var ITEMS = [
@@ -39,7 +37,6 @@ window.Kids = (function () {
     el.textContent = "نجومي: " + n + (row ? "  " + row : "") + (n > 20 ? " …" : "");
   }
 
-  // تنسيق ذاتي محدود النطاق حتى تعمل البطاقات حتى قبل إضافة CSS في الصفحة
   function injectStyle() {
     if (document.getElementById("kids-style")) return;
     var style = document.createElement("style");
@@ -119,7 +116,7 @@ window.Kids = (function () {
       bar.appendChild(document.createElement("i"));
       card.appendChild(icon); card.appendChild(text); card.appendChild(hint);
       card.appendChild(count); card.appendChild(bar);
-      // لمس فوري بلا تأخير، ومنع العد المكرر من click التالي (نفس أسلوب العداد الرئيسي)
+
       var last = 0;
       card.addEventListener("pointerdown", function (e) {
         last = Date.now(); tap(card, item, i);
@@ -127,7 +124,7 @@ window.Kids = (function () {
       card.addEventListener("pointerup", function () { last = Date.now(); });
       card.addEventListener("click", function (e) {
         if (last && Date.now() - last < 1000) { e.preventDefault(); return; }
-        tap(card, item, i); // لوحة مفاتيح/إمكانية وصول
+        tap(card, item, i);
       });
       paintCard(card, item, i);
       frag.appendChild(card);

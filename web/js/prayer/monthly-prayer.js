@@ -1,6 +1,4 @@
-// مواقيت شهر كامل: جدول شهري من Aladhan بنفس مكانك وطريقة حسابك في البرنامج،
-// مع طباعة وتصدير CSV وملف تقويم ICS يفتح في تقويم الهاتف (مثل ربط Sajda بالتقويم).
-// بصدق: المواقيت حسابية من Aladhan، فتحقق من مسجدك المحلي خصوصًا عند السفر.
+// مواقيت شهر كامل
 (function (root) {
   "use strict";
 
@@ -20,7 +18,6 @@
   }
   function daysInMonth(year, month) { return new Date(Date.UTC(year, month, 0)).getUTCDate(); }
 
-  // تحويل رد Aladhan إلى صفوف نظيفة؛ أي يوم ناقص يرفض الشهر كله بدل جدول مبتور
   function parseCalendar(data, year, month) {
     if (!Array.isArray(data) || data.length !== daysInMonth(year, month)) return null;
     var rows = [];
@@ -46,7 +43,6 @@
     return rows;
   }
 
-  // وقت حائطي في منطقة زمنية -> epoch (نفس أسلوب prayer-times.js)
   function zonedEpoch(iso, hhmm, tz) {
     var dp = iso.split("-").map(Number), tp = hhmm.split(":").map(Number);
     if (!tz) return new Date(dp[0], dp[1] - 1, dp[2], tp[0], tp[1]).getTime();
@@ -76,7 +72,7 @@
     return String(text).replace(/\\/g, "\\\\").replace(/;/g, "\\;")
       .replace(/,/g, "\\,").replace(/\n/g, "\\n");
   }
-  // ملف تقويم: حدث لكل صلاة (15 دقيقة) وتنبيه قبلها بعشر دقائق، بالتوقيت العالمي
+
   function buildIcs(rows, placeLabel, includeSunrise, nowMs) {
     var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rafiq Al-Mumin//Monthly Prayer//AR",
                  "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
@@ -102,7 +98,7 @@
       });
     });
     lines.push("END:VCALENDAR");
-    // طيّ الأسطر الطويلة عند 75 بايت (RFC 5545) حتى تقبلها كل التقويمات
+
     return lines.map(function (line) {
       var out = "", bytes = 0;
       for (var i = 0; i < line.length; i++) {
@@ -123,7 +119,7 @@
         return '"' + String(c).replace(/"/g, '""') + '"';
       }).join(","));
     });
-    return "\uFEFF" + lines.join("\r\n") + "\r\n"; // BOM حتى يقرأ Excel العربية صح
+    return "\uFEFF" + lines.join("\r\n") + "\r\n";
   }
 
   function savedPlaceAndMethod() {
@@ -167,7 +163,7 @@
       });
     return parts.length ? parts.join("، ") : "حسب موقعك";
   }
-  // مذهب العصر وتعديلات الدقائق من إعدادات المواقيت نفسها، حتى لا يختلف الجدول عن الرئيسية.
+
   function asrSchool() {
     try { return root.localStorage.getItem("azkar_asr_school") === "1" ? 1 : 0; } catch (e) { return 0; }
   }
@@ -189,8 +185,7 @@
       "?city=" + encodeURIComponent(place.city) +
       "&country=" + encodeURIComponent(place.country || "") + "&method=" + method + "&school=" + asrSchool();
   }
-  // جدول شهر محسوب على الجهاز من الإحداثيات المحفوظة، بنفس الطريقة والمذهب.
-  // التاريخ الهجري من تقويم الجهاز (أم القرى) وقد يختلف يومًا عن رؤية بلدك.
+
   var HIJRI_MONTHS = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى",
     "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
   function hijriLabel(iso) {
@@ -235,7 +230,6 @@
     return CACHE_PREFIX + year + "-" + pad(month) + "_" + method + "s" + asrSchool() + "_" + id;
   }
 
-  // ---------- الواجهة ----------
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -370,7 +364,7 @@
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
         .then(function (j) {
           if (timer) clearTimeout(timer);
-          if (seq !== loadSeq) return; // شهر أحدث طُلب أثناء الجلب
+          if (seq !== loadSeq) return;
           var parsed = parseCalendar(j && j.data, year, month);
           if (!parsed) throw new Error("incomplete calendar");
           rows = parsed; rowsMonth = year + "-" + pad(month);
@@ -396,7 +390,7 @@
     }
     loadBtn.addEventListener("click", load);
     monthInput.addEventListener("change", load);
-    // المكان تغيّر أو مُسح: لا جدول قديم لمكان آخر، ويُعاد الجلب بالمكان الجديد
+
     window.addEventListener("azkar:place-changed", function () {
       rows = null; label = ""; rowsMonth = "";
       renderTable();
@@ -426,7 +420,7 @@
       window.print();
       setTimeout(cleanup, 1000);
     });
-    load(); // الشهر الحالي فورًا عند أول فتح
+    load();
   }
 
   root.MonthlyPrayer = {

@@ -1,0 +1,51 @@
+/* ميزات د */
+.sa-row,.a11y-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.sa-row input[type="checkbox"],.a11y-row input[type="checkbox"]{width:24px;height:24px;flex:0 0 auto;accent-color:var(--accent)}
+.sa-row .sa-num{width:96px;margin:0}
+.sa-row .sa-time{width:auto;margin:0}
+.sa-stop{border-color:#c0392b;color:#c0392b;font-weight:700}
+.sa-status,.sc-status,.a11y-cache-status{min-height:1.6em}
+
+.sc-text{width:100%;font:inherit;color:var(--text);background:var(--card);
+  border:1px solid var(--border);border-radius:14px;padding:10px 14px;margin:4px 0 10px;
+  line-height:1.9;resize:vertical}
+.sc-preview{display:block;width:min(100%,420px);height:auto;aspect-ratio:1;margin:12px auto;
+  border-radius:20px;border:1px solid var(--border);box-shadow:var(--shadow)}
+
+.a11y-privacy{background:var(--accent-soft);border:1px solid var(--border);
+  border-radius:18px;padding:14px 16px;margin:12px 0}
+.a11y-privacy h3{margin:0 0 6px}
+.a11y-privacy p{margin:0}
+.a11y-qibla-deg{font-size:1.15rem;font-weight:700;color:var(--accent);min-height:1.7em}
+.a11y-activate{font-weight:700;background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+body.azkar-large-text{--zikr-size:2rem;--quran-size:2.3rem}
+body.azkar-xlarge-text{--zikr-size:2.45rem;--quran-size:2.8rem}
+body.azkar-large-text p,body.azkar-large-text li,body.azkar-large-text label,
+body.azkar-large-text button,body.azkar-large-text input,body.azkar-large-text select,
+body.azkar-large-text textarea,body.azkar-large-text .small{font-size:1.18rem;line-height:1.9}
+body.azkar-xlarge-text p,body.azkar-xlarge-text li,body.azkar-xlarge-text label,
+body.azkar-xlarge-text button,body.azkar-xlarge-text input,body.azkar-xlarge-text select,
+body.azkar-xlarge-text textarea,body.azkar-xlarge-text .small{font-size:1.38rem;line-height:2}
+body.azkar-large-text h2{font-size:1.7rem}
+body.azkar-xlarge-text h2{font-size:2rem}
+body.azkar-large-text button,body.azkar-xlarge-text button{min-height:52px}
+body.azkar-xlarge-text button{min-height:60px}
+
+body.azkar-high-contrast,body.azkar-high-contrast[data-theme],body.dark.azkar-high-contrast{
+  --bg:#000;--card:#000;--text:#fff;--muted:#f2f2f2;--accent:#ffd700;--on-accent:#000;--accent-deep:#ffd700;
+  --accent-soft:#222;--border:#fff;--bg-grad:#000;
+  --glass-bg:#000;--glass-border:#fff;--surface-soft:#111;
+  --hero-accent-bg:#ffd700;--hero-accent-text:#000;--shadow:none}
+body.azkar-high-contrast .card,body.azkar-high-contrast button,
+body.azkar-high-contrast input,body.azkar-high-contrast select,
+body.azkar-high-contrast textarea{border-width:2px}
+body.azkar-high-contrast a{color:#ffd700;text-decoration:underline}
+body.azkar-high-contrast :focus-visible{outline:3px solid #ffd700;outline-offset:2px}
+body.azkar-high-contrast .counter{background:#ffd700;color:#000}
+body.azkar-high-contrast button.active,
+body.azkar-high-contrast button[aria-pressed="true"]{background:#ffd700;color:#000;border-color:#ffd700}
+body.azkar-high-contrast .sa-stop{color:#ff8a80;border-color:#ff8a80}
+body.azkar-high-contrast .a11y-activate{background:#ffd700;color:#000;border-color:#ffd700}
+
+@media (prefers-reduced-motion:reduce){.sc-preview{transition:none}}

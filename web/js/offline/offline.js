@@ -1,25 +1,17 @@
-// وضع عدم الاتصال الواسع بطلب كريم: الأساسيات كلها تعمل دون إنترنت بعد
-// أول زيارة، والصوت وحده يبقى بثًا بالنت حتى لا تكبر مساحة البرنامج.
-// - هيكل البرنامج: Service Worker (sw.js) يحفظ كل الملفات ويحدّث نفسه.
-// - النصوص الكبيرة باختيار المستخدم: المصحف كاملًا في IndexedDB على الجهاز،
-//   وكل مصدر حديث على حدة في Cache API، مع بيان الحجم قبل التحميل وحذف متاح.
-// - لا صوت يُحمَّل إطلاقًا هنا. دون اتصال تظهر رسالة بسيطة ويكمل الباقي.
-// حدّ صادق: أول فتح في العمر يحتاج اتصالًا، وبعض بيئات العرض قد تمنع
-// Service Worker فتُقال الحقيقة في القسم بدل وعد كاذب.
+// وضع عدم الاتصال الواسع بطلب كريم
 (function (root) {
   "use strict";
 
   var DB_NAME = "azkar-offline-texts-v1";
   var STORE = "texts";
   var QURAN_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
-  // المصحف العثماني كاملًا والبخاري ومسلم والترمذي مضمّنة داخل التطبيق نفسه
-  // بطلب كريم، فتعمل بنت أو من دون نت ودون أي تحميل إضافي.
+
   var BUNDLED_QURAN_URL = "data/quran-uthmani.json";
   var BUNDLED_HADITH = { bukhari: true, muslim: true, abudawud: true, tirmidhi: true, nasai: true, ibnmajah: true, malik: true, riyad: true, nawawi: true, qudsi: true };
-  var QURAN_APPROX_MB = 2.1; // قيس فعليًا من المصدر
+  var QURAN_APPROX_MB = 2.1;
   var HADITH_CDN = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/";
-  var HADITH_CACHE = "azkar-hadith-v1"; // نفس كاش hadith.js
-  // أحجام تقريبية قيس أكبرها فعليًا (البخاري 9.4 ومسلم 8.3 ميغابايت)
+  var HADITH_CACHE = "azkar-hadith-v1";
+
   var HADITH_SOURCES = [
     { id: "bukhari", edition: "ara-bukhari", title: "صحيح البخاري", mb: 9.4 },
     { id: "muslim", edition: "ara-muslim", title: "صحيح مسلم", mb: 8.3 },
@@ -44,7 +36,6 @@
   function toast(msg) { if (root.AzkarApp && root.AzkarApp.toast) root.AzkarApp.toast(msg); }
   function isOnline() { return typeof navigator === "undefined" || navigator.onLine !== false; }
 
-  // ---------- IndexedDB: نص المصحف المحمّل ----------
   var dbPromise = null;
   function openDb() {
     if (dbPromise) return dbPromise;
@@ -123,10 +114,8 @@
       .then(function () { return true; }).catch(function () { return false; });
   }
 
-  // تحميل نص المصحف كاملًا مرة واحدة (نحو 2.1 ميغابايت) وتخزينه سورة سورة،
-  // بعد فحص اكتمال كل سورة مقابل عدد آياتها المعروف، فلا يُحفظ نص ناقص.
   function downloadQuran(onProgress) {
-    // المضمّن داخل التطبيق هو الأصل؛ لا نت ولا تحميل إضافي
+
     return loadBundledQuran().then(function () {
       if (onProgress) { try { onProgress(1, 0, 0); } catch (e) {} }
       return { surahs: 114, bundled: true };
@@ -178,11 +167,9 @@
     });
   }
 
-  // بحث محلي في المصحف المحمّل: يطابق كلمات العبارة بعد إزالة التشكيل،
-  // فيعمل دون شبكة بنفس روح بحث الخدمة (بدائل إملائية بسيطة).
   function normalizeAr(t) {
     return String(t || "")
-      .replace(/\u0670/g, "ا") // الألف الخنجرية في العثماني = ألف في الإملاء العادي
+      .replace(/\u0670/g, "ا")
       .replace(/[\u064B-\u065F\u0640\u06D6-\u06ED]/g, "")
       .replace(/[ٱإأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
       .replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\s+/g, " ").trim();
@@ -191,7 +178,7 @@
     var q = normalizeAr(query);
     if (q.length < 2) return Promise.resolve([]);
     var max = limit || 100;
-    // نقرأ كل سورة بمفتاحها بترتيب المصحف، حتى تخرج النتائج مرتبة
+
     return Promise.resolve().then(function () {
       var chain = Promise.resolve([]);
       var results = [];
@@ -202,8 +189,7 @@
             return getSurahText(surahNum).then(function (data) {
               if (!data) return;
               data.forEach(function (a) {
-                // الرحمن بالألف الخنجرية تُكتب الرحمن في الإملاء العادي:
-                // نطابق الصورتين (خنجرية=ألف، وخنجرية محذوفة) فلا تضيع نتيجة
+
                 var norm = normalizeAr(a.text);
                 var normNoDagger = normalizeAr(String(a.text).replace(/\u0670/g, ""));
                 if (results.length < max && (norm.indexOf(q) !== -1 || normNoDagger.indexOf(q) !== -1)) {
@@ -223,7 +209,6 @@
     });
   }
 
-  // ---------- الأحاديث: تحميل كل مصدر على حدة ----------
   function hadithUrl(src) { return src.edition ? HADITH_CDN + src.edition + ".min.json" : null; }
   function hadithDownloaded(src) {
     if (BUNDLED_HADITH[src.id]) return Promise.resolve(true);
@@ -245,14 +230,13 @@
     if (!api || !api.loadSource) return Promise.reject(new Error("hadith unavailable"));
     var full = api.SOURCES.filter(function (s) { return s.id === src.id; })[0];
     if (!full) return Promise.reject(new Error("unknown source"));
-    // loadSource نفسه يحفظ في Cache API (ورياض الصالحين أجزاؤه محليًا)،
-    // فالتحميل هنا هو فتح المصدر مرة واحدة باختيار صريح من المستخدم.
+
     return api.loadSource(full, onProgress).then(function (data) {
       return { items: data.items.length, partial: !!data.partial };
     });
   }
   function deleteHadith(src) {
-    if (BUNDLED_HADITH[src.id]) return Promise.resolve(false); // مضمّن داخل التطبيق
+    if (BUNDLED_HADITH[src.id]) return Promise.resolve(false);
     if (src.id === "riyad") {
       try {
         var keys = [];
@@ -270,12 +254,9 @@
       .catch(function () { return false; });
   }
 
-  // ---------- Service Worker: تسجيل وتحديث ----------
   var swState = { supported: false, registered: false, controlled: false, error: null };
   function registerServiceWorker() {
-    // داخل تطبيق أندرويد الأصول محلية أصلًا، وعامل خدمة قديم يطلب
-    // الملفات من النطاق الوهمي عبر الشبكة الحقيقية فيكسر CSS والصور.
-    // الحل: لا تسجيل داخل التطبيق، وإلغاء أي عامل قديم ومسح كاشه.
+
     var nativeApp = false;
     try {
       nativeApp = !!(root.AndroidBridge && root.AndroidBridge.isNative &&
@@ -287,10 +268,7 @@
       try {
         if ("serviceWorker" in navigator &&
             navigator.serviceWorker.getRegistrations) {
-          // لا تسجيل لأي عامل داخل التطبيق أبدًا: تسجيل عامل إلغاء كل
-          // فتح كان يعيد تفعيله وإعادة تحميل الصفحة في حلقة لا تنتهي،
-          // وسيطرته تحجب CSS والصور عن اعتراض الأصول الأصيل فتظهر
-          // الواجهة سوداء مكسورة. نلغي أي عامل قديم فقط، بلا تسجيل.
+
           navigator.serviceWorker.getRegistrations().then(function (regs) {
             regs.forEach(function (r) { r.unregister().catch(function () {}); });
           }).catch(function () {});
@@ -314,7 +292,7 @@
     var hadController = swState.controlled;
     var reloading = false;
     navigator.serviceWorker.addEventListener("controllerchange", function () {
-      // نسخة جديدة تولّت: إعادة تحميل واحدة لتصل الواجهة الجديدة فورًا
+
       if (!hadController || reloading) return;
       reloading = true;
       try {
@@ -342,13 +320,12 @@
       root.addEventListener("online", function () { reg.update().catch(function () {}); });
       return swState;
     }).catch(function (err) {
-      // بيئة عرض تمنع العامل: لا نكسر البرنامج، ونقول الحقيقة في القسم
+
       swState.error = String((err && err.message) || err || "sw error");
       return swState;
     });
   }
 
-  // ---------- مؤشر اتصال هادئ ----------
   var indicator = null, indicatorTimer = null;
   function renderIndicator() {
     if (!indicator) return;
@@ -375,7 +352,6 @@
     if (!isOnline()) renderIndicator();
   }
 
-  // ---------- قسم «تحميل النصوص للاستخدام دون اتصال» ----------
   var built = false;
   function fmtMb(mb) {
     return mb < 0.1 ? "أقل من ٠٫١ ميغابايت" : "نحو " + mb.toFixed(1).replace(".", "٫") + " ميغابايت";
@@ -404,7 +380,6 @@
     renderSw();
     registerServiceWorker().then(renderSw);
 
-    // المصحف
     host.appendChild(el("h3", null, "📖 نص المصحف الكامل (114 سورة)"));
     var qStatus = el("p", "muted small");
     qStatus.setAttribute("role", "status");
@@ -453,7 +428,6 @@
     });
     renderQuran();
 
-    // الأحاديث مصدرًا مصدرًا
     host.appendChild(el("h3", null, "📚 الأحاديث: كل المصادر العشرة داخل التطبيق"));
     host.appendChild(el("p", "muted small",
       "كل مصادر الأحاديث العشرة ملفاتها داخل التطبيق وتعمل بنت أو من دون نت ودون تحميل."));

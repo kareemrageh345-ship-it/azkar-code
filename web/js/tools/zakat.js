@@ -1,8 +1,4 @@
-// حاسبة زكاة المال والذهب والفضة وعروض التجارة: منطق حساب نقي قابل للاختبار
-// في window.ZakatCalc.calculate، وواجهة مستقلة window.ZakatCalc.init("zakatHost").
-// النصاب: ذهب 85 غرامًا أو فضة 595 غرامًا بسعر الغرام الذي يدخله المستخدم،
-// والزكاة 2.5% من صافي المال بعد الديون إذا بلغ النصاب ومرّ عليه حول قمري.
-// هذه أداة إرشادية للحساب فقط وليست فتوى؛ حالات خاصة كثيرة تحتاج أهل العلم.
+// حاسبة زكاة المال والذهب والفضة وعروض التجارة
 (function (global) {
   "use strict";
   var KEY = "azkar_zakat";
@@ -10,7 +6,6 @@
   var SILVER_NISAB_GRAMS = 595;
   var RATE = 0.025;
 
-  // رقم آمن: الفارغ وغير الرقمي والسالب يُعامل صفرًا، مع تسجيل تحذير عند السالب.
   function num(value, warnings, field) {
     var n = Number(value);
     if (!isFinite(n)) return 0;
@@ -18,9 +13,6 @@
     return n;
   }
 
-  // الحساب النقي: يدخل كائنًا ويخرج تفصيلًا كاملًا بلا لمس الواجهة أو التخزين.
-  // input: { cash, goldGrams, goldPricePerGram, silverGrams, silverPricePerGram,
-  //          tradeGoods, debts, nisabBasis: "gold"|"silver", hawlComplete: bool }
   function calculate(input) {
     input = input || {};
     var warnings = [];
@@ -48,7 +40,7 @@
 
     var nisabGrams = basis === "silver" ? SILVER_NISAB_GRAMS : GOLD_NISAB_GRAMS;
     var nisabPrice = basis === "silver" ? silverPrice : goldPrice;
-    // بلا سعر غرام لمرجع النصاب لا يمكن الحكم، فنقول ذلك صراحة بدل رقم مخترع.
+
     var nisab = nisabPrice > 0 ? nisabGrams * nisabPrice : null;
     if (nisab === null) warnings.push("missing-nisab-price");
 
@@ -98,7 +90,6 @@
     wrap.appendChild(el("p", "fa-intro",
       "زكاة المال والذهب والفضة وعروض التجارة بنسبة 2.5% إذا بلغ المال النصاب ومرّ عليه حول قمري كامل."));
 
-    // حقل رقمي واحد مسؤول عن نفسه: عنوان وتلميح وقيمة محفوظة.
     var fields = {};
     function addField(id, label, hint) {
       var wrapLabel = el("label", "fa-field", label);

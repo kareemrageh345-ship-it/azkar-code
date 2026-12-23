@@ -1,0 +1,117 @@
+/* تنسيقات وحدات */
+.feat-c {
+  --fc-card: var(--card, #ffffff);
+  --fc-text: var(--text, #1c2b1f);
+  --fc-muted: var(--muted, #6b7a6e);
+  --fc-accent: var(--accent, #2e7d4f);
+  --fc-on-accent: var(--on-accent, #fff);
+  --fc-accent-soft: var(--accent-soft, #e3f1e7);
+  --fc-border: var(--border, #e2eae1);
+  color: var(--fc-text);
+}
+
+.fc-title { margin: 0 0 .35rem; font-size: 1.25rem; }
+.fc-subtitle { margin: 1.4rem 0 .5rem; font-size: 1.05rem; }
+.fc-hint { color: var(--fc-muted); font-size: .9rem; margin: .35rem 0 .8rem; line-height: 1.7; }
+.fc-status { min-height: 1.4em; margin: .6rem 0; font-size: .95rem; }
+
+.fc-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: .8rem 1rem;
+  border: 1px solid var(--fc-border);
+  border-radius: 14px;
+  background: var(--fc-card);
+  color: var(--fc-text);
+  font: inherit;
+  font-size: 1rem;
+}
+.fc-input:focus { outline: 2px solid var(--fc-accent); outline-offset: 1px; }
+
+.fc-card {
+  background: var(--fc-card);
+  border: 1px solid var(--fc-border);
+  border-radius: 16px;
+  padding: 1rem 1.1rem;
+  margin: 0 0 .8rem;
+  box-shadow: var(--shadow, 0 2px 8px rgba(28, 60, 38, .06));
+}
+
+.fc-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.fc-btn {
+  display: inline-block;
+  padding: .55rem 1rem;
+  border: 1px solid var(--fc-accent);
+  border-radius: 999px;
+  background: var(--fc-accent);
+  color: var(--fc-on-accent);
+  font: inherit;
+  font-size: .92rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity .14s var(--ease, ease), transform .12s cubic-bezier(.34,1.4,.64,1);
+}
+.fc-btn:active { transform: scale(.97); }
+.fc-btn:disabled { opacity: .55; cursor: wait; }
+.fc-btn-ghost { background: transparent; color: var(--fc-accent); }
+
+.fc-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: .7rem 0 .2rem; }
+.fc-chip {
+  padding: .45rem 1rem;
+  border: 1px solid var(--fc-border);
+  border-radius: 999px;
+  background: var(--fc-card);
+  color: var(--fc-text);
+  font: inherit;
+  font-size: .92rem;
+  cursor: pointer;
+}
+.fc-chip-active {
+  background: var(--fc-accent-soft);
+  border-color: var(--fc-accent);
+  color: var(--fc-accent);
+  font-weight: 700;
+}
+
+.qs-card-head { display: flex; justify-content: space-between; gap: .5rem; }
+.qs-ref { color: var(--fc-accent); }
+.qs-ayah { font-size: 1.25rem; line-height: 2.1; margin: .5rem 0 0; }
+.qs-mark {
+  background: var(--fc-accent-soft);
+  color: inherit;
+  border-radius: 6px;
+  padding: 0 .15em;
+}
+.qs-more { margin: .2rem auto 1rem; display: block; }
+.qs-more[hidden] { display: none; }
+
+.mq-controls { display: flex; flex-wrap: wrap; gap: .6rem; align-items: stretch; }
+.mq-radius { width: auto; flex: 1 1 10rem; }
+.mq-search { flex: 2 1 12rem; font-size: 1rem; }
+.mq-card-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: .6rem; flex-wrap: wrap;
+}
+.mq-name { font-size: 1.05rem; }
+.mq-dist {
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+  border-radius: 999px;
+  padding: .2rem .7rem;
+  font-size: .88rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mq-credit a { color: var(--fc-accent); }
+
+.st-title { margin: 0 0 .4rem; font-size: 1.08rem; }
+.st-summary { margin: 0; line-height: 1.9; }
+.st-full { margin-top: .7rem; }
+.st-para { line-height: 2; margin: 0 0 .7rem; }
+.st-lesson {
+  background: var(--fc-accent-soft);
+  border-radius: 12px;
+  padding: .7rem 1rem;
+  line-height: 1.9;
+  margin: .4rem 0;
+}

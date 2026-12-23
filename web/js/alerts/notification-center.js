@@ -1,23 +1,16 @@
-// مركز الإشعارات: سجل واحد لما نبهك به البرنامج، وعدّاد لغير المقروء.
-// تشبيه بسيط: «صندوق بريد» للتنبيهات؛ حتى لو فاتك إشعار المتصفح،
-// تجد عنوانه ونصه ووقته هنا. التسجيل بـ log() فقط، ولا يرسل هذا الملف
-// إشعار متصفح بنفسه حتى لا يصل الإشعار مرتين.
-// حدّ صادق: الإشعارات تعمل والصفحة مفتوحة (أو مصغّرة حيث يسمح الجهاز)؛
-// إغلاقها تمامًا قد يوقف وصولها، لكن السجل يبقى محفوظًا على الجهاز.
+// مركز الإشعارات
 (function (root) {
   "use strict";
 
   var LOG_KEY = "azkar_notification_log_v1";
-  var MAX_ENTRIES = 100; // حد السجل: الأحدث أولًا، وما زاد يسقط من الذيل
-  var REFRESH_MS = 60000; // تحديث «القادم» وحالة الإذن كل دقيقة
+  var MAX_ENTRIES = 100;
+  var REFRESH_MS = 60000;
 
   var KIND_LABELS = {
     prayer: "صلاة", adhan: "أذان", reminder: "تذكير",
     smart: "تنبيه ذكي", info: "إشعار"
   };
 
-  // تطبيع السجل: أي قيمة فاسدة تسقط، والناتج نظيف مرتب الأحدث أولًا.
-  // دالة نقية: لا تقرأ ولا تكتب تخزينًا.
   function normalize(raw) {
     if (!Array.isArray(raw)) return [];
     var clean = [];
@@ -33,7 +26,7 @@
         kind: String(item.kind == null ? "info" : item.kind).trim().slice(0, 40) || "info",
         at: isFinite(at) && at > 0 ? at : 0,
         read: !!item.read,
-        _i: i // ترتيب الإدخال الأصلي، لكسر التعادل بثبات
+        _i: i
       });
     });
     clean.sort(function (a, b) { return b.at - a.at || a._i - b._i; });
@@ -42,7 +35,6 @@
     });
   }
 
-  // حفظ آمن: التخزين قد يكون ممتلئًا أو محجوبًا، فلا نكسر الواجهة بسببه
   function loadLog() {
     try { return normalize(JSON.parse(root.localStorage.getItem(LOG_KEY) || "null")); }
     catch (e) { return []; }
@@ -52,7 +44,6 @@
     catch (e) {}
   }
 
-  // تسجيل إشعار: يبقى في السجل حتى لو لم يصل إشعار متصفح أصلًا
   function log(title, body, kind) {
     var entry = {
       title: String(title == null ? "" : title).trim(),
@@ -85,7 +76,6 @@
     return [];
   }
 
-  // جدول صلوات اليوم إن وُجد، وإلا null بصدق (يُقرأ مرة واحدة لكل عرض)
   function scheduleRows() {
     try {
       if (typeof root.PrayerSchedule !== "function") return null;
@@ -94,7 +84,6 @@
     } catch (e) { return null; }
   }
 
-  // ---------- الواجهة ----------
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -135,7 +124,6 @@
   var timer = null;
   var clearArmed = false, clearArmTimer = null;
 
-  // حالة الإذن و«القادم» فقط؛ يحدّثهما المؤقّت دون إعادة بناء السجل
   function renderStatus() {
     if (!built || !els.upcoming) return;
     els.permission.textContent = permissionText();
@@ -175,7 +163,6 @@
       ? "اضغط مرة ثانية لتأكيد مسح السجل" : "مسح السجل";
     renderStatus();
 
-    // السجل نفسه: ضغط الإشعار يعلّمه كمقروء
     els.list.textContent = "";
     if (!list.length) {
       els.list.appendChild(el("p", "muted small",
@@ -232,7 +219,6 @@
     note.setAttribute("data-no-i18n", "");
     container.appendChild(note);
 
-    // عدّادا غير المقروء والمسجل
     var grid = el("div", "plus-grid");
     var unreadStat = el("div", "plus-stat");
     els.unreadNum = el("b", null, "0");
@@ -246,7 +232,6 @@
     grid.appendChild(totalStat);
     container.appendChild(grid);
 
-    // حالة الإذن وزر طلبه
     var permRow = el("div", "plus-row");
     els.permission = el("span", "muted small");
     els.permission.setAttribute("role", "status");
@@ -261,7 +246,6 @@
     els.upcoming.setAttribute("role", "status");
     container.appendChild(els.upcoming);
 
-    // تعليم الكل ومسح السجل (المسح بضغطة تأكيد ثانية)
     var actions = el("div", "plus-row");
     els.readAllBtn = el("button", null, "تعليم الكل كمقروء");
     els.readAllBtn.type = "button";
@@ -285,7 +269,7 @@
     container.appendChild(actions);
 
     container.appendChild(el("h3", null, "سجل الإشعارات"));
-    // عناوين الإشعارات ونصوصها قد تحوي نصوصًا شرعية، فلا تترجمها واجهة اللغات
+
     els.list = el("div");
     els.list.setAttribute("data-no-i18n", "");
     container.appendChild(els.list);

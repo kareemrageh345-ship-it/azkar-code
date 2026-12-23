@@ -1,9 +1,4 @@
-// قصص الأنبياء ومحطات من السيرة النبوية، مختصرة وموثقة.
-// منهجنا: لا نذكر إلا ما ورد في القرآن الكريم أو اشتهر في كتب السيرة المعتمدة،
-// ولا نقدّم الإسرائيليات أو التفاصيل المختلف فيها على أنها حقائق، وكل قصة معها مرجعها.
-// زر «اقرأ الآيات» يطلق حدث "azkar:open-ayah" ‏{surah, ayah} ويستدعي
-// window.Quran.openSurah إن وُجدت، تمامًا مثل وحدة بحث القرآن.
-// الاستعمال: Stories.init("معرّف الحاوية")
+// قصص الأنبياء ومحطات من السيرة النبوية، مختصرة وموثقة
 window.Stories = (function () {
   "use strict";
 
@@ -13,7 +8,6 @@ window.Stories = (function () {
     { id: "seerah", label: "السيرة النبوية" }
   ];
 
-  // كل قصة: عنوان، تصنيف، ملخص سطرين، نص مختصر، عبرة، مصدر، وآيات مرجعية
   var STORIES = [
     {
       id: "adam", cat: "prophets", title: "آدم عليه السلام — بداية الإنسان",
@@ -232,7 +226,6 @@ window.Stories = (function () {
     }
   ];
 
-  // ---------- دوال نقية (قابلة للاختبار في Node) ----------
   function normalize(text) {
     return String(text || "")
       .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
@@ -242,7 +235,6 @@ window.Stories = (function () {
       .trim();
   }
 
-  // ترشيح بالتصنيف وكلمة البحث في العنوان والملخص والنص
   function filterStories(stories, category, query) {
     var q = normalize(query);
     return stories.filter(function (s) {
@@ -253,7 +245,6 @@ window.Stories = (function () {
     });
   }
 
-  // ---------- أدوات واجهة صغيرة ----------
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -266,7 +257,7 @@ window.Stories = (function () {
       document.dispatchEvent(new CustomEvent("azkar:open-ayah", {
         detail: { surah: surah, ayah: ayah }
       }));
-    } catch (e) { /* بيئة بلا CustomEvent */ }
+    } catch (e) {  }
     if (window.Quran && typeof window.Quran.openSurah === "function") {
       window.Quran.openSurah(surah, ayah);
       return true;
@@ -274,7 +265,6 @@ window.Stories = (function () {
     return false;
   }
 
-  // ---------- الوحدة ----------
   function init(containerId) {
     var container = document.getElementById(containerId);
     if (!container) return;
@@ -371,7 +361,7 @@ window.Stories = (function () {
   return {
     init: init,
     stories: STORIES,
-    // للاختبار في Node فقط
+
     _filterStories: filterStories,
     _normalize: normalize
   };

@@ -1,3 +1,4 @@
+// صوت الأذان داخل التطبيق نفسه
 package com.rafiqalmumin.app;
 
 import android.app.Service;
@@ -9,7 +10,6 @@ import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
 
-/** تشغيل صوت الأذان في الخلفية بخدمة أمامية وإشعار فيه زر إيقاف. */
 public class AdhanService extends Service {
     static final String ACTION_PLAY = "com.rafiqalmumin.app.PLAY_ADHAN";
     static final String ACTION_STOP = "com.rafiqalmumin.app.STOP_ADHAN";
@@ -53,7 +53,7 @@ public class AdhanService extends Service {
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build());
             if (url.startsWith("audio/adhan/")) {
-                // صوت الأذان داخل التطبيق نفسه: يعمل دون نت وقت الصلاة
+
                 android.content.res.AssetFileDescriptor afd =
                         getAssets().openFd("web/" + url);
                 player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());

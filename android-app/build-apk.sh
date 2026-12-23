@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# بناء APK «رفيق المؤمن» دون Gradle: aapt2 + javac + d8 + zipalign + apksigner
-# يتطلب: JDK 17 وAndroid SDK (platform 34 + build-tools 34) في ~/workspace/tools/android
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -15,12 +13,10 @@ OUT=build
 rm -rf "$OUT"
 mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
 
-# 1) مزامنة أحدث نسخة ويب داخل الأصول (نفس نسخة GitHub الأخيرة)
 rm -rf "$APP/assets/web"
 cp -r ../web "$APP/assets/web"
 rm -f "$APP/assets/web/README.md" "$APP/assets/web/_headers"
 
-# توليد أيقونات المشغّل من الأيقونة المعتمدة إن غابت (صور ثنائية لا تُرفع)
 if [ ! -f "$APP/res/mipmap-xxxhdpi/ic_launcher.png" ]; then
   python3 - <<'PY'
 from PIL import Image
@@ -41,20 +37,17 @@ im.resize((512,512), Image.LANCZOS).save(os.path.join(base,'drawable','splash_ic
 PY
 fi
 
-# 2) الموارد وR.java
 "$BT/aapt2" compile --dir "$APP/res" -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$ANDROID_JAR" \
   --manifest "$APP/AndroidManifest.xml" \
   --java "$OUT/gen" -A "$APP/assets" "$OUT/res.zip"
 
-# 3) ترجمة Java ثم تحويلها Dex
 find "$APP/java" "$OUT/gen" -name '*.java' > "$OUT/sources.txt"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -source 8 -target 8 \
   -bootclasspath "$ANDROID_JAR" -d "$OUT/classes" @"$OUT/sources.txt"
 "$BT/d8" --lib "$ANDROID_JAR" --min-api 24 --output "$OUT/dex" \
   $(find "$OUT/classes" -name '*.class')
 
-# 4) إدخال Dex، محاذاة، توقيع بمفتاح تطوير محلي (لا يُرفع أبدًا)
 cd "$OUT/dex" && zip -q ../unsigned.apk classes.dex && cd ../..
 "$BT/zipalign" -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 

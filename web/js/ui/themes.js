@@ -1,6 +1,4 @@
-// الثيمات: ملف مستقل مسؤول عن اختيار مظهر البرنامج وحفظه.
-// الفكرة كتشبيه المعلم: الثيم «بدلة» واحدة للبرنامج كله، نغيّرها بضغطة
-// فتتبدل الألوان في كل الأقسام لأنها كلها تقرأ متغيرات CSS نفسها.
+// الثيمات
 window.Themes = (function () {
   "use strict";
   var KEY = "azkar_theme";
@@ -11,19 +9,17 @@ window.Themes = (function () {
     { id: "mint-clean", name: "النعناعية النظيفة" },
     { id: "apple-sky-blue", name: "أزرق آبل السماوي" }
   ];
-  var current = "apple-sky-blue"; // الافتراضي كنسخة المساحة: سماوي فاتح
+  var current = "apple-sky-blue";
   try {
     var saved = localStorage.getItem(KEY);
     if (THEMES.some(function (t) { return t.id === saved; })) current = saved;
     else if (saved) {
-      // اختيار محفوظ لثيم لم يعد موجودًا (الأخير المحذوف) يتحول للثيم
-      // الأزرق الجديد الذي حلّ مكانه في الترتيب نفسه، ويُحفظ التحويل.
+
       current = THEMES[THEMES.length - 1].id;
       try { localStorage.setItem(KEY, current); } catch (e2) {}
     }
   } catch (e) {}
 
-  // تطبيق الثيم لا يلمس التمرير ولا يعيد بناء الصفحة، فلا يقفز موضع المستخدم
   function apply(id, save) {
     if (!THEMES.some(function (t) { return t.id === id; })) id = "apple-sky-blue";
     current = id;
@@ -61,7 +57,7 @@ window.Themes = (function () {
   function init() { buildPicker(); apply(current, false); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
-  // تطبيق مبكر قبل اكتمال الصفحة حتى لا تومض ألوان غير المختارة
+
   if (document.body) document.body.setAttribute("data-theme", current);
 
   return { THEMES: THEMES, apply: apply, get current() { return current; } };

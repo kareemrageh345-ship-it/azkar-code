@@ -1,14 +1,4 @@
 // مواقيت الصلاة عبر Aladhan API العالمي (مجاني، بدون مفتاح) مربوطة بموقع المستخدم
-// - أول فتح بلا مكان محفوظ: تظهر شاشة شرح تحديد الموقع حتى يختار المستخدم بنفسه
-//   صراحة (سماح/مدينة يدويًا/ليس الآن)، ولا تُحفظ حالة سؤال أو رفض قبل اختياره،
-//   فحظر بيئة العرض دون طلب ظاهر لا يعامل كرفض. وعند السماح
-//   يُعرف البلد والمدينة والمكان بعكس ترميز مجاني، وتتظبط المواقيت والأذان والقبلة
-//   والتقويم والإمساكية وجدول الشهر على المكان نفسه، ويُحفظ فلا يُطلب الإذن ثانية.
-// - «ليس الآن» وحده يوقف الطلب التلقائي: البرنامج يفتح عاديًا بكل خدمات دون
-//   اتصال، لكن بلا أي مواقيت أو مكان أو عدّ تنازلي عشوائي؛ وزر «تحديد موقعي»
-//   الظاهر دائمًا على الرئيسية يعيد الطلب، أو إدخال مدينة/إحداثيات يدويًا.
-// - الإحداثيات تُرسل فقط لخدمتي المواقيت واسم المكان عند الحاجة، والحفظ على الجهاز.
-// - عدّاد تنازلي حي للصلاة القادمة محسوب بالمنطقة الزمنية الصحيحة من رد الـ API.
 window.Prayer = (function () {
   "use strict";
   var NAMES = { Fajr: "الفجر", Sunrise: "الشروق", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
@@ -16,21 +6,21 @@ window.Prayer = (function () {
   var CACHE_KEY = "azkar_prayer_cache_v2";
   var PLACE_KEY = "azkar_prayer_place";
   var METHOD_KEY = "azkar_prayer_method";
-  var SCHOOL_KEY = "azkar_asr_school"; // مذهب العصر: 0 جمهور (ظل مثله) / 1 حنفي (ظل مثليه)
-  var TUNE_KEY = "azkar_prayer_tune"; // تعديل دقائق كل صلاة يدويًا لمطابقة مسجدك المحلي
-  var LOC_STATE_KEY = "azkar_location_state"; // granted/later/manual فقط باختيار صريح؛ asked/denied القديمة لا تعني اختيارًا
-  // طريقة حساب تلقائية حسب رمز الدولة من عكس الترميز (أرقام Aladhan)
+  var SCHOOL_KEY = "azkar_asr_school";
+  var TUNE_KEY = "azkar_prayer_tune";
+  var LOC_STATE_KEY = "azkar_location_state";
+
   var COUNTRY_METHOD = {
     AE: 16, EG: 5, SA: 4, QA: 10, KW: 9, BH: 8, OM: 8, PK: 1, BD: 1,
     SG: 11, MY: 17, TR: 13, RU: 14, US: 2, CA: 2, ID: 20, MA: 21, TN: 18, DZ: 19,
     JO: 23, FR: 12, PT: 22
   };
-  // طريقة حساب تلقائية حسب المنطقة الزمنية (أرقام Aladhan)
+
   var TZ_METHOD = {
-    "Asia/Dubai": 16,            // دبي / الإمارات
-    "Africa/Cairo": 5,           // الهيئة المصرية العامة للمساحة
-    "Asia/Riyadh": 4,            // أم القرى
-    "Asia/Qatar": 10, "Asia/Kuwait": 9, "Asia/Bahrain": 8, "Asia/Muscat": 8, // قطر والكويت بطريقتيهما، والبحرين وعمان بالخليج
+    "Asia/Dubai": 16,
+    "Africa/Cairo": 5,
+    "Asia/Riyadh": 4,
+    "Asia/Qatar": 10, "Asia/Kuwait": 9, "Asia/Bahrain": 8, "Asia/Muscat": 8,
     "Africa/Casablanca": 21, "Africa/Tunis": 18, "Africa/Algiers": 19, "Asia/Amman": 23,
     "Asia/Karachi": 1, "Asia/Dhaka": 1,
     "Asia/Singapore": 11, "Asia/Kuala_Lumpur": 17, "Asia/Jakarta": 20, "Europe/Paris": 12,
@@ -38,14 +28,14 @@ window.Prayer = (function () {
     "Europe/Moscow": 14
   };
   var METHOD_NAMES = { 1: "كراتشي", 2: "أمريكا الشمالية ISNA", 3: "رابطة العالم الإسلامي", 4: "أم القرى", 5: "الهيئة المصرية", 8: "الخليج", 9: "الكويت", 10: "قطر", 11: "سنغافورة", 12: "فرنسا", 13: "تركيا", 14: "روسيا", 15: "لجنة رؤية الهلال", 16: "دبي (الإمارات)", 17: "ماليزيا", 18: "تونس", 19: "الجزائر", 20: "إندونيسيا", 21: "المغرب", 22: "البرتغال", 23: "الأردن" };
-  // أسماء دول يكتبها المستخدم يدويًا (عربي/إنجليزي) لطريقة بلدها مباشرة
+
   var COUNTRY_NAME_METHOD = { "مصر": 5, "egypt": 5, "قطر": 10, "qatar": 10, "السعودية": 4, "المملكة العربية السعودية": 4, "saudi arabia": 4, "المغرب": 21, "morocco": 21, "الإمارات": 16, "الامارات": 16, "united arab emirates": 16, "uae": 16, "الكويت": 9, "kuwait": 9, "البحرين": 8, "bahrain": 8, "عمان": 8, "oman": 8, "الأردن": 23, "الاردن": 23, "jordan": 23, "تونس": 18, "tunisia": 18, "الجزائر": 19, "algeria": 19 };
 
   var state = {
     timings: null, rawTimings: null, label: "", timezone: null, method: null,
     dateISO: null, fetchedAt: null, fromCache: false,
     tomorrowFajrEpoch: null, fetching: false, lastFetchAt: 0,
-    place: null // {type:"coords",lat,lon} أو {type:"city",city,country}
+    place: null
   };
 
   function $(id) { return document.getElementById(id); }
@@ -53,7 +43,7 @@ window.Prayer = (function () {
   function deviceTz() {
     try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (e) { return null; }
   }
-  // تاريخ اليوم (YYYY-MM-DD) داخل منطقة زمنية معينة
+
   function dateISOInTz(tz, when) {
     var d = when || new Date();
     if (!tz) return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -69,9 +59,8 @@ window.Prayer = (function () {
     var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + days));
     return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
   }
-  function apiDate(iso) { var p = iso.split("-"); return p[2] + "-" + p[1] + "-" + p[0]; } // DD-MM-YYYY
+  function apiDate(iso) { var p = iso.split("-"); return p[2] + "-" + p[1] + "-" + p[0]; }
 
-  // تحويل وقت حائطي (تاريخ + HH:MM) في منطقة زمنية إلى epoch بالملي ثانية
   function zonedEpoch(iso, hhmm, tz) {
     var dp = iso.split("-").map(Number), tp = hhmm.split(":").map(Number);
     if (!tz) return new Date(dp[0], dp[1] - 1, dp[2], tp[0], tp[1], 0, 0).getTime();
@@ -97,7 +86,7 @@ window.Prayer = (function () {
     var saved = null;
     try { saved = localStorage.getItem(METHOD_KEY); } catch (e) {}
     if (saved && saved !== "auto" && METHOD_NAMES[Number(saved)]) return Number(saved);
-    // الدولة المعروفة من عكس الترميز أولى من تخمين المنطقة الزمنية
+
     var cc = state.place && state.place.countryCode;
     if (cc && COUNTRY_METHOD[cc]) return COUNTRY_METHOD[cc];
     var cname = state.place && String(state.place.country || "").trim().toLowerCase();
@@ -106,15 +95,13 @@ window.Prayer = (function () {
     if (tz && TZ_METHOD[tz]) return TZ_METHOD[tz];
     if (tz && /^(America|Canada)\//.test(tz)) return 2;
     if (tz && /^Europe\//.test(tz)) return 3;
-    return 3; // رابطة العالم الإسلامي كافتراضي عالمي
+    return 3;
   }
 
-  // مذهب حساب العصر كما يفهمه Aladhan: school=0 جمهور، school=1 حنفي.
   function asrSchool() {
     try { return localStorage.getItem(SCHOOL_KEY) === "1" ? 1 : 0; } catch (e) { return 0; }
   }
-  // تعديلات الدقائق لكل وقت (من -60 إلى +60)، تُطبق محليًا على الوقت الخام
-  // حتى تعمل على الكاش أيضًا وبلا اعتماد على صيغة tune في الـ API.
+
   function tuneOffsets() {
     var out = {};
     ORDER.forEach(function (k) { out[k] = 0; });
@@ -133,7 +120,7 @@ window.Prayer = (function () {
     var total = ((p[0] * 60 + p[1] + minutes) % 1440 + 1440) % 1440;
     return pad(Math.floor(total / 60)) + ":" + pad(total % 60);
   }
-  // المواقيت المعروضة = الخام + تعديلات المستخدم؛ الخام يبقى في الكاش كما هو.
+
   function applyTune(rawTimings) {
     if (!rawTimings) return rawTimings;
     var tune = tuneOffsets(), out = {};
@@ -191,7 +178,7 @@ window.Prayer = (function () {
       }
       if (state.place && state.place.timezone) state.timezone = state.place.timezone;
       var c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-      // كاش بلا مكان محفوظ لا يُعرض أبدًا: لا مواقيت لمكان مجهول
+
       if (state.place && c && c.timings && typeof c.timings === "object" &&
           typeof c.dateISO === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.dateISO) &&
           ORDER.every(function (k) { return cleanTime(c.timings[k]); })) {
@@ -200,7 +187,7 @@ window.Prayer = (function () {
         state.dateISO = c.dateISO || null; state.fetchedAt = c.fetchedAt || null;
         state.fromCache = true;
       }
-      // توافق مع كاش النسخة القديمة ومكان المدينة القديم
+
       if (!state.place) {
         var city = JSON.parse(localStorage.getItem("azkar_city") || "null");
         if (city && typeof city.city === "string" && city.city) state.place = { type: "city", city: city.city, country: city.country || "" };
@@ -229,7 +216,7 @@ window.Prayer = (function () {
     if (!box || !state.timings) return;
     var now = Date.now();
     var next = nextPrayer(now);
-    // لا إعادة بناء لشبكة المواقيت إلا إذا تغيّرت المواقيت أو الصلاة القادمة (أداء)
+
     var sig = JSON.stringify(state.timings) + "|" + (next ? next.key : "none") + "|" + (state.label || "") + "|" + (state.dateISO || "");
     if (sig === lastRenderSig) { if (!next) ensureTomorrowFajr(); tickCountdown(); return; }
     lastRenderSig = sig;
@@ -255,8 +242,6 @@ window.Prayer = (function () {
     tickCountdown();
   }
 
-
-  // الواجهة الرئيسية الزجاجية: الصلاة التالية بارزة وتحتها باقي الصلوات مرتبة
   function renderHome(now, next) {
     var nameEl = $("homeNextName"), timeEl = $("homeNextTime"), grid = $("homePrayers"), placeEl = $("homePlace");
     if (!nameEl || !grid) return;
@@ -292,7 +277,7 @@ window.Prayer = (function () {
     return pad(h) + ":" + pad(m) + ":" + pad(sec);
   }
   function tickCountdown() {
-    if (document.hidden) return; // لا رسم والصفحة مخفية
+    if (document.hidden) return;
     var el = $("prayerCountdown");
     if (!el) return;
     if (!state.timings) { el.textContent = ""; return; }
@@ -306,7 +291,7 @@ window.Prayer = (function () {
     } else {
       text = "";
     }
-    if (el.textContent !== text) el.textContent = text; // كتابة DOM عند التغيّر فقط
+    if (el.textContent !== text) el.textContent = text;
     var home = $("homeCountdown");
     if (home) {
       var homeText = next ? "متبقي على الأذان: " + fmtCountdown(next.epoch - now)
@@ -368,7 +353,7 @@ window.Prayer = (function () {
   function setLocState(v) {
     try { localStorage.setItem(LOC_STATE_KEY, v); } catch (e) {}
   }
-  // إعلان تغيّر المكان/المنطقة الزمنية لبقية الأقسام (قبلة، إمساكية، شهر، هجري)
+
   function announcePlace() {
     try {
       window.dispatchEvent(new CustomEvent("azkar:place-changed", {
@@ -384,9 +369,7 @@ window.Prayer = (function () {
       .then(function (j) { if (timer) clearTimeout(timer); return j; })
       .catch(function (e) { if (timer) clearTimeout(timer); throw e; });
   }
-  // عكس ترميز مجاني بلا مفتاح: BigDataCloud للموقع الحي من المتصفح (سياسة استعمال
-  // عادل: إحداثيات الجهاز الحالية فقط)، وNominatim/OpenStreetMap بديلًا وللإحداثيات
-  // اليدوية/المحفوظة، بطلب واحد عند الحاجة فقط واحترام حد الطلب الواحد بالثانية.
+
   function reverseGeocode(lat, lon, realtime) {
     function fromBdc(j) {
       if (!j || (!j.city && !j.locality && !j.countryName)) throw new Error("empty");
@@ -412,7 +395,7 @@ window.Prayer = (function () {
       "?latitude=" + encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon) +
       "&localityLanguage=ar").then(fromBdc).catch(nominatim);
   }
-  // إثراء المكان المحفوظ باسمه الحقيقي (مدينة/دولة) وحفظه وإعادة العرض
+
   var geocoding = false;
   function enrichPlaceName(realtime) {
     if (geocoding || !navigator.onLine) return Promise.resolve(false);
@@ -421,7 +404,7 @@ window.Prayer = (function () {
     var lat = state.place.lat, lon = state.place.lon;
     return reverseGeocode(lat, lon, realtime).then(function (g) {
       geocoding = false;
-      // المكان قد يكون تغيّر أثناء الطلب: لا نلصق اسمًا بمكان آخر
+
       if (!state.place || state.place.type !== "coords" ||
           state.place.lat !== lat || state.place.lon !== lon) return false;
       state.place.city = g.city; state.place.locality = g.locality;
@@ -433,7 +416,7 @@ window.Prayer = (function () {
       lastRenderSig = "";
       if (state.timings) render(); else renderPlaceInfo();
       announcePlace();
-      // دولة معروفة الآن وطريقة تلقائية: أعد الجلب بطريقة بلدها إن اختلفت
+
       var savedMethod = null;
       try { savedMethod = localStorage.getItem(METHOD_KEY); } catch (e) {}
       if ((!savedMethod || savedMethod === "auto") && COUNTRY_METHOD[g.countryCode] &&
@@ -456,7 +439,7 @@ window.Prayer = (function () {
     var clearBtn = $("clearPlaceBtn");
     if (clearBtn) clearBtn.hidden = !state.place;
   }
-  // بلا مكان: لا مواقيت ولا عدّ ولا اسم مكان مخترع، والأساسيات تعمل عاديًا
+
   function renderNoPlace() {
     state.timings = null; state.rawTimings = null; state.label = "";
     state.dateISO = null; state.tomorrowFajrEpoch = null;
@@ -467,7 +450,7 @@ window.Prayer = (function () {
     if (nameEl) nameEl.textContent = "مواقيت الصلاة";
     if (timeEl) timeEl.textContent = "حدّد موقعك لتظهر مواقيت مكانك";
     if (grid) grid.textContent = "";
-    if (box) box.hidden = locState() === "later"; // الشاشة تبقى حتى اختيار صريح، و«ليس الآن» وحده يخفيها
+    if (box) box.hidden = locState() === "later";
     var cd = $("homeCountdown"); if (cd) cd.textContent = "";
     var pt = $("prayerTimes"); if (pt) pt.textContent = "";
     var pc = $("prayerCountdown"); if (pc) pc.textContent = "";
@@ -476,8 +459,6 @@ window.Prayer = (function () {
     renderPlaceInfo();
   }
 
-  // حساب محلي على الجهاز من آخر موقع محفوظ، بنفس الطريقة والمذهب المختارين.
-  // المدينة وحدها بلا إحداثيات لا تُحسب فلكيًا، فيُطلب حفظ الإحداثيات مرة.
   function localTimings(iso) {
     if (!state.place || state.place.type !== "coords" || !window.PrayerCalc) return null;
     var tz = state.timezone || deviceTz();
@@ -512,13 +493,12 @@ window.Prayer = (function () {
     return true;
   }
 
-  // الجلب الرئيسي: يحدّث الحالة والواجهة والكاش، ويرجع Promise<boolean>
   var pendingRefresh = false;
   function refresh(reason) {
     if (!state.place) return Promise.resolve(false);
     if (state.fetching) { pendingRefresh = true; return Promise.resolve(false); }
     if (!navigator.onLine) {
-      // دون اتصال: حساب فلكي محلي لليوم من آخر موقع محفوظ، لا مواقيت أمس
+
       var isoOff = dateISOInTz(state.timezone);
       if (applyLocal(isoOff,
           "غير متصل بالإنترنت — مواقيت اليوم محسوبة على جهازك من آخر موقع محفوظ" +
@@ -538,7 +518,7 @@ window.Prayer = (function () {
     var iso = dateISOInTz(state.timezone);
     var reqIso = iso;
     return fetchTimings(place, iso).then(function (res) {
-      // لو المنطقة الزمنية الحقيقية للمكان مختلفة عن التخمين، أعد الجلب بطريقة حسابها عند الاختيار التلقائي
+
       var savedMethod = null;
       try { savedMethod = localStorage.getItem(METHOD_KEY); } catch (e) {}
       var auto = !savedMethod || savedMethod === "auto";
@@ -553,7 +533,7 @@ window.Prayer = (function () {
       state.timings = applyTune(res.timings);
       state.timezone = res.timezone || state.timezone;
       state.method = res.method;
-      state.dateISO = reqIso; // تاريخ الطلب نفسه لا تاريخ لحظة الرد
+      state.dateISO = reqIso;
       state.label = placeLabel(place);
       state.fetchedAt = Date.now();
       state.lastFetchAt = Date.now();
@@ -571,7 +551,7 @@ window.Prayer = (function () {
         (asrSchool() === 1 ? " — العصر: حنفي (ظل مثليه)" : " — العصر: جمهور (ظل مثله)"));
       return true;
     }).catch(function () {
-      // فشل الخدمة لا يترك مواقيت أمس: احسب اليوم محليًا إن لم تكن عندنا مواقيت اليوم
+
       if (state.dateISO !== reqIso && applyLocal(reqIso,
           "تعذر الوصول لخدمة المواقيت — مواقيت اليوم محسوبة على جهازك من آخر موقع محفوظ، وستتحقق فور عودة الاتصال.")) {
         return true;
@@ -587,7 +567,7 @@ window.Prayer = (function () {
       return false;
     }).then(function (ok) {
       state.fetching = false;
-      // تغيّر المكان/الطريقة أثناء الجلب: أعد الجلب بالاختيار الجديد بدل عرض القديم
+
       if (pendingRefresh) { pendingRefresh = false; return refresh("pending"); }
       return ok;
     });
@@ -599,7 +579,7 @@ window.Prayer = (function () {
     if (state.tomorrowFajrEpoch && state.tomorrowFajrEpoch > Date.now()) return;
     var iso = addDaysISO(dateISOInTz(state.timezone), 1);
     if (!navigator.onLine) {
-      // فجر الغد يُحسب محليًا أيضًا، فيكمل العد التنازلي والأذان دون اتصال
+
       var local = localTimings(iso);
       if (local) {
         state.tomorrowFajrEpoch = zonedEpoch(iso,
@@ -642,8 +622,6 @@ window.Prayer = (function () {
     else if (state.timings) { lastRenderSig = ""; render(); }
   }
 
-  // فحص إذن الموقع بمهلة قصيرة: بيئة لا تستجيب لا تعلّق الطلب،
-  // وغياب الرد يعامل كحالة غير معروفة لا كرفض.
   function queryPermission(timeoutMs) {
     return new Promise(function (resolve) {
       if (!navigator.permissions || !navigator.permissions.query) { resolve("unknown"); return; }
@@ -662,16 +640,13 @@ window.Prayer = (function () {
     var box = $("homeLocBox"); if (box && !state.place) box.hidden = false;
     var m = $("homeLocMsg"); if (m && msg) m.textContent = msg;
   }
-  // «ليس الآن» اختيار صريح وحده يوقف الطلب التلقائي؛ الزر اليدوي يعيده
+
   function locNotNow() {
     setLocState("later");
     var box = $("homeLocBox"); if (box) box.hidden = true;
     if (!state.place) renderNoPlace();
   }
 
-  // بوابة الموقع أولًا في أول فتح: الموقع ثم التسجيل ثم الرئيسية.
-  // فشل الإذن أو موقع الهاتف المقفول لا يحفظ رفضًا ولا يغلق البوابة:
-  // رسالة واضحة وزر «حاول تاني» حتى يفعّل المستخدم الموقع ويؤكد.
   function gateActive() {
     return document.documentElement.classList.contains("loc-required");
   }
@@ -684,7 +659,7 @@ window.Prayer = (function () {
     var g = $("locGate"); if (g) g.hidden = true;
     try { window.dispatchEvent(new CustomEvent("azkar:loc-gate-done")); } catch (e) {}
   }
-  // بعد نجاح التحديد: تأكيد بالمكان والمواقيت أن كله تمام، وبعدها التسجيل
+
   function gateConfirmWait() {
     if (!gateActive()) return;
     gateMsg("تم تحديد موقعك، جارٍ جلب اسم المكان ومواقيت الصلاة…", false);
@@ -702,7 +677,7 @@ window.Prayer = (function () {
         if (c) c.hidden = false;
         gateMsg("", false);
         var allow = $("locGateAllowBtn"); if (allow) allow.hidden = true;
-      } else if (tries > 40) { // نحو 20 ثانية: لا تعليق للأبد
+      } else if (tries > 40) {
         clearInterval(timer);
         if (state.place) {
           var c2 = $("locGateConfirm"), ct2 = $("locGateConfirmText");
@@ -719,9 +694,6 @@ window.Prayer = (function () {
     }, 500);
   }
 
-
-  // رفض/حظر إذن الموقع: الإحداثيات لا تصل أصلًا لأي خادم، والضغط المتكرر
-  // على «تحديد موقعي» لا يعيد نافذة الإذن ما دام الحظر قائمًا في المتصفح.
   function inAppBrowser() {
     var ua = navigator.userAgent || "";
     return /FBAN|FBAV|FB_IAB|Instagram|Messenger|WhatsApp|Telegram|Snapchat|Line\/|Twitter|TikTok|musical_ly|; wv\)/i.test(ua);
@@ -762,8 +734,6 @@ window.Prayer = (function () {
     var retry = $("locRetryBtn"); if (retry) retry.hidden = true;
   }
 
-  // بحث مدينة يدوي بلا إذن موقع: Photon أولًا وNominatim بديلًا،
-  // والاختيار يحفظ الإحداثيات والبلد فيتظبط كل شيء على المدينة المختارة.
   function searchCities(query) {
     function fromPhoton(j) {
       var feats = (j && j.features) || [];
@@ -801,7 +771,7 @@ window.Prayer = (function () {
       });
   }
   function chooseCityResult(r) {
-    setLocState("manual"); // اختيار المدينة صريح: لا طلب موقع بعدها
+    setLocState("manual");
     hideDeniedHelp();
     var label = [r.city, r.region, r.country].filter(function (x, i, a) {
       return x && a.indexOf(x) === i;
@@ -813,7 +783,7 @@ window.Prayer = (function () {
     var locBox = $("homeLocBox"); if (locBox) locBox.hidden = true;
     gateConfirmWait();
   }
-  // واجهة بحث موحدة للبوابة والرئيسية وصفحة المواقيت
+
   function wireCitySearch(cityId, countryId, btnId, resultsId) {
     var cityEl = $(cityId), countryEl = $(countryId), btn = $(btnId), box = $(resultsId);
     if (!cityEl || !btn || !box) return;
@@ -878,9 +848,6 @@ window.Prayer = (function () {
     if (countryEl) countryEl.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); run(); } });
   }
 
-  // طلب إذن الموقع بضغطة المستخدم على «السماح» أو زر الرئيسية.
-  // لا تُحفظ أي حالة سؤال/رفض هنا: الحظر دون طلب ظاهر ليس رفضًا نهائيًا،
-  // فتبقى الشاشة ظاهرة ليختار المستخدم بنفسه (سماح/مدينة/ليس الآن).
   function loadByLocation(manual) {
     if (!navigator.geolocation) {
       if (gateActive()) gateMsg("المتصفح لا يدعم تحديد الموقع. أدخل مدينتك يدويًا بالأسفل، أو اختر «ليس الآن».", false);
@@ -898,10 +865,10 @@ window.Prayer = (function () {
         var box = $("homeLocBox"); if (box) box.hidden = true;
         useCoords(pos.coords.latitude, pos.coords.longitude, manual ? "manual" : "auto", true);
         gateConfirmWait();
-        watchLocation(); // الإذن ممنوح الآن: تحديث هادئ عند تحرك معتبر فقط
+        watchLocation();
       },
       function (err) {
-        // لا حفظ لرفض: قد تكون بيئة العرض حظرت الإذن دون طلب ظاهر أصلًا
+
         if (state.place) {
           if (err && err.code === 1) {
             showDeniedHelp();
@@ -920,14 +887,13 @@ window.Prayer = (function () {
           if (gateActive()) gateMsg(msg, true);
         }
       },
-      { timeout: 15000, maximumAge: 0, enableHighAccuracy: true } // كشف طازج دائمًا: موقع هاتف مقفول لا يمر بإحداثيات قديمة
+      { timeout: 15000, maximumAge: 0, enableHighAccuracy: true }
     );
   }
 
-  // مسح المكان المحفوظ: تعود حالة «بلا مكان» بلا مواقيت، وبلا طلب تلقائي جديد
   function clearPlace() {
     state.place = null; state.timezone = null; state.method = null;
-    try { localStorage.removeItem(LOC_STATE_KEY); } catch (e) {} // تعود شاشة الاختيار صراحة
+    try { localStorage.removeItem(LOC_STATE_KEY); } catch (e) {}
     try {
       localStorage.removeItem(PLACE_KEY);
       localStorage.removeItem(CACHE_KEY);
@@ -945,7 +911,6 @@ window.Prayer = (function () {
     announcePlace();
   }
 
-  // إحداثيات يدوية محفوظة: بها تُحسب المواقيت والقبلة على الجهاز دون اتصال
   function loadByCoords() {
     var lat = Number($("latInput").value), lon = Number($("lonInput").value);
     if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180 ||
@@ -964,7 +929,7 @@ window.Prayer = (function () {
     var city = cityEl.value.trim();
     var country = countryEl.value.trim();
     if (!city) { setInfo("اكتب اسم المدينة أولًا."); showLocSheet("اكتب اسم المدينة أولًا، أو اسمح بتحديد موقعك، أو اختر «ليس الآن»."); return; }
-    setLocState("manual"); // إدخال المدينة اختيار صريح يوقف شاشة الطلب
+    setLocState("manual");
     var locBox = $("homeLocBox"); if (locBox) locBox.hidden = true;
     state.place = { type: "city", city: city, country: country, countryCode: "",
       label: country ? city + "، " + country : city };
@@ -983,7 +948,7 @@ window.Prayer = (function () {
     watching = true;
     navigator.geolocation.watchPosition(
       function (pos) {
-        // تحديث هادئ فقط عند تحرّك معتبر (أكثر من ~10 كم): اسم ومواقيت المكان الجديد
+
         if (state.place && state.place.type === "coords") {
           if (distanceKm(state.place.lat, state.place.lon, pos.coords.latitude, pos.coords.longitude) > 10) {
             useCoords(pos.coords.latitude, pos.coords.longitude, "moved", true);
@@ -994,7 +959,7 @@ window.Prayer = (function () {
       { timeout: 20000, maximumAge: 900000 }
     );
   }
-  // لا مراقبة إلا والإذن ممنوح أصلًا، حتى لا تظهر نافذة طلب جديدة في فتحات لاحقة
+
   function watchLocation() {
     if (watching) return;
     queryPermission(1500).then(function (perm) {
@@ -1004,7 +969,7 @@ window.Prayer = (function () {
 
   function init() {
     loadSaved();
-    // ملء حقول المدينة المحفوظة وطريقة الحساب
+
     try {
       if (state.place && state.place.type === "city") {
         $("cityInput").value = state.place.city || "";
@@ -1018,7 +983,6 @@ window.Prayer = (function () {
       if (sel) sel.value = localStorage.getItem(METHOD_KEY) || "auto";
     } catch (e) {}
 
-    // عرض المحفوظ فورًا ثم التحديث من الشبكة
     if (state.timings) {
       render();
       setStatus(navigator.onLine ? "جارٍ تحديث المواقيت…" :
@@ -1032,7 +996,7 @@ window.Prayer = (function () {
     if (homeUpdateBtn) homeUpdateBtn.addEventListener("click", function () { loadByLocation(true); });
     var laterBtn = $("homeLocLaterBtn");
     if (laterBtn) laterBtn.addEventListener("click", locNotNow);
-    // أزرار بوابة الموقع أولًا
+
     if (gateActive()) { var gate = $("locGate"); if (gate) gate.hidden = false; }
     var gateAllow = $("locGateAllowBtn");
     if (gateAllow) gateAllow.addEventListener("click", function () { loadByLocation(true); });
@@ -1060,7 +1024,7 @@ window.Prayer = (function () {
       schoolSel.value = String(asrSchool());
       schoolSel.addEventListener("change", function () {
         try { localStorage.setItem(SCHOOL_KEY, schoolSel.value === "1" ? "1" : "0"); } catch (e) {}
-        refresh("school"); // مذهب العصر يغيّر وقت العصر نفسه فيُعاد الجلب
+        refresh("school");
       });
     }
     var tune = tuneOffsets();
@@ -1074,7 +1038,7 @@ window.Prayer = (function () {
         all[k] = isFinite(v) ? Math.max(-60, Math.min(60, v)) : 0;
         input.value = all[k];
         try { localStorage.setItem(TUNE_KEY, JSON.stringify(all)); } catch (e) {}
-        // التعديل محلي فوري على الخام والكاش، بلا انتظار شبكة
+
         if (state.rawTimings) { state.timings = applyTune(state.rawTimings); lastRenderSig = ""; render(); }
         state.tomorrowFajrEpoch = null;
       });
@@ -1085,10 +1049,9 @@ window.Prayer = (function () {
       refresh("method");
     });
 
-    // تحديث فوري عند عودة الإنترنت
     window.addEventListener("online", function () { refresh("online"); });
     window.addEventListener("offline", function () { refresh("offline"); });
-    // تحديث عند رجوع الصفحة للواجهة إن مر وقت أو تغيّر اليوم
+
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && state.place &&
           (dateISOInTz(state.timezone) !== state.dateISO || Date.now() - state.lastFetchAt > 3600000)) {
@@ -1096,16 +1059,12 @@ window.Prayer = (function () {
       }
     });
 
-    // عدّاد حي كل ثانية + فحص تغيّر اليوم وإعادة تمييز الصلاة القادمة كل دقيقة
     setInterval(tickCountdown, 1000);
     setInterval(function () {
       if (state.timings) render();
       if (state.place && state.dateISO && dateISOInTz(state.timezone) !== state.dateISO) refresh("newday");
     }, 60000);
 
-    // البدء: مكان محفوظ فورًا، وإذن ممنوح أصلًا يحدد تلقائيًا بلا شاشة،
-    // وإلا شاشة شرح تبقى حتى اختيار صريح (سماح/مدينة/ليس الآن)؛
-    // وحالات asked/denied القديمة لا تعني اختيارًا فتظهر الشاشة من جديد.
     renderPlaceInfo();
     if (state.place) {
       var locBox = $("homeLocBox"); if (locBox) locBox.hidden = true;
@@ -1113,19 +1072,18 @@ window.Prayer = (function () {
       enrichPlaceName(false);
       watchLocation();
     } else if (locState() === "later") {
-      renderNoPlace(); // اختيار صريح سابق: لا طلب تلقائي، والزر اليدوي ظاهر
+      renderNoPlace();
     } else {
       renderNoPlace();
       showLocSheet("");
       queryPermission(1500).then(function (perm) {
         if (state.place) return;
-        if (perm === "granted") loadByLocation(false); // ممنوح أصلًا: تلقائي بلا شاشة
-        else showLocSheet(""); // prompt/denied/غير معروف: الشاشة تبقى لاختيار المستخدم
+        if (perm === "granted") loadByLocation(false);
+        else showLocSheet("");
       });
     }
   }
 
-  // واجهة للأذان/القبلة: صلوات اليوم الخمس بمواعيد epoch، والمكان الحالي
   function schedule() {
     return prayerEpochs().filter(function (r) { return r.key !== "Sunrise"; })
       .map(function (r) { return { key: r.key, name: NAMES[r.key], epoch: r.epoch, time: r.time, dateISO: state.dateISO }; });

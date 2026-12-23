@@ -1,7 +1,4 @@
-// لوحة التحكم السفلية الثابتة، مثل التطبيقات الكبيرة: ثلاثة أزرار فقط.
-// «الرئيسية» الصفحة الحالية كما هي، «الصلاة» كل ما يخص الصلاة،
-// و«أنت» بصورة المستخدم الصغيرة وتحتها كلمة أنت.
-// كل زر يفتح صفحته المستقلة، واللوحة تختفي أثناء بوابتي الموقع والتسجيل.
+// لوحة التحكم السفلية الثابتة، مثل التطبيقات الكبيرة
 window.BottomNav = (function () {
   "use strict";
   var PAGES = ["home", "prayerpage", "you"];
@@ -14,13 +11,13 @@ window.BottomNav = (function () {
   }
 
   var avatarSig = null;
-  var glossGeom = {}; // قياسات اللمعة مخزنة: لا قراءة تخطيط مع كل تنقل
+  var glossGeom = {};
   function paintAvatar() {
     var slot = document.getElementById("bottomNavAvatar");
     if (!slot) return;
     var p = profile();
     var sig = p ? (p.photo || "") + "|" + (p.firstName || "") : "";
-    if (sig === avatarSig) return; // لا إعادة إنشاء صورة بلا تغيير
+    if (sig === avatarSig) return;
     avatarSig = sig;
     slot.textContent = "";
     if (p && p.photo && String(p.photo).indexOf("data:image/") === 0) {
@@ -45,7 +42,7 @@ window.BottomNav = (function () {
   function paint() {
     var nav = document.getElementById("bottomNav");
     if (!nav) return;
-    // أثناء بوابة الموقع أو صفحة التسجيل لا لوحة تحت، فالصفحة الأولى وحدها.
+
     var locGate = document.getElementById("locGate");
     var profileGate = document.querySelector(".profile-page:not([hidden])");
     nav.hidden = !!((locGate && !locGate.hidden) || profileGate);
@@ -55,10 +52,9 @@ window.BottomNav = (function () {
       var on = btn.getAttribute("data-page") === current;
       btn.classList.toggle("active", on);
       btn.setAttribute("aria-current", on ? "page" : "false");
-      // اللمعة تنزلق لمكان الزر المفتوح بعرضه نفسه، بحركة ناعمة واحدة.
+
       if (on && gloss) {
-        // قياس حي كل رسم: التخزين كان يثبّت لمعة بعرض أو موضع قديم
-        // بعد البوابات أو تحميل الخطوط فتختفي من أول فتح.
+
         if (!btn.offsetWidth) { gloss.style.opacity = "0"; return; }
         gloss.style.width = btn.offsetWidth + "px";
         gloss.style.transform = "translateX(" + btn.offsetLeft + "px)";
@@ -83,7 +79,7 @@ window.BottomNav = (function () {
       btn.addEventListener("click", function () { go(btn.getAttribute("data-page")); });
     });
     paint();
-    // بلا مؤقت دوري: نرسم عند تغير الصفحة الظاهرة فقط، مجمعًا في إطار واحد.
+
     var queued = false;
     var obs = new MutationObserver(function () {
       if (queued) return; queued = true;
@@ -97,7 +93,7 @@ window.BottomNav = (function () {
     if (gate) obs.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
     var profileGate = document.querySelector(".profile-page");
     if (profileGate) obs.observe(profileGate, { attributes: true, attributeFilter: ["hidden"] });
-    // بوابتا أول فتح تفتحان وتغلقان بكلاسات على html: نرسم اللمعة بعدها
+
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("resize", function () { glossGeom = {}; paint(); });
     window.addEventListener("load", function () { requestAnimationFrame(paint); });

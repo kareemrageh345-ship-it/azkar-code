@@ -1,6 +1,4 @@
-// البحث السريع: اكتب اسم قسم أو سورة واذهب إليه بضغطة،
-// أو اضغط Ctrl+K (أو /) من أي مكان. الفهرس من شريط الأيقونات نفسه
-// وقائمة السور المحلية، فلا يتقادم عند إضافة أقسام جديدة للشريط.
+// البحث السريع
 (function (root) {
   "use strict";
 
@@ -11,7 +9,7 @@
       .replace(/[ٱإأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
       .trim().toLowerCase();
   }
-  // ترتيب النتائج: يبدأ بالعبارة، ثم يحويها، ثم يحوي كل كلماتها
+
   function score(query, label) {
     var q = norm(query), l = norm(label);
     if (!q) return 1;
@@ -109,7 +107,7 @@
     render();
   }
   function open() {
-    // نفتح صفحة البحث السريع من شريط الأيقونات نفسه حتى يبقى الرجوع خطوة خطوة
+
     var btn = document.querySelector('#tabs button[data-tab-label="بحث سريع"]');
     if (btn) btn.click();
     requestAnimationFrame(function () { if (inputEl) inputEl.focus(); });

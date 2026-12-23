@@ -1,6 +1,4 @@
-// صفحة «أنت»: صورتك واسمك فوق، وتحت لوحة بياناتك اليوم والشهر والسنة،
-// وزر تصفير الإحصائيات من الأول، وزر الإعدادات.
-// الأرقام من دفتر النشاط (stats-log.js) ومن سجلات الأقسام الأصلية نفسها.
+// صفحة «أنت»
 window.YouPage = (function () {
   "use strict";
   var resetArmed = false, resetTimer = null;
@@ -142,9 +140,6 @@ window.YouPage = (function () {
       if (chip) chip.click();
     });
 
-    // تصفير كل فترة وحدها: زر لليوم وزر للشهر وزر للسنة، ضغطة أولى
-    // للتنبيه وثانية للتأكيد، بلا confirm. تصفير اليوم يصفّر تسبيحات
-    // اليوم، والشهر يصفّر الشهر كله، والسنة تصفّر السنة كلها.
     var resetMsg = document.getElementById("youResetStatsMsg");
     var labels = { day: "↺ تصفير اليوم", month: "↺ تصفير الشهر", year: "↺ تصفير السنة" };
     var scopes = { day: "ستُصفَّر إحصائيات اليوم فقط، ومنها التسبيحات",
@@ -169,7 +164,7 @@ window.YouPage = (function () {
         window.ActivityLog.reset(period);
         btn.textContent = labels[period];
         if (resetMsg) resetMsg.textContent = "بداية جديدة 🌿 تقبل الله منك";
-        paintStats(); // كل أرقام الفترة صفر فورًا، ومنها التسبيحات
+        paintStats();
       });
     });
   }

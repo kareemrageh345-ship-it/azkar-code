@@ -7,8 +7,6 @@
 import tkinter as tk
 from tkinter import messagebox
 
-# اختياري: لتحسين عرض العربية في بعض الأنظمة
-# pip install arabic-reshaper python-bidi
 try:
     import arabic_reshaper
     from bidi.algorithm import get_display
@@ -18,7 +16,6 @@ try:
 except ImportError:
     def ar(text):
         return text
-
 
 AZKAR = [
     ("سبحان الله", 33),
@@ -30,7 +27,6 @@ AZKAR = [
     ("سبحان الله وبحمده", 100),
     ("لا حول ولا قوة إلا بالله", 10),
 ]
-
 
 class AzkarApp:
     def __init__(self, root):
@@ -88,7 +84,6 @@ class AzkarApp:
             width=12, command=self.next_zikr,
         ).grid(row=0, column=2, padx=6)
 
-        # مسافة لعدّ التسبيح
         root.bind("<space>", lambda event: self.increment())
 
         self.update_ui()
@@ -122,7 +117,6 @@ class AzkarApp:
     def reset(self):
         self.count = 0
         self.update_ui()
-
 
 if __name__ == "__main__":
     root = tk.Tk()

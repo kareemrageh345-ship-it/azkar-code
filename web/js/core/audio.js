@@ -1,6 +1,4 @@
-// الصوت الحقيقي فقط — لا قراءة آلية (TTS):
-// - القرآن والأذكار القرآنية: تلاوة القارئ المختار آية بآية من everyayah.com
-// - الأدعية والأذكار غير القرآنية: تسجيلات «حصن المسلم» البشرية (حمد الدريهم) من hisnmuslim.com
+// الصوت الحقيقي فقط — لا قراءة آلية (TTS)
 window.AzkarAudio = (function () {
   "use strict";
   var RECITERS = [
@@ -23,32 +21,31 @@ window.AzkarAudio = (function () {
     if (found) reciter = found;
   } catch (e) {}
 
-  var audio = null;          // عنصر Audio واحد فقط
-  var queue = [];            // روابط متسلسلة (آيات)
+  var audio = null;
+  var queue = [];
   var qIndex = 0;
   var playing = false;
-  var currentKey = null;     // مفتاح ما يُشغَّل الآن لتمييز الزر
-  var stateListeners = [];   // مستمعو حالة الصوت: الواجهة الرئيسية والأدعية المصنفة وغيرهما
-  var onTrack = null;        // callback(index) عند بدء كل مقطع (لتمييز الآية)
-  var pausedByClose = false; // أوقفناه لأن الواجهة أُغلقت تمامًا، لا لأنها صُغّرت
-  var pageClosing = false;   // يمنع بدء مقطع جديد أثناء إغلاق الصفحة
+  var currentKey = null;
+  var stateListeners = [];
+  var onTrack = null;
+  var pausedByClose = false;
+  var pageClosing = false;
   var currentTitle = "رفيق المؤمن";
   var CLOSE_STATE_KEY = "azkar_audio_close_state";
   var RATE_KEY = "azkar_playback_rate";
-  var playbackRate = 1; // سرعة التلاوة: 0.5 إلى 2
+  var playbackRate = 1;
   try {
     var savedRate = Number(localStorage.getItem(RATE_KEY));
     if (isFinite(savedRate) && savedRate >= 0.5 && savedRate <= 2) playbackRate = savedRate;
   } catch (e) {}
-  var sleepTimer = null, sleepEndsAt = 0; // مؤقت النوم: إيقاف الصوت بعد مدة يختارها المستخدم
+  var sleepTimer = null, sleepEndsAt = 0;
 
   function pad3(n) { return String(n).padStart(3, "0"); }
   function ayahUrl(surah, ayah) {
     return "https://everyayah.com/data/" + reciter.folder + "/" + pad3(surah) + pad3(ayah) + ".mp3";
   }
-  function hisnUrl(id) { return "audio/hisn/" + id + ".mp3"; } // تسجيلات حصن المسلم داخل التطبيق
-  // مرآة بديلة موثقة لنفس القارئ عند فشل المصدر الأول: شبكة إسلاميك
-  // (AlQuran Cloud) برقم الآية العالمي، فلا صوت منسوب لغير صاحبه.
+  function hisnUrl(id) { return "audio/hisn/" + id + ".mp3"; }
+
   var AYAH_COUNTS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
   function globalAyah(surah, ayah) {
     var n = ayah;
@@ -60,14 +57,13 @@ window.AzkarAudio = (function () {
     return "https://cdn.islamic.network/quran/audio/128/" + reciter.edition + "/" + globalAyah(surah, ayah) + ".mp3";
   }
 
-  // keyOverride يمرّر مفتاح الصوت الذي توقف فعلًا، لأن stop يصفّر currentKey قبل الإشعار.
   function emit(state, msg, keyOverride) {
     var k = keyOverride !== undefined ? keyOverride : currentKey;
     stateListeners.slice().forEach(function (cb) {
       try { cb(state, msg, k); } catch (e) {}
     });
   }
-  // تسجيل مستمع إضافي بلا إلغاء مستمع الواجهة الرئيسية، ويعيد دالة إلغاء التسجيل.
+
   function onState(cb) {
     if (typeof cb !== "function") return function () {};
     if (stateListeners.indexOf(cb) === -1) stateListeners.push(cb);
@@ -77,10 +73,8 @@ window.AzkarAudio = (function () {
     };
   }
 
-  // نية كريم بعد التصحيح: التصغير/الإخفاء لا يوقف الصوت، والإغلاق التام فقط يوقفه.
-  // لذلك لا نستمع هنا إلى visibilitychange أو blur أو freeze بقصد الإيقاف.
   function saveCloseState() {
-    if (window.__azkarFactoryResetting) return; // بدء من جديد: لا نعيد حفظ شيء
+    if (window.__azkarFactoryResetting) return;
     try {
       localStorage.setItem(CLOSE_STATE_KEY, JSON.stringify({
         key: currentKey, index: qIndex, title: currentTitle,
@@ -90,8 +84,6 @@ window.AzkarAudio = (function () {
     } catch (e) {}
   }
 
-  // Media Session تساعد النظام على إبقاء الصوت والتحكم فيه أثناء التصغير،
-  // لكنها لا تضمن الخلفية إن أغلقت بيئة العرض الصفحة نفسها.
   function updateMediaSession(state) {
     try {
       if (!("mediaSession" in navigator)) return;
@@ -132,7 +124,6 @@ window.AzkarAudio = (function () {
     });
   }
 
-  // الإغلاق التام فقط: نحفظ الموضع ونوقف، ولا نشغّل تلقائيًا عند إعادة الفتح.
   function pauseForClose() {
     if (pageClosing) return;
     pageClosing = true;
@@ -146,10 +137,9 @@ window.AzkarAudio = (function () {
   }
   window.addEventListener("pagehide", pauseForClose);
   window.addEventListener("beforeunload", pauseForClose);
-  // الرجوع/التقدم بزر الهاتف أو المتصفح تنقّل بين الصفحات فيقف أي صوت،
-  // ومنه الأدعية المصنفة لأنها مسجلة هنا. التصغير لا يطلق popstate فيكمل الصوت.
+
   window.addEventListener("popstate", function () { stop(); });
-  // إن عادت الصفحة من ذاكرة المتصفح، نبقى متوقفين حتى يضغط المستخدم بنفسه.
+
   window.addEventListener("pageshow", function () { pageClosing = false; });
 
   function ensureAudio() {
@@ -158,7 +148,7 @@ window.AzkarAudio = (function () {
     audio.preload = "auto";
     audio.setAttribute("playsinline", "");
     audio.style.display = "none";
-    if (document.body) document.body.appendChild(audio); // عنصر حي في الصفحة: تشغيل موثوق في WebView
+    if (document.body) document.body.appendChild(audio);
     audio.playbackRate = playbackRate;
     installMediaHandlers();
     audio.addEventListener("ended", function () {
@@ -166,7 +156,7 @@ window.AzkarAudio = (function () {
       else { playing = false; pausedByClose = false; updateMediaSession("none"); emit("ended"); }
     });
     audio.addEventListener("error", function () {
-      // فشل المصدر الأول: جرّب المرآة البديلة لنفس القارئ مرة واحدة
+
       var fb = audio.dataset.fallback;
       if (fb && audio.src !== fb && navigator.onLine !== false) {
         audio.dataset.fallback = "";
@@ -190,10 +180,10 @@ window.AzkarAudio = (function () {
   }
 
   function playCurrent() {
-    // التصغير لا يمنع المقطع التالي؛ الإغلاق التام وحده يمنع بدء أي مقطع جديد.
+
     if (pageClosing) return;
     var a = ensureAudio();
-    a.playbackRate = playbackRate; // السرعة المختارة تسري على كل آية تالية
+    a.playbackRate = playbackRate;
     var entry = queue[qIndex];
     a.src = typeof entry === "string" ? entry : entry.src;
     a.dataset.fallback = (entry && entry.fallback) || "";
@@ -226,18 +216,16 @@ window.AzkarAudio = (function () {
     return "رفيق المؤمن";
   }
 
-  // تشغيل قائمة روابط متسلسلة بمفتاح تعريف (لتمييز الزر/الموضع)
   function playQueue(urls, key, trackCb, title) {
     if (!urls || !urls.length) return false;
-    // نفس المحتوى أثناء التشغيل = إيقاف مؤقت/استئناف
+
     if (currentKey === key && audio && queue.length) {
       if (playing) { audio.pause(); return true; }
       var p = audio.play();
       if (p && p.catch) p.catch(function () { emit("error", "تعذر التشغيل"); });
       return true;
     }
-    // الصوت بث بالنت فقط بطلب كريم ولا يُحمَّل: دون اتصال رسالة بسيطة فورًا
-    // بلا تعليق أو خطأ تقني، وباقي البرنامج يكمل عادي.
+
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       emit("error", "الصوت يحتاج اتصالًا بالإنترنت", key);
       return true;
@@ -258,7 +246,6 @@ window.AzkarAudio = (function () {
     emit("stopped", null, stoppedKey);
   }
 
-  // تشغيل ذكر من البيانات: قرآني بصوت القارئ، وغيره بتسجيل حصن المسلم
   function playItem(item, key) {
     if (!item || !item.audio) return false;
     if (item.audio.quran) {
@@ -280,11 +267,10 @@ window.AzkarAudio = (function () {
     var changed = r.id !== reciter.id;
     reciter = r;
     try { localStorage.setItem(KEY, id); } catch (e) {}
-    if (changed) stop(); // يؤثر فورًا: الإيقاف الحالي والتشغيل التالي بالصوت الجديد
+    if (changed) stop();
     return reciter;
   }
 
-  // سرعة التلاوة: تُحفظ وتسري فورًا على ما يُشغَّل الآن وما بعده.
   function setPlaybackRate(rate) {
     var r = Number(rate);
     if (!isFinite(r)) return playbackRate;
@@ -293,7 +279,7 @@ window.AzkarAudio = (function () {
     if (audio) audio.playbackRate = playbackRate;
     return playbackRate;
   }
-  // مؤقت النوم: بعد الدقائق المختارة يقف الصوت (0 = إلغاء). لا يعيد التشغيل وحده.
+
   function setSleepTimer(minutes, onDone) {
     if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
     sleepEndsAt = 0;

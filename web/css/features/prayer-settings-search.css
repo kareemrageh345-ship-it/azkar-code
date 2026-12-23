@@ -1,0 +1,46 @@
+/* ميزات و */
+.tune-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:10px 0}
+.tune-grid label{margin:0;font-size:.92rem}
+.tune-grid input{margin-top:4px;text-align:center}
+
+.us-group{margin:14px 0 6px;color:var(--accent)}
+.us-results,.nc-list{list-style:none;padding:0;margin:8px 0}
+.us-results li,.nc-list li{margin:6px 0}
+.us-results button{width:100%;text-align:start;border-radius:16px;padding:12px 16px}
+.us-results small,.nc-list small{color:var(--muted);display:block}
+.nc-list li{border:1px solid var(--border);border-radius:16px;padding:12px 16px;
+  background:var(--accent-soft)}
+.nc-list li.nc-unread{border-color:var(--accent);border-width:2px}
+.nc-badge{background:var(--accent);color:var(--on-accent);border-radius:999px;
+  padding:1px 10px;font-weight:800;font-size:.85rem}
+
+.qada-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;
+  border:1px solid var(--border);border-radius:18px;padding:10px 14px}
+.qada-row b{flex:1 1 90px}
+.qada-row .qada-count{font-size:1.4rem;color:var(--accent);min-width:56px;text-align:center}
+.qada-row button{min-width:52px;min-height:52px;font-size:1.2rem}
+.qada-row input{width:96px;margin:0;text-align:center}
+
+body.azkar-seniors button{min-height:64px;font-size:1.25rem;border-radius:20px}
+body.azkar-seniors nav#tabs .tab-icon{min-width:92px;max-width:120px;padding:14px 8px}
+body.azkar-seniors nav#tabs .tab-icon-glyph{font-size:2rem}
+body.azkar-seniors nav#tabs .tab-icon-label{font-size:1rem;line-height:1.45}
+body.azkar-seniors .counter{min-height:150px;font-size:2.2rem}
+body.azkar-seniors input,body.azkar-seniors select{min-height:60px;font-size:1.2rem}
+body.azkar-seniors .card{padding:22px 18px}
+body.azkar-seniors a{text-decoration:underline}
+
+@media (prefers-reduced-motion:reduce){
+  .us-results button,.nc-list li{transition:none}
+}
+
+.offline-indicator{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+  z-index:60;text-align:center;padding:10px 14px;border-radius:999px;
+  background:var(--card);color:var(--text);border:1px solid var(--border);
+  box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:.95rem}
+.offline-hadith-list{display:grid;gap:8px;margin:10px 0}
+.offline-hadith-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  border:1px solid var(--border);border-radius:16px;padding:10px 14px}
+.offline-hadith-row span{flex:1 1 180px;font-weight:700}
+.offline-hadith-row small{flex:1 1 130px}
+@media (prefers-reduced-motion:reduce){.offline-indicator{transition:none}}

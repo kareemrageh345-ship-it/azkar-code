@@ -1,14 +1,10 @@
-// وضع الحفظ: تكرار نطاق آيات بصوت القارئ المختار + إخفاء تدريجي للكلمات للمراجعة من الذاكرة.
-// يعتمد على واجهة Quran الموعودة: current() و ayahs() و playRange(start,end,repeat,trackCb)
-// و highlight(n)، ويتعامل بأمان عند غياب أيٍّ منها (بديله: بناء قائمة الصوت بنفسه).
-// عقد playRange المتوقع من quran.js: تكرار كل آية repeat مرات متتالية قبل الانتقال لما بعدها،
-// و trackCb يُستدعى برقم الآية الجارية (ayahNumber) عند بدء كل مقطع.
+// وضع الحفظ
 window.Hifz = (function () {
   "use strict";
   var active = false;
   var bound = false;
   var lastSurah = null;
-  var originals = {}; // "surah:ayah" -> innerHTML الأصلي لاستعادته حرفيًا عند الإيقاف
+  var originals = {};
   var toastFn = function (m) { if (window.AzkarApp && window.AzkarApp.toast) window.AzkarApp.toast(m); };
 
   function $(id) { return document.getElementById(id); }
@@ -28,13 +24,12 @@ window.Hifz = (function () {
     return (s && window.SURAHS && window.SURAHS[s - 1]) ? window.SURAHS[s - 1].ayahs : 0;
   }
 
-  // ---------- إخفاء الكلمات ----------
   function hideLevel() {
     var sel = $("hifzHideLevel");
     var v = sel ? parseInt(sel.value, 10) : 0;
     return isNaN(v) ? 0 : Math.max(0, Math.min(3, v));
   }
-  // مستوى 1: كلمة ظاهرة وكلمة مخفية بالتناوب، 2: إخفاء أغلب الكلمات (تظهر كل رابعة)، 3: الكل
+
   function shouldHide(level, i) {
     if (level === 1) return i % 2 === 1;
     if (level === 2) return i % 4 !== 0;
@@ -46,7 +41,7 @@ window.Hifz = (function () {
     var ayahNum = span.getAttribute("data-ayah");
     var key = surah + ":" + ayahNum;
     if (!(key in originals)) originals[key] = span.innerHTML;
-    // رقم الآية يبقى ظاهرًا دائمًا ولا يُخفى
+
     var numEl = span.querySelector(".ayah-num");
     var numClone = numEl ? numEl.cloneNode(true) : null;
     if (numEl) numEl.remove();
@@ -89,7 +84,6 @@ window.Hifz = (function () {
     status("أُظهرت كل الكلمات. غيّر مستوى الإخفاء لإعادة الإخفاء.");
   }
 
-  // ---------- النطاق والتشغيل ----------
   function syncRange(reset) {
     var total = totalAyahs();
     var fromEl = $("hifzFrom"), toEl = $("hifzTo");
@@ -119,7 +113,7 @@ window.Hifz = (function () {
     var r = readRange();
     var repeat = parseInt(($("hifzRepeat") || {}).value, 10);
     if (isNaN(repeat) || repeat < 1) repeat = 1;
-    // التوضيح في الواجهة: كل آية تُكرَّر متتاليةً قبل الانتقال لما بعدها
+
     status("يُشغَّل الآن: الآيات " + r.from + "–" + r.to + "، كل آية تُكرَّر " +
       repeat + " مرات متتالية قبل الانتقال لما بعدها، بصوت القارئ المختار.");
     var track = function (ayahNum) {
@@ -129,7 +123,7 @@ window.Hifz = (function () {
       window.Quran.playRange(r.from, r.to, repeat, track);
       return;
     }
-    // بديل آمن عند غياب playRange: نفس المنطق بقائمة صوت مباشرة
+
     if (!window.AzkarAudio) { status("الصوت غير متاح حاليًا."); return; }
     var urls = [], nums = [];
     for (var a = r.from; a <= r.to; a++) {
@@ -142,7 +136,6 @@ window.Hifz = (function () {
       function (idx) { track(nums[idx]); });
   }
 
-  // ---------- التفعيل والإيقاف ----------
   function setActive(on) {
     active = !!on;
     var panel = $("hifzPanel"), toggle = $("hifzToggle");
@@ -167,10 +160,10 @@ window.Hifz = (function () {
   }
 
   function onAyahsClick(e) {
-    if (!active) return; // خارج وضع الحفظ لا نلمس ضغطة الآية الأصلية إطلاقًا
+    if (!active) return;
     var word = e.target.closest ? e.target.closest(".hifz-word") : null;
     if (word && word.classList.contains("hifz-hidden")) {
-      // كشف مؤقت ثم عودة للإخفاء
+
       e.preventDefault(); e.stopPropagation();
       word.classList.remove("hifz-hidden");
       word.classList.add("hifz-revealed");
@@ -180,9 +173,9 @@ window.Hifz = (function () {
       }, 2500);
       return;
     }
-    // إن كان وضع التفسير مفعّلًا فالضغطة له (إلا على كلمة مخفية، عولجت أعلاه)
+
     if (window.Tafsir && typeof window.Tafsir.isActive === "function" && window.Tafsir.isActive()) return;
-    // داخل وضع الحفظ الضغطة لا تُشغّل من الآية (التشغيل من زر اللوحة بالنطاق المحدد)
+
     if (e.target.closest && e.target.closest("span.ayah")) {
       e.preventDefault(); e.stopPropagation();
     }
@@ -200,11 +193,11 @@ window.Hifz = (function () {
         var surah = currentSurah();
         if (surah !== lastSurah) {
           lastSurah = surah;
-          originals = {}; // آيات السورة الجديدة لم تُحوَّل بعد
+          originals = {};
           if (active) { syncRange(true); applyHide(); }
         } else if (active && hideLevel() > 0 && box.querySelector("span.ayah") &&
                    !box.querySelector(".hifz-word")) {
-          originals = {}; // أُعيد رسم نفس السورة (نص جديد بلا تحويل)
+          originals = {};
           applyHide();
         }
       }, 60);
@@ -231,7 +224,7 @@ window.Hifz = (function () {
       if (el) el.addEventListener("change", readRange);
     });
     var box = $("ayahs");
-    if (box) box.addEventListener("click", onAyahsClick, true); // capture قبل معالج الآية الأصلي
+    if (box) box.addEventListener("click", onAyahsClick, true);
     observeSurahChange();
   }
 

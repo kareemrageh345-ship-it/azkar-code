@@ -1,13 +1,9 @@
-// إمساكية رمضان: جدول الشهر كاملًا من Aladhan حسب موقع المستخدم أو آخر مكان محفوظ.
-// - يستفيد من window.PrayerPlace() إن وُجدت (من prayer.js) دون تعديلها،
-//   وإلا يقرأ آخر مكان محفوظ بنفس مفاتيح prayer.js (azkar_prayer_place / azkar_city).
-// - يعرض الكاش المحلي فورًا، ويحدّث من الشبكة، ويصرّح بحالة الانقطاع بصدق.
-// - الاستخدام: Ramadan.init("ramadanBox") — الحاوية عنصر فارغ في الصفحة.
+// إمساكية رمضان
 window.Ramadan = (function () {
   "use strict";
 
-  var PLACE_KEY = "azkar_prayer_place";   // نفس مفتاح prayer.js
-  var METHOD_KEY = "azkar_prayer_method"; // نفس مفتاح prayer.js
+  var PLACE_KEY = "azkar_prayer_place";
+  var METHOD_KEY = "azkar_prayer_method";
   var CACHE_PREFIX = "azkar_ramadan_imsakiya_v1_";
   var CACHE_FRESH_MS = 12 * 3600000;
   var ORDER = ["Imsak", "Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
@@ -15,7 +11,7 @@ window.Ramadan = (function () {
     Imsak: "الإمساك", Fajr: "الفجر", Sunrise: "الشروق", Dhuhr: "الظهر",
     Asr: "العصر", Maghrib: "المغرب (الإفطار)", Isha: "العشاء"
   };
-  // طريقة حساب تلقائية حسب المنطقة الزمنية (نفس أرقام prayer.js الأساسية)
+
   var TZ_METHOD = {
     "Asia/Dubai": 16, "Africa/Cairo": 5, "Asia/Riyadh": 4,
     "Asia/Qatar": 10, "Asia/Kuwait": 9, "Asia/Bahrain": 8, "Asia/Muscat": 8,
@@ -24,20 +20,19 @@ window.Ramadan = (function () {
     "Europe/Moscow": 14
   };
 
-  var root = null;        // عنصر الحاوية
-  var els = {};           // عناصر الواجهة التي نحدّثها
+  var root = null;
+  var els = {};
   var state = {
-    year: null,           // سنة رمضان الهجرية المعروضة
-    days: [],             // أيام الإمساكية بعد التطبيع
-    timezone: null,       // المنطقة الزمنية من رد Aladhan
-    place: null,          // {type:"coords",lat,lon} أو {type:"city",city,country}
+    year: null,
+    days: [],
+    timezone: null,
+    place: null,
     placeLabel: "",
     fromCache: false,
     fetchedAt: null,
     timer: null
   };
 
-  // ---------- أدوات صغيرة ----------
   function pad(n) { return String(n).padStart(2, "0"); }
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -80,7 +75,6 @@ window.Ramadan = (function () {
     return d > 0 ? daysWord(d) + " و" + clock : clock;
   }
 
-  // تحويل وقت حائطي (تاريخ + HH:MM) في منطقة زمنية إلى epoch (نفس فكرة prayer.js)
   function zonedEpoch(iso, hhmm, tz) {
     var dp = iso.split("-").map(Number), tp = hhmm.split(":").map(Number);
     if (!tz) return new Date(dp[0], dp[1] - 1, dp[2], tp[0], tp[1], 0, 0).getTime();
@@ -102,7 +96,6 @@ window.Ramadan = (function () {
     return guess;
   }
 
-  // ---------- التاريخ الهجري اليوم وسنة رمضان المستهدفة ----------
   function hijriToday() {
     try {
       var parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
@@ -112,10 +105,10 @@ window.Ramadan = (function () {
       parts.forEach(function (p) { map[p.type] = p.value; });
       var h = { day: parseInt(map.day, 10), month: parseInt(map.month, 10), year: parseInt(map.year, 10) };
       if (h.day && h.month >= 1 && h.month <= 12 && h.year) return h;
-    } catch (e) { /* نكمل بالبديل الشبكي */ }
+    } catch (e) {  }
     return null;
   }
-  // في رمضان: السنة الحالية، قبله: الحالية، بعده: القادمة
+
   function targetYear(h) { return h.month <= 9 ? h.year : h.year + 1; }
 
   function fetchJSON(url) {
@@ -136,9 +129,8 @@ window.Ramadan = (function () {
     });
   }
 
-  // ---------- المكان وطريقة الحساب ----------
   function readPlace() {
-    // 1) المكان الحي من prayer.js إن كان متاحًا
+
     try {
       if (typeof window.PrayerPlace === "function") {
         var live = window.PrayerPlace();
@@ -146,15 +138,15 @@ window.Ramadan = (function () {
           return { type: "coords", lat: live.lat, lon: live.lon };
         }
       }
-    } catch (e) { /* نتجاهل ونقرأ المحفوظ */ }
-    // 2) آخر مكان محفوظ بنفس مفاتيح prayer.js
+    } catch (e) {  }
+
     try {
       var saved = JSON.parse(localStorage.getItem(PLACE_KEY) || "null");
       if (saved && saved.type === "coords" && isFinite(saved.lat) && isFinite(saved.lon)) return saved;
       if (saved && saved.type === "city" && saved.city) return saved;
       var city = JSON.parse(localStorage.getItem("azkar_city") || "null");
       if (city && city.city) return { type: "city", city: city.city, country: city.country || "" };
-    } catch (e) { /* لا مكان محفوظ */ }
+    } catch (e) {  }
     return null;
   }
   function placeLabel(place) {
@@ -179,19 +171,18 @@ window.Ramadan = (function () {
     try {
       var saved = localStorage.getItem(METHOD_KEY);
       if (saved && saved !== "auto" && Number(saved) > 0) return Number(saved);
-    } catch (e) { /* اختيار تلقائي */ }
+    } catch (e) {  }
     var cc = state.place && state.place.countryCode;
     var byCountry = { AE: 16, EG: 5, SA: 4, QA: 10, KW: 9, BH: 8, OM: 8, PK: 1, BD: 1,
       SG: 11, MY: 17, TR: 13, RU: 14, US: 2, CA: 2, ID: 20, MA: 21, TN: 18, DZ: 19, JO: 23, FR: 12, PT: 22 }[cc];
     if (byCountry) return byCountry;
-    var tz = state.timezone || null; // طريقة حساب مكان الإمساكية لا جهاز المستخدم
-    if (!tz) try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* بلا منطقة */ }
+    var tz = state.timezone || null;
+    if (!tz) try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {  }
     if (tz && TZ_METHOD[tz]) return TZ_METHOD[tz];
     if (tz && /^(America|Canada)\//.test(tz)) return 2;
-    return 3; // رابطة العالم الإسلامي كافتراضي عالمي
+    return 3;
   }
 
-  // ---------- الكاش المحلي ----------
   function cacheKey() {
     return CACHE_PREFIX + state.year + "_" + placeSignature(state.place) + "_" + chosenMethod();
   }
@@ -204,7 +195,7 @@ window.Ramadan = (function () {
               typeof d.gregISO === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.gregISO) &&
               d.timings && cleanTime(d.timings.Fajr) && cleanTime(d.timings.Maghrib);
           })) return c;
-    } catch (e) { /* كاش تالف يُتجاهل */ }
+    } catch (e) {  }
     return null;
   }
   function saveCache() {
@@ -213,10 +204,9 @@ window.Ramadan = (function () {
         year: state.year, days: state.days, timezone: state.timezone,
         placeLabel: state.placeLabel, fetchedAt: state.fetchedAt
       }));
-    } catch (e) { /* التخزين ممتلئ: نعرض بلا كاش */ }
+    } catch (e) {  }
   }
 
-  // ---------- جلب الإمساكية وتطبيعها ----------
   function imsakiyaUrl() {
     var method = chosenMethod();
     if (state.place.type === "coords") {
@@ -228,7 +218,7 @@ window.Ramadan = (function () {
       "?city=" + encodeURIComponent(state.place.city) +
       "&country=" + encodeURIComponent(state.place.country || "") + "&method=" + method + "&school=" + (function(){try{return localStorage.getItem("azkar_asr_school")==="1"?1:0;}catch(e){return 0;}})();
   }
-  // تحويل رد Aladhan إلى أيام نظيفة قابلة للعرض والاختبار
+
   function normalize(data) {
     if (!Array.isArray(data) || !data.length) throw new Error("bad response");
     var days = data.map(function (item) {
@@ -260,9 +250,6 @@ window.Ramadan = (function () {
     };
   }
 
-  // ---------- إمساكية محسوبة على الجهاز دون اتصال ----------
-  // تاريخ ميلادي يوافق هجريًا معينًا بتقويم أم القرى في الجهاز (بحث ثنائي)،
-  // وقد يختلف يومًا عن رؤية الهلال في بلدك كما في ملحوظة القسم أصلًا.
   function hijriOfGreg(ms) {
     var parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
       day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC"
@@ -283,7 +270,7 @@ window.Ramadan = (function () {
       }
       var found = hijriOfGreg(lo + 43200000);
       if (found.year === year && found.month === month && found.day === day) return lo;
-      // ضبط بيوم واحد إن وقف البحث على الجار
+
       var next = hijriOfGreg(lo + 86400000 + 43200000);
       if (next.year === year && next.month === month && next.day === day) return lo + 86400000;
       return null;
@@ -315,7 +302,7 @@ window.Ramadan = (function () {
         timezone: tz, method: chosenMethod(), school: school
       });
       if (!t) return null;
-      // تعديلات الدقائق المختارة تسري هنا كما في الرئيسية
+
       if (window.Prayer && window.Prayer._test) t = window.Prayer._test.applyTune(t);
       days.push({
         hijriDay: i + 1, gregISO: iso, weekdayAr: "",
@@ -339,8 +326,6 @@ window.Ramadan = (function () {
     return true;
   }
 
-  // ---------- عدّادات الإفطار والسحور والأيام المتبقية ----------
-  // يرجع أقرب إفطار (مغرب) وأقرب نهاية سحور (إمساك وإلا فجر) بعد لحظة معينة
   function nextEvents(days, timezone, nowMs) {
     var iftar = null, suhoor = null;
     for (var i = 0; i < days.length && (!iftar || !suhoor); i++) {
@@ -380,7 +365,6 @@ window.Ramadan = (function () {
     return "انتهى رمضان " + state.year + " هـ، تقبل الله منا ومنكم";
   }
 
-  // ---------- بناء الواجهة ----------
   function setStatus(text) { if (els.status) els.status.textContent = text; }
 
   function buildShell() {
@@ -449,7 +433,6 @@ window.Ramadan = (function () {
       row.appendChild(el("td", "fb-time", d.timings.Fajr));
       row.appendChild(el("td", "fb-time", d.timings.Maghrib));
 
-      // صف تفصيلي مخفي يفتح بزر «كل المواقيت»
       var detailRow = el("tr", "fb-detail");
       detailRow.hidden = true;
       var detailCell = el("td");
@@ -507,7 +490,6 @@ window.Ramadan = (function () {
     state.timer = setInterval(tick, 1000);
   }
 
-  // ---------- الجلب والتحديث ----------
   var refreshSeq = 0;
   function refresh(manual) {
     var seq = ++refreshSeq;
@@ -565,7 +547,7 @@ window.Ramadan = (function () {
       setStatus("المتصفح لا يدعم تحديد الموقع. حدّد مدينتك في قسم مواقيت الصلاة أولًا.");
       return;
     }
-    // تحديد الموقع مركزي في قسم المواقيت: اسم المكان وحفظه وتظبيط كل الأقسام
+
     if (window.Prayer && window.Prayer.loadByLocation) {
       setStatus("جارٍ تحديد موقعك… وستتظبط الإمساكية على مكانك تلقائيًا.");
       window.Prayer.loadByLocation(true);
@@ -579,7 +561,7 @@ window.Ramadan = (function () {
           lat: Number(pos.coords.latitude.toFixed(4)),
           lon: Number(pos.coords.longitude.toFixed(4))
         };
-        try { localStorage.setItem(PLACE_KEY, JSON.stringify(state.place)); } catch (e) { /* بلا حفظ */ }
+        try { localStorage.setItem(PLACE_KEY, JSON.stringify(state.place)); } catch (e) {  }
         var cached = loadCache();
         if (cached) applyCache(cached);
         refresh(true);
@@ -629,7 +611,7 @@ window.Ramadan = (function () {
     setStatus("جارٍ تجهيز إمساكية رمضان…");
 
     window.addEventListener("online", function () { if (state.year) refresh(false); });
-    // المكان تغيّر أو مُسح في قسم المواقيت: الإمساكية تتبعه فورًا بلا أرقام قديمة
+
     window.addEventListener("azkar:place-changed", function () {
       if (!state.year) return;
       var before = placeSignature(state.place);
@@ -657,7 +639,7 @@ window.Ramadan = (function () {
 
     var h = hijriToday();
     if (h) { start(h); return; }
-    // متصفح بلا تقويم إسلامي في Intl: نسأل Aladhan عن تاريخ اليوم الهجري
+
     hijriTodayFromApi().then(start).catch(function () {
       setStatus("تعذر معرفة التاريخ الهجري الآن (المتصفح لا يدعمه ولا يوجد اتصال).");
     });
@@ -665,7 +647,7 @@ window.Ramadan = (function () {
 
   return {
     init: init,
-    // منطق نقي للاختبار الآلي دون واجهة
+
     _test: {
       normalize: normalize, targetYear: targetYear, nextEvents: nextEvents,
       cleanTime: cleanTime, zonedEpoch: zonedEpoch,

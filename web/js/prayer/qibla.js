@@ -1,7 +1,4 @@
-// اتجاه القبلة: حساب كروي لاتجاه الكعبة + بوصلة الجهاز إن توفرت
-// - الموقع من window.PrayerPlace() إن وجد، أو geolocation عند ضغط الزر.
-// - بدون بوصلة: اتجاه ثابت بالدرجات من الشمال (يُستخدم مع بوصلة خارجية أو معرفة الشمال).
-// - دقة البوصلة تعتمد على الجهاز ومعايرته، وتتأثر بالمعدن والمغناطيس القريب.
+// اتجاه القبلة
 window.Qibla = (function () {
   "use strict";
 
@@ -9,11 +6,11 @@ window.Qibla = (function () {
   var CARDINALS = ["الشمال", "الشمال الشرقي", "الشرق", "الجنوب الشرقي",
     "الجنوب", "الجنوب الغربي", "الغرب", "الشمال الغربي"];
 
-  var place = null;          // {lat, lon}
-  var bearingDeg = null;     // اتجاه القبلة من الشمال
-  var heading = null;        // اتجاه أعلى الهاتف من الشمال (من البوصلة)
-  var smoothHeading = null;  // تنعيم اهتزاز البوصلة
-  var gotAbsolute = false;   // وصل حدث deviceorientationabsolute (أدق من النسبي)
+  var place = null;
+  var bearingDeg = null;
+  var heading = null;
+  var smoothHeading = null;
+  var gotAbsolute = false;
   var compassListening = false;
   var compassTimer = null;
 
@@ -24,7 +21,6 @@ window.Qibla = (function () {
       isFinite(lat) && isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
   }
 
-  // الاتجاه الابتدائي (bearing) من نقطة إلى الكعبة بالصيغة الكروية، 0..360 من الشمال
   function bearing(lat, lon) {
     if (!validCoords(lat, lon)) return null;
     var phi1 = toRad(lat), phi2 = toRad(KAABA.lat);
@@ -35,7 +31,6 @@ window.Qibla = (function () {
     return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
   }
 
-  // المسافة إلى الكعبة بالكيلومتر (haversine)
   function distanceKm(lat, lon) {
     if (!validCoords(lat, lon)) return null;
     var R = 6371;
@@ -49,12 +44,12 @@ window.Qibla = (function () {
   function cardinal(deg) {
     return CARDINALS[Math.round(deg / 45) % 8];
   }
-  function fmtNum(n) { // درجات فقط: 359.6 تُعرض 0 لا 360
+  function fmtNum(n) {
     var d = ((Math.round(n) % 360) + 360) % 360;
     try { return d.toLocaleString("ar-EG"); }
     catch (e) { return String(d); }
   }
-  function fmtKm(n) { // المسافة بلا modulo: دبي نحو 1631 كم لا 191
+  function fmtKm(n) {
     try { return Math.round(n).toLocaleString("ar-EG"); }
     catch (e) { return String(Math.round(n)); }
   }
@@ -107,12 +102,12 @@ window.Qibla = (function () {
   function onOrientation(e) {
     var h = null;
     if (typeof e.webkitCompassHeading === "number" && isFinite(e.webkitCompassHeading)) {
-      h = e.webkitCompassHeading; // iOS: درجات من الشمال مباشرة
+      h = e.webkitCompassHeading;
     } else if (typeof e.alpha === "number" && isFinite(e.alpha)) {
       if (e.type === "deviceorientationabsolute") gotAbsolute = true;
-      else if (gotAbsolute) return; // الحدث المطلق أدق، تجاهل النسبي بعده
+      else if (gotAbsolute) return;
       h = (360 - e.alpha) % 360;
-      // تعويض دوران الشاشة (وضع أفقي)
+
       var ang = 0;
       try {
         ang = (window.screen && screen.orientation && screen.orientation.angle) ||
@@ -125,7 +120,7 @@ window.Qibla = (function () {
     heading = h;
     if (smoothHeading === null) smoothHeading = h;
     else {
-      var diff = ((h - smoothHeading + 540) % 360) - 180; // أقصر فرق زاوي
+      var diff = ((h - smoothHeading + 540) % 360) - 180;
       smoothHeading = (smoothHeading + diff * 0.25 + 360) % 360;
     }
     render();
@@ -136,7 +131,7 @@ window.Qibla = (function () {
     compassListening = true;
     window.addEventListener("deviceorientationabsolute", onOrientation, true);
     window.addEventListener("deviceorientation", onOrientation, true);
-    // إن لم تصل قراءة بوصلة خلال ثوانٍ، وضّح أن الاتجاه ثابت بلا بوصلة
+
     compassTimer = setTimeout(function () {
       compassTimer = null;
       if (heading === null && bearingDeg !== null) {
@@ -148,7 +143,7 @@ window.Qibla = (function () {
   }
 
   function requestCompassPermission() {
-    // iOS 13+: إذن صريح لبيانات الحركة/الاتجاه، ولا يُطلب إلا بضغطة المستخدم
+
     try {
       if (typeof DeviceOrientationEvent !== "undefined" &&
           typeof DeviceOrientationEvent.requestPermission === "function") {
@@ -173,7 +168,7 @@ window.Qibla = (function () {
     setStatus("جارٍ تحديد موقعك لحساب اتجاه القبلة…");
     navigator.geolocation.getCurrentPosition(
       function (pos) {
-        // الحفظ المركزي: اسم المكان والمواقيت وبقية الأقسام تتظبط مع القبلة
+
         if (window.Prayer && window.Prayer._test && window.Prayer._test.useCoords) {
           try { localStorage.setItem("azkar_location_state", "granted"); } catch (e) {}
           window.Prayer._test.useCoords(pos.coords.latitude, pos.coords.longitude, "manual", true);
@@ -195,7 +190,7 @@ window.Qibla = (function () {
   }
 
   function init() {
-    // عرض فوري من آخر مكان محفوظ إن وجد، دون طلب إذن موقع تلقائيًا
+
     var saved = placeFromPrayer();
     if (saved) {
       setPlace(saved.lat, saved.lon,
@@ -205,7 +200,6 @@ window.Qibla = (function () {
       setStatus("اضغط الزر لتحديد موقعك وتفعيل البوصلة لحساب اتجاه القبلة.");
     }
 
-    // المكان تغيّر أو مُسح في قسم المواقيت: القبلة تتبعه فورًا، وبلا مكان لا درجة مخترعة
     window.addEventListener("azkar:place-changed", function () {
       var p = placeFromPrayer();
       if (p) {

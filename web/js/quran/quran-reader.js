@@ -1,11 +1,10 @@
-// المصحف الكريم: قائمة السور الـ114، نص عثماني من AlQuran Cloud (quran-uthmani)
-// مع كاش محلي، وتشغيل آية بآية بصوت القارئ المختار، وحفظ آخر موضع قراءة.
+// المصحف الكريم
 window.Quran = (function () {
   "use strict";
   var POS_KEY = "azkar_quran_pos";
   var CACHE_PREFIX = "azkar_surah_";
-  var current = null;      // رقم السورة المفتوحة
-  var ayahs = [];          // آيات السورة المفتوحة
+  var current = null;
+  var ayahs = [];
   var toastFn = function () {};
 
   function $(id) { return document.getElementById(id); }
@@ -56,18 +55,12 @@ window.Quran = (function () {
     list.appendChild(frag);
   }
 
-  // عدد آيات السورة المتوقع من قائمة السور المحلية (js/quran/surahs-data.js)
   function expectedAyahCount(n) {
     var meta = window.SURAHS && window.SURAHS[n - 1];
     var count = meta ? Number(meta.ayahs) : 0;
     return count > 0 ? count : 0;
   }
 
-  // اكتمال نص سورة: العدد يطابق المتوقع تمامًا، والترقيم متسلسل 1..العدد،
-  // وكل آية لها نص غير فارغ. كاش ناقص/مبتور (انقطع حفظه أو تلف) لا يُستعمل أبدًا،
-  // لأنه كان يفتح سورة ناقصة ويكسر الذهاب لآية بعد القطع ووضع الحفظ.
-  // إن غاب العدد المتوقع (قائمة السور غير محمّلة) نكتفي بالتسلسل وعدم الفراغ
-  // حتى لا نكسر الفتح، مع أن openSurah نفسها تعتمد على القائمة أصلًا.
   function isCompleteSurah(data, n) {
     if (!Array.isArray(data) || !data.length) return false;
     var expected = expectedAyahCount(n);
@@ -86,11 +79,11 @@ window.Quran = (function () {
         var parsed = null;
         try { parsed = JSON.parse(cached); } catch (e) { parsed = null; }
         if (isCompleteSurah(parsed, n)) return Promise.resolve(parsed);
-        // كاش ناقص/تالف: احذفه وأعد الجلب من الخدمة بدل عرض سورة مبتورة
+
         try { localStorage.removeItem(CACHE_PREFIX + n); } catch (e) {}
       }
     } catch (e) {}
-    // المصحف المحمّل كاملًا على الجهاز (IndexedDB) يسبق الشبكة دائمًا
+
     var fromDownloaded = (window.AzkarOffline && window.AzkarOffline.getSurahText)
       ? window.AzkarOffline.getSurahText(n).then(function (data) {
           return isCompleteSurah(data, n) ? data : null;
@@ -108,8 +101,7 @@ window.Quran = (function () {
         var data = j.data.ayahs.map(function (a) {
           return { n: a && a.numberInSurah, text: a && a.text };
         });
-        // لا نحفظ ولا نعرض نصًا ناقصًا: رفضه يجعل openSurah تعرض رسالة تعذّر
-        // الجلب المعتادة ويبقى الباب مفتوحًا لإعادة المحاولة، بدل تسميم الكاش
+
         if (!isCompleteSurah(data, n)) throw new Error("incomplete surah " + n);
         try { localStorage.setItem(CACHE_PREFIX + n, JSON.stringify(data)); } catch (e) {}
         return data;
@@ -120,16 +112,16 @@ window.Quran = (function () {
   function openSurah(n, gotoAyah) {
     n = Math.floor(Number(n));
     var meta = surahMeta(n);
-    if (!meta) return; // موضع/علامة مستوردة تالفة لا تكسر المصحف
+    if (!meta) return;
     gotoAyah = Math.min(meta.ayahs, Math.max(1, Math.floor(Number(gotoAyah)) || 1));
     var yAtPress = window.ScrollMemory ? window.ScrollMemory.currentY() : 0;
     current = n;
-    ayahs = []; // لا تشغيل لآيات السورة السابقة أثناء تحميل الجديدة
-    // السورة صفحة متداخلة: الرجوع منها خطوة لقائمة السور، بزر الرجوع أو سحب الحافة أو زر الهاتف
+    ayahs = [];
+
     if (window.PageRouter) window.PageRouter.pushNested("quran:surah:" + n, "سورة " + meta.name,
       function () { $("surahListWrap").hidden = true; $("surahView").hidden = false; },
       function () {
-        current = null; ayahs = []; // رد متأخر بعد الرجوع لا يعيد عرض السورة
+        current = null; ayahs = [];
         window.AzkarAudio.stop(); highlight(null);
         $("surahView").hidden = true; $("surahListWrap").hidden = false; renderResume();
       });
@@ -150,7 +142,7 @@ window.Quran = (function () {
       renderAyahs();
       savePos(n, gotoAyah || 1);
       if (gotoAyah && gotoAyah > 1) {
-        // إكمال القراءة طلب صريح للذهاب لآية محددة، فهذا التمرير مقصود.
+
         var el = box.querySelector('[data-ayah="' + gotoAyah + '"]');
         if (el) requestAnimationFrame(function () { el.scrollIntoView({ behavior: "auto", block: "center" }); });
       } else if (window.ScrollMemory) {
@@ -170,7 +162,7 @@ window.Quran = (function () {
   function renderAyahs() {
     var box = $("ayahs");
     var frag = document.createDocumentFragment();
-    // البسملة تظهر مستقلة إلا في الفاتحة (آية منها) والتوبة (لا بسملة)
+
     if (current !== 1 && current !== 9) {
       var b = document.createElement("p");
       b.className = "basmala"; b.textContent = "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ";
@@ -181,9 +173,9 @@ window.Quran = (function () {
       span.className = "ayah";
       span.setAttribute("data-ayah", a.n);
       var text = a.text;
-      // نص AlQuran Cloud يضم البسملة في أول آية؛ نحذفها من العرض لأنها معروضة مستقلة
+
       if (a.n === 1 && current !== 1 && current !== 9) {
-        text = text.replace(/^بِسْمِ\s+\S+\s+\S+\s+\S+\s+/, ""); // أول أربع كلمات هي البسملة بتشكيل المصدر
+        text = text.replace(/^بِسْمِ\s+\S+\s+\S+\s+\S+\s+/, "");
       }
       span.textContent = text + " ";
       var num = document.createElement("span");
@@ -195,7 +187,7 @@ window.Quran = (function () {
     });
     box.textContent = "";
     box.appendChild(frag);
-    // أوضاع القراءة (آية آية/تركيز/تباعد) تُطبق على العرض الجديد فورًا
+
     if (window.QuranReadingModes) window.QuranReadingModes.apply();
   }
 
@@ -207,7 +199,7 @@ window.Quran = (function () {
     var el = box.querySelector('[data-ayah="' + ayahNum + '"]');
     if (el) {
       el.classList.add("playing");
-      // التمرير التلقائي اختيار المستخدم في أوضاع القراءة
+
       if (!window.QuranReadingModes || window.QuranReadingModes.autoScroll()) {
         el.scrollIntoView({ behavior: "auto", block: "center" });
       }
@@ -254,7 +246,6 @@ window.Quran = (function () {
     });
   }
 
-  // تشغيل نطاق آيات مع تكرار كل آية (لوضع الحفظ): trackCb(ayahNum, repeatIndex)
   function playRange(start, end, repeat, trackCb) {
     if (!current || !ayahs.length) return false;
     var s = Math.max(1, Math.min(start || 1, ayahs.length));
@@ -280,7 +271,7 @@ window.Quran = (function () {
            playFrom: playFrom,
            current: function () { return current; },
            ayahs: function () { return ayahs.slice(); },
-           // للاختبار في Node فقط
+
            _isCompleteSurah: isCompleteSurah,
            _expectedAyahCount: expectedAyahCount,
            _fetchSurah: fetchSurah };

@@ -1,3 +1,4 @@
+// مطابقة نسخة المساحة/المتصفح حرفيًا
 package com.rafiqalmumin.app;
 
 import android.Manifest;
@@ -31,12 +32,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * «رفيق المؤمن» — تغليف أندرويد أصيل خفيف حول نفس نسخة الويب الأخيرة.
- * الأصول تُقدَّم من داخل التطبيق على نطاق آمن خاص، فتعمل الخدمات الأساسية
- * دون اتصال، والصلاحيات تُطلب في وقتها: الموقع عند تحديده، والإشعارات
- * والأذان الدقيق عند تفعيلهما، وصورة التسجيل عبر منتقي النظام.
- */
 public class MainActivity extends Activity {
     private static final String HOST = "rafiq.app";
     private static final String START_URL = "https://" + HOST + "/index.html";
@@ -61,9 +56,6 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(webView);
 
-        // مطابقة نسخة المساحة/المتصفح حرفيًا: بلا هذه الإعدادات يتجاهل
-        // WebView وسم viewport ويضخّم النصوص تلقائيًا (text autosizing)
-        // فتتبهدل البطاقات والترتيب رغم سلامة نفس الملفات.
         webView.setBackgroundColor(Color.parseColor("#07332E"));
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -79,8 +71,7 @@ public class MainActivity extends Activity {
         s.setDisplayZoomControls(false);
         s.setDefaultFontSize(16);
         s.setMinimumFontSize(1);
-        // لا تعتيم قسري: التطبيق له وضعه الليلي بنفسه، والتعتيم الآلي
-        // يبهدل الألوان واللمعة glossy إذا كان الهاتف في الوضع الداكن.
+
         if (Build.VERSION.SDK_INT >= 33) {
             s.setAlgorithmicDarkeningAllowed(false);
         } else if (Build.VERSION.SDK_INT >= 29) {
@@ -98,7 +89,6 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         if (Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(true);
 
-        // أصول محلية رخيصة: لا كاش HTTP قديم يكسر نسخة جديدة أبدًا
         webView.clearCache(true);
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
         webView.setWebViewClient(new Client());
@@ -106,7 +96,6 @@ public class MainActivity extends Activity {
         webView.loadUrl(START_URL);
     }
 
-    /** جسر أصيل: إشعارات، اهتزاز، وجدولة أذان تعمل والتطبيق مغلق. */
     public class Bridge {
         @JavascriptInterface
         public boolean isNative() { return true; }
@@ -166,7 +155,6 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
         }
 
-        /** بعد إلغاء عامل خدمة قديم: إعادة تحميل واحدة فقط في العملية. */
         @JavascriptInterface
         public void swCleanedReload() {
             runOnUiThread(new Runnable() { public void run() {
@@ -185,10 +173,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** صلاحية المنبه الدقيق تُطلب مرة واحدة عند تفعيل الأذان فعلًا. */
     private void maybePromptExactAlarm(String json) {
         if (exactAlarmPrompted || Build.VERSION.SDK_INT < 31) return;
-        if (json == null || json.length() < 10) return; // لا أذان مفعّلًا
+        if (json == null || json.length() < 10) return;
         AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
         if (am == null || am.canScheduleExactAlarms()) return;
         exactAlarmPrompted = true;
@@ -210,12 +197,10 @@ public class MainActivity extends Activity {
             if (uri == null || !HOST.equals(uri.getHost())) return null;
             String path = uri.getPath();
             if (path == null || path.equals("/")) path = "/index.html";
-            // فك ترميز المسار (مسافات/عربي) ومنع الخروج من مجلد الأصول
+
             path = Uri.decode(path);
             if (path.contains("..")) path = "/index.html";
-            // لا Service Worker داخل التطبيق أبدًا: أي طلب sw.js يرد
-            // بسكربت فارغ لا يفعل شيئًا، فلا عامل يسيطر ولا حلقة تحميل.
-            // إلغاء العامل القديم يتم من الجسر الأصيل في injectBridgeShim.
+
             if (path.equals("/sw.js")) {
                 return response("application/javascript", "/* no service worker in app */\n");
             }
@@ -224,7 +209,7 @@ public class MainActivity extends Activity {
                 Map<String, String> headers = new HashMap<>();
                 headers.put("Cache-Control", "no-store");
                 String type = mime(path);
-                // الترميز للنصوص فقط؛ الثنائيات (صور) بلا charset
+
                 String charset = (type.startsWith("text/")
                         || type.contains("javascript") || type.contains("json")
                         || type.contains("svg")) ? "UTF-8" : null;
@@ -286,17 +271,10 @@ public class MainActivity extends Activity {
         }
     }
 
-    /**
-     * يربط واجهات الويب (Notification/اهتزاز) بالجسر الأصيل، ويزامن منبهات
-     * الأذان من مواقيت التطبيق وإعداداته كل دقيقة، فتعمل والتطبيق مغلق.
-     */
     private void injectBridgeShim(WebView view) {
         String js = "(function(){"
             + "if(window.__rafiqNative)return;window.__rafiqNative=true;"
-            // إلغاء أي عامل خدمة قديم يسيطر على الصفحة ويحجب CSS/الصور
-            // عن اعتراض الأصول، ثم إعادة تحميل واحدة محروسة أصيلًا.
-            // يعمل هذا حتى لو فشل تحميل سكربتات الصفحة نفسها، لأن
-            // evaluateJavascript ينفذ من الأصيل مباشرة.
+
             + "try{if('serviceWorker' in navigator){"
             + "var hadController=!!navigator.serviceWorker.controller;"
             + "navigator.serviceWorker.getRegistrations().then(function(regs){"
@@ -308,8 +286,7 @@ public class MainActivity extends Activity {
             + ".map(function(k){return caches.delete(k);}));});}catch(e){}})"
             + ".then(function(){try{AndroidBridge.swCleanedReload();}catch(e){}});"
             + "}).catch(function(){});}}catch(e){}"
-            // شبكة أمان: شاشة البداية تنسحب حتمًا بعد 4.5 ثانية حتى لو
-            // تعطل أي سكربت، فلا شاشة خضراء فارغة أبدًا.
+
             + "setTimeout(function(){try{var sp=document.getElementById('splashPage');"
             + "if(sp&&sp.parentNode)sp.parentNode.removeChild(sp);}catch(e){}},4500);"
             + "try{Object.defineProperty(window,'Notification',{configurable:true,value:"
@@ -426,8 +403,7 @@ public class MainActivity extends Activity {
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
         } else {
-            // تصغير لا إغلاق: الصوت يكمل في الخلفية، والإغلاق الكامل من
-            // قائمة التطبيقات الحديثة يعيد شاشة البداية عند الفتح التالي.
+
             moveTaskToBack(true);
         }
     }
@@ -443,7 +419,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
-        // لا نوقف WebView: التلاوة والأذان يكملان عند التصغير حيث يسمح النظام
+
         super.onPause();
     }
 }

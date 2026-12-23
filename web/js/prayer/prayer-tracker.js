@@ -1,8 +1,4 @@
-// متتبع الصلوات الخمس: تسجيل حالة كل فريضة (في وقتها / جماعة / قضاء / لم تُسجل)
-// لليوم ولأي يوم في آخر 7 أو 30 يومًا، مع إحصائيات وسلسلة أيام كاملة.
-// - الحفظ محلي فقط في localStorage، ولا يغادر الجهاز.
-// - منطق الإحصائيات نقي وقابل للاختبار: window.PrayerTrackerStats(records, endISO, days)
-// - الاستخدام: PrayerTracker.init("prayerTrackerBox")
+// متتبع الصلوات الخمس
 (function () {
   "use strict";
 
@@ -22,7 +18,6 @@
   ];
   var STATUS_NAMES = { ontime: "في وقتها", jamaah: "جماعة", qada: "قضاء", none: "لم تُسجل" };
 
-  // ---------- أدوات التواريخ (محلية، بلا أثر للمنطقة الزمنية) ----------
   function pad(n) { return String(n).padStart(2, "0"); }
   function toISO(date) {
     return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
@@ -44,7 +39,6 @@
       addDaysISO(iso, 0) === iso;
   }
 
-  // ---------- تنظيف السجلات: لا نثق بما في التخزين ----------
   function sanitize(records) {
     var clean = {};
     if (!records || typeof records !== "object") return clean;
@@ -64,11 +58,6 @@
     return clean;
   }
 
-  // ---------- منطق الإحصائيات النقي (قابل للاختبار) ----------
-  // records: {"2026-12-15": {Fajr:"ontime", ...}} — endISO آخر يوم، days عدد الأيام للخلف شاملًا آخر يوم.
-  // «يوم كامل» = سُجلت صلواته الخمس بأي حالة (في وقتها/جماعة/قضاء).
-  // السلسلة الحالية: أيام كاملة متتالية تنتهي اليوم، فإن لم يكتمل اليوم بعد
-  // تُحسب حتى أمس حتى لا تنكسر السلسلة قبل انتهاء اليوم.
   function PrayerTrackerStats(records, endISO, days) {
     var clean = sanitize(records);
     var end = isValidISO(endISO) ? endISO : toISO(new Date());
@@ -84,7 +73,7 @@
       stats.perPrayer[p.key] = { recorded: 0, ontime: 0, jamaah: 0, qada: 0, none: 0 };
     });
 
-    var run = 0; // سلسلة الأيام الكاملة الجارية داخل النافذة
+    var run = 0;
     for (var i = count - 1; i >= 0; i--) {
       var iso = addDaysISO(end, -i);
       var day = clean[iso] || {};
@@ -110,7 +99,6 @@
     stats.recordedPct = Math.round(stats.recorded / stats.totalSlots * 100);
     stats.onTimeOrJamaahPct = Math.round((stats.ontime + stats.jamaah) / stats.totalSlots * 100);
 
-    // السلسلة الحالية قد تمتد قبل بداية النافذة، فنحسبها من كل السجلات
     function isComplete(iso) {
       var day = clean[iso] || {};
       return PRAYERS.every(function (p) { return !!day[p.key]; });
@@ -119,13 +107,12 @@
     while (isComplete(cursor)) {
       stats.streak++;
       cursor = addDaysISO(cursor, -1);
-      if (stats.streak > 3650) break; // حد أمان لا يُبلغ عمليًا
+      if (stats.streak > 3650) break;
     }
     return stats;
   }
   window.PrayerTrackerStats = PrayerTrackerStats;
 
-  // ---------- الواجهة ----------
   var root = null, els = {};
   var view = { range: 7, selectedISO: toISO(new Date()) };
 
@@ -141,7 +128,7 @@
   }
   function saveRecords(records) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitize(records))); }
-    catch (e) { /* التخزين ممتلئ: يبقى التسجيل في الجلسة فقط */ }
+    catch (e) {  }
   }
   function setStatus(iso, prayerKey, status) {
     var records = loadRecords();
@@ -160,7 +147,6 @@
     root.appendChild(el("p", "fb-note muted small",
       "سجّل حالة كل فريضة، واختر أي يوم من القائمة لتعديله. الحفظ على جهازك فقط."));
 
-    // أزرار المدى: آخر 7 أيام / آخر 30 يومًا
     var rangeRow = el("div", "fb-actions");
     els.rangeBtns = {};
     [7, 30].forEach(function (days) {
@@ -238,7 +224,7 @@
     els.historyTitle.textContent = "آخر " + stats.days + " أيام — اضغط يومًا لتعديله";
     els.history.textContent = "";
     var todayISO = toISO(new Date());
-    // الأحدث أولًا
+
     stats.daily.slice().reverse().forEach(function (d) {
       var row = el("button", "fb-history-row");
       row.type = "button";
@@ -267,7 +253,7 @@
     if (!root) return;
     var records = loadRecords();
     var todayISO = toISO(new Date());
-    // لا نسمح باختيار يوم مستقبلي أو أقدم من المدى المعروض دون قصد
+
     if (view.selectedISO > todayISO) view.selectedISO = todayISO;
     var stats = PrayerTrackerStats(records, todayISO, view.range);
     Object.keys(els.rangeBtns).forEach(function (days) {
@@ -286,7 +272,7 @@
     view.selectedISO = toISO(new Date());
     buildShell();
     render();
-    // تحديث عند تغيّر اليوم والصفحة مفتوحة
+
     setInterval(function () {
       if (view.selectedISO !== toISO(new Date()) && !document.hidden) render();
     }, 60000);

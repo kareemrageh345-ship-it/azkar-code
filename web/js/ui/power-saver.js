@@ -1,7 +1,4 @@
-// وضع توفير الطاقة والبيانات + حالة العمل دون اتصال.
-// بصدق: هذا الوضع يخفف ما يتحكم فيه البرنامج فعلًا — الحركة والزجاج الضبابي
-// والظلال — ولا يستطيع إيقاف مؤقتات المتصفح أو جلب المواقيت نفسه.
-// إن فعّلت «توفير البيانات» في متصفحك (Save-Data) نقترح الوضع ولا نفرضه.
+// وضع توفير الطاقة والبيانات + حالة العمل دون اتصال
 (function (root) {
   "use strict";
 
@@ -26,7 +23,7 @@
         root.navigator.connection.saveData);
     } catch (e) { return false; }
   }
-  // ما هو محفوظ على الجهاز فعلًا للعمل دون اتصال؟ نعدّ ولا نخمن.
+
   function offlineStatus(storage) {
     var surahs = 0, monthly = 0, bytes = 0;
     var prayerDate = null, hadithSources = 0;
@@ -51,7 +48,6 @@
     return Math.round(n / 104857.6) / 10 + " ميغابايت";
   }
 
-  // تطبيق فوري عند تحميل الملف حتى لا تومض الحركة قبل التهيئة
   apply(isEnabled());
 
   function el(tag, cls, text) {
@@ -92,7 +88,6 @@
     });
     host.appendChild(status);
 
-    // بطارية الجهاز إن أتاحها المتصفح (كروم غالبًا)، وغيابها يُقال بصراحة
     var batteryLine = el("p", "muted small");
     host.appendChild(batteryLine);
     if (root.navigator && root.navigator.getBattery) {

@@ -1,8 +1,4 @@
-// محوّل التاريخ الهجري ⇄ الميلادي.
-// تشبيه بسيط: تقويم أم القرى الحسابي داخل المتصفح (Intl) هو «المسطرة»،
-// ونقيس بها في الاتجاهين مع تحقق عكسي صريح قبل عرض أي نتيجة.
-// بصدق: النتيجة حسابية بتقويم أم القرى، وقد تختلف بيوم عن رؤية الهلال في بلدك،
-// خصوصًا للتواريخ البعيدة؛ فلا تُبنى عليها عبادة مرتبطة بالرؤية وحدها.
+// محوّل التاريخ الهجري ⇄ الميلادي
 (function (root) {
   "use strict";
 
@@ -14,7 +10,7 @@
     fmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
       day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC"
     });
-    fmt.format(new Date(Date.UTC(2026, 0, 1))); // اختبار فعلي لدعم التقويم
+    fmt.format(new Date(Date.UTC(2026, 0, 1)));
   } catch (e) { fmt = null; }
 
   function pad(n) { return String(n).padStart(2, "0"); }
@@ -29,11 +25,10 @@
   function validGregISO(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
     if (!m) return false;
-    // إعادة البناء تكشف التواريخ المستحيلة مثل 30 فبراير
+
     return isoFromUTC(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) === iso;
   }
 
-  // ميلادي -> هجري (منتصف اليوم UTC حتى لا تؤثر المنطقة الزمنية)
   function gregToHijri(iso) {
     if (!fmt || !validGregISO(iso)) return null;
     var map = {};
@@ -44,7 +39,7 @@
   function hijriOrdinal(h) {
     return Math.round(((h.year - 1) * 12 + (h.month - 1)) * 29.53059 + (h.day - 1));
   }
-  // هجري -> ميلادي: تقدير أولي ثم تصحيح، ولا نقبل إلا بتطابق عكسي تام
+
   function hijriToGreg(year, month, day) {
     year = Number(year); month = Number(month); day = Number(day);
     if (!fmt || !(year >= 1 && year <= 2000) || !(month >= 1 && month <= 12) ||
@@ -64,7 +59,7 @@
       }
       guessMs += diff * 86400000;
     }
-    return null; // يوم غير موجود في هذا الشهر (مثل 30 صفر في سنة شهرها 29)
+    return null;
   }
   function monthLength(year, month) {
     var start = hijriToGreg(year, month, 1);
@@ -86,7 +81,6 @@
     return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
   }
 
-  // ---------- الواجهة ----------
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -114,7 +108,6 @@
     result.setAttribute("role", "status");
     var lastText = "";
 
-    // ميلادي -> هجري
     host.appendChild(el("h3", null, "من الميلادي إلى الهجري"));
     var gRow = el("div", "plus-row");
     var gInput = el("input"); gInput.type = "date"; gInput.value = todayISO();
@@ -129,7 +122,6 @@
     gRow.appendChild(gInput); gRow.appendChild(gBtn);
     host.appendChild(gRow);
 
-    // هجري -> ميلادي
     host.appendChild(el("h3", null, "من الهجري إلى الميلادي"));
     var hRow = el("div", "plus-row");
     var todayH = gregToHijri(todayISO()) || { day: 1, month: 1, year: 1448 };
@@ -175,7 +167,7 @@
     });
     host.appendChild(copyBtn);
     host.appendChild(result);
-    // نتيجة اليوم فورًا حتى لا تفتح الصفحة فارغة
+
     gBtn.click();
   }
 

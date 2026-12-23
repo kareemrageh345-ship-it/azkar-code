@@ -1,16 +1,7 @@
-// أدعية مصنفة بالموضوع: رزق، شفاء، سفر، هم وحزن، زواج وذرية، والدين، علم، مغفرة.
-// window.TopicDuas.init("topicDuasHost") يبني الواجهة داخل الحاوية،
-// والصوت مسجل في مدير الصوت الموحد window.AzkarAudio (لا مشغّل مستقل)،
-// فيقف عند التنقل/الرجوع/إغلاق الصفحة كباقي الأصوات، ويكمل عند التصغير فقط.
-// البيانات أولًا منفصلة عن منطق العرض، ولكل دعاء مصدره من القرآن أو السنة بلا درجات مخترعة.
-// الصوت فقط حيث ثبت تسجيل «حصن المسلم» مطابق للنص نفسه (نفس أرقام التسجيلات
-// المستعملة والمتحقق منها أصلًا في data.js/extra-data.js، وتُبنى روابطها مثل audio.js)؛
-// وما لا تسجيل مؤكد له فلا زر صوت له، ولا قراءة آلية أبدًا.
+// أدعية مصنفة بالموضوع
 (function (global) {
   "use strict";
 
-  // ---------- البيانات: تصنيفات وأدعية بمصادرها ----------
-  // hisn: رقم تسجيل حصن المسلم المطابق للنص، أو غيابه يعني لا صوت.
   var CATEGORIES = [
     { id: "rizq", title: "الرزق", icon: "🌾", items: [
       { text: "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
@@ -90,15 +81,14 @@
     ]}
   ];
 
-  // ---------- منطق صغير نقي: بحث وتطبيع وبناء رابط الصوت والمشاركة ----------
   function normalize(text) {
     return String(text || "")
       .replace(/[\u064B-\u065F\u0670]/g, "")
       .replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
       .trim();
   }
-  // نفس بناء audio.js لروابط تسجيلات حصن المسلم البشرية.
-  function hisnUrl(id) { return "audio/hisn/" + id + ".mp3"; } // تسجيلات حصن المسلم داخل التطبيق
+
+  function hisnUrl(id) { return "audio/hisn/" + id + ".mp3"; }
   function shareText(category, item) {
     return "🤲 دعاء " + category.title + "\n\n" + item.text +
       "\n\nالمصدر: " + item.source + "\n\n— من رفيق المؤمن";
@@ -111,11 +101,9 @@
     return out;
   }
 
-  // تنظيف تهيئة سابقة عند إعادة init: إلغاء مستمع الحالة وإيقاف صوتنا فقط.
   var activeCleanup = null;
   var activeStopAudio = null;
 
-  // ---------- العرض: يبني الواجهة داخل الحاوية المطلوبة فقط ----------
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -129,8 +117,7 @@
     host.textContent = "";
     var activeCat = "all";
     if (activeCleanup) activeCleanup();
-    // لا مشغّل خاص هنا: التشغيل عبر AzkarAudio.playQueue بمفتاح topic-dua:...
-    // فيخضع لقاعدة الصوت نفسها: تصغير يكمل، تنقل/رجوع/إغلاق كامل يقف ولا يستأنف تلقائيًا.
+
     var playingBtn = null;
     var playingKey = null;
     function audioKey(cat, item) { return "topic-dua:" + cat.id + ":" + item.hisn; }
@@ -139,10 +126,10 @@
       playingBtn = null; playingKey = null;
     }
     function stopAudio() {
-      // نوقف صوت الأدعية المصنفة فقط، ولا نمس صوتًا آخر (أذان/مصحف) في المدير.
+
       if (global.AzkarAudio && playingKey &&
           global.AzkarAudio.currentKey() === playingKey) {
-        global.AzkarAudio.stop(); // يشعرنا بـ stopped فيعيد الزر لحالته
+        global.AzkarAudio.stop();
       } else resetBtn();
     }
     function onAudioState(state, msg, key) {
@@ -235,8 +222,7 @@
             var same = playingKey === key &&
               global.AzkarAudio.currentKey() === key;
             var wasPlaying = same && global.AzkarAudio.isPlaying();
-            // نثبّت الزر/المفتاح قبل التشغيل حتى تصلنا إشعارات الحالة لهذا الدعاء،
-            // والمدير نفسه يوقف أي صوت سابق. الضغط ثانية: إيقاف مؤقت/استئناف كباقي الأصوات.
+
             playingBtn = audioBtn; playingKey = key;
             var ok = global.AzkarAudio.playQueue(
               [hisnUrl(entry.item.hisn)], key, null, "دعاء " + entry.cat.title);
@@ -246,7 +232,7 @@
               return;
             }
             if (same) audioBtn.textContent = wasPlaying ? "▶️ استئناف" : "⏸️ إيقاف مؤقت";
-            // دعاء جديد: إشعار loading من المدير ضبط نص الزر، وplaying يحدّثه بعدها.
+
           });
           actions.appendChild(audioBtn);
         }
@@ -274,7 +260,7 @@
 
   global.TopicDuas = {
     init: init,
-    // إيقاف صوت الأدعية المصنفة الحالي فقط إن وجد (للتنقلات التي لا تمر بالمدير).
+
     stopAudio: function () { if (activeStopAudio) activeStopAudio(); },
     CATEGORIES: CATEGORIES,
     count: allItems().length,

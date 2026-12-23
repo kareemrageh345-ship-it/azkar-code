@@ -4,9 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<!-- سياسة أمان المحتوى: لا سكربتات إلا من نفس الموقع، ولا اتصال إلا بالمصادر
-     المستخدمة فعليًا (مواقيت/مصحف/أحاديث/مساجد)، والصوت من مصادره الموثقة فقط.
-     التفاصيل وسبب كل مصدر في docs/security-checklist-ar.md -->
+
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data: https://everyayah.com https://www.hisnmuslim.com https://cdn.aladhan.com; connect-src 'self' https://api.aladhan.com https://api.alquran.cloud https://cdn.jsdelivr.net https://api.islamic.app https://overpass-api.de https://maps.mail.ru https://overpass.private.coffee https://api.bigdatacloud.net https://nominatim.openstreetmap.org https://photon.komoot.io; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="application-name" content="رفيق المؤمن">
@@ -16,28 +14,28 @@
 <meta property="og:image" content="icons/icon.svg">
 <meta name="theme-color" content="#07332e">
 <title>رفيق المؤمن — أذكار ومصحف ومواقيت صلاة</title>
-<!-- أيقونة «رَفِيقُ الْمُؤْمِنُ» المعتمدة: قبة ومئذنتان بخطوط ذهبية والاسم مشكّلًا -->
+
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="apple-touch-icon" sizes="192x192" href="icons/icon.svg">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="css/base/styles.css">
 <link rel="stylesheet" href="css/themes/themes.css">
-<link rel="stylesheet" href="css/features/features-a.css">
-<link rel="stylesheet" href="css/features/features-b.css">
-<link rel="stylesheet" href="css/features/features-c.css">
-<link rel="stylesheet" href="css/features/features-d.css">
-<link rel="stylesheet" href="css/features/features-e.css">
-<link rel="stylesheet" href="css/features/features-f.css">
-<link rel="stylesheet" href="css/features/features-g.css">
-<link rel="stylesheet" href="css/features/features-h.css">
+<link rel="stylesheet" href="css/features/names-zakat-duas.css">
+<link rel="stylesheet" href="css/features/ramadan-prayer-calendar.css">
+<link rel="stylesheet" href="css/features/quran-search-mosques-stories.css">
+<link rel="stylesheet" href="css/features/alerts-share-accessibility.css">
+<link rel="stylesheet" href="css/features/wird-fasting-tools.css">
+<link rel="stylesheet" href="css/features/prayer-settings-search.css">
+<link rel="stylesheet" href="css/features/profile-header.css">
+<link rel="stylesheet" href="css/features/bottom-nav-pages.css">
 <link rel="stylesheet" href="css/pages/splash-page.css">
-<link rel="stylesheet" href="css/pages/space-match.css">
-<link rel="stylesheet" href="css/features/features-plus.css">
+<link rel="stylesheet" href="css/pages/home-layout.css">
+<link rel="stylesheet" href="css/features/friday-hasanat-adhan.css">
 <link rel="preload" as="image" href="icons/icon-1024.png">
 <script src="js/profile/profile-boot.js"></script>
 </head>
 <body>
-<!-- شاشة البداية: أول ما يُرسم عند كل فتح نحو ثلاث ثوانٍ، والتهيئة تتم خلفها -->
+
 <section id="splashPage" aria-label="رفيق المؤمن">
   <div class="splash-inner">
     <img class="splash-icon" src="icons/icon-1024.png" alt="" width="242" height="242" fetchpriority="high" decoding="sync">
@@ -72,15 +70,14 @@
 <nav id="tabs" aria-label="الأقسام"></nav>
 
 <main>
-  <!-- الواجهة الرئيسية الزجاجية: أول ما يراه المستخدم عند فتح البرنامج -->
+
   <section id="view-home" class="view">
-    <!-- خيار الثيمات فوق: المستخدم يبدّل مظهر البرنامج كله بضغطة -->
+
     <div class="theme-picker" id="themePicker">
       <h3>🎨 الثيمات</h3>
       <div class="theme-row" id="themeRow" aria-label="اختر ثيم البرنامج"></div>
     </div>
-    <!-- الموقع أعلى الشاشة كما في مرجع كريم -->
-    <!-- بطاقة الصلاة التالية: مستطيلة عريضة بزوايا مستديرة -->
+
     <div class="glass-hero prayer-rect">
       <p id="homePlace" class="home-place"></p>
       <p id="homeHijri" class="home-hijri"></p>
@@ -90,7 +87,7 @@
         <p id="homeNextTime" class="home-next-time"></p>
       </div>
       <p id="homeCountdown" class="home-countdown" role="status"></p>
-      <!-- بلا موقع محدد: لا مواقيت عشوائية، فقط دعوة هادئة لتحديد الموقع -->
+
       <div id="homeLocBox" hidden>
         <p class="muted small">📍 تحديد موقعك: الموقع لمواقيت الصلاة والقبلة فقط، ويُحفظ على جهازك. اسمح به مرة واحدة فيتظبط كل شيء على مكانك تلقائيًا، أو أدخل مدينتك يدويًا، أو اختر «ليس الآن» فيكمل البرنامج دون اتصال بلا مواقيت عشوائية.</p>
         <div class="row"><button id="homeLocBtn">📍 السماح بتحديد موقعي</button></div>
@@ -105,9 +102,9 @@
         <div class="row"><button id="homeLocLaterBtn">ليس الآن</button></div>
         <p id="homeLocMsg" class="muted small" role="status"></p>
       </div>
-      <!-- مواقيت الصلوات ظاهرة دائمًا تحت البطاقة، بلا زر وبلا ضغط للعرض -->
+
       <div id="homePrayers" class="home-prayers" aria-label="مواقيت الصلوات اليوم"></div>
-      <!-- زر الموقع ظاهر دائمًا على الرئيسية حتى مع مكان محفوظ -->
+
       <div class="row"><button id="homeLocUpdateBtn">📍 تحديد موقعي</button></div>
     </div>
 <section class="card daily-card" id="dailyZikrCard">
@@ -126,20 +123,19 @@
 <section class="stats card">
   <div><b id="streak">0</b><span>أيام متتالية 🔥</span></div>
   <div><b id="todayPct">0%</b><span id="todayCount">0 / 0 ذكرًا اليوم</span></div>
-  <!-- إعادة تعيين الإحصائيات: بداية جديدة لمن انتكس ورجع، بلا مساس بالمفضلة أو الإعدادات -->
+
   <div class="stats-reset">
     <button id="resetStatsBtn">↺ إعادة تعيين للصفر</button>
     <p id="resetStatsMsg" class="muted small" role="status"></p>
   </div>
 </section>
-    <!-- كل الأقسام في شريط الأيقونات الصغيرة العلوي، بلا بطاقات كبيرة -->
+
   </section>
 
-  <!-- عرض الأذكار -->
   <section id="view-main" class="view">
     <div class="card zikr-card" id="zikrCard">
       <h2 id="sectionTitle"></h2>
-      <!-- سهمان لطيفان يمين الذكر وشماله: اليمين للسابق والشمال للتالي كما في ترتيب RTL -->
+
       <div class="zikr-stage" id="zikrStage">
         <button id="prevArrowBtn" class="zikr-arrow" aria-label="الذكر السابق" title="السابق">›</button>
         <div class="zikr-body">
@@ -174,7 +170,6 @@
     </div>
   </section>
 
-  <!-- المصحف الكريم -->
   <section id="view-quran" class="view">
     <div id="surahListWrap" class="card">
       <h2>📖 المصحف الكريم</h2>
@@ -237,7 +232,6 @@
     </div>
   </section>
 
-  <!-- المسبحة: أذكار جاهزة مصنفة + ذكر مخصص -->
   <section id="view-tasbeeh" class="view">
     <div class="card">
       <h2>📿 المسبحة</h2>
@@ -268,7 +262,6 @@
     </div>
   </section>
 
-  <!-- الأحاديث النبوية: اختيار المصدر أولًا ثم تصفح أحاديثه -->
   <section id="view-hadith" class="view">
     <div class="card">
       <h2>📚 الأحاديث النبوية</h2>
@@ -301,7 +294,6 @@
     </div>
   </section>
 
-  <!-- العبادة والمتابعة: صلوات ورمضان وتقويم وتنبيهات ذكية -->
   <section id="view-worship" class="view">
     <div class="card" id="dailyWirdBox"></div>
     <div class="card" id="fastingBox"></div>
@@ -316,7 +308,6 @@
     <div class="card" id="healthBox"></div>
   </section>
 
-  <!-- الأدوات الإسلامية -->
   <section id="view-tools" class="view">
     <div class="card" id="dateConverterBox"></div>
     <div class="card" id="names99Host"></div>
@@ -328,7 +319,6 @@
     <div class="card" id="widgetBox"></div>
   </section>
 
-  <!-- المكتبة والبحث -->
   <section id="view-library" class="view">
     <div class="card" id="unifiedSearchBox"></div>
     <div class="card" id="quickSearchBox"></div>
@@ -337,7 +327,6 @@
     <div class="card" id="storiesBox"></div>
   </section>
 
-  <!-- وضع الأطفال -->
   <section id="view-kids" class="view">
     <div class="card kids-card">
       <h2>🧒 أذكار الأطفال</h2>
@@ -348,7 +337,6 @@
     </div>
   </section>
 
-  <!-- المزيد: اللغة والمواقيت والتذكيرات والمفضلة -->
   <section id="view-more" class="view">
     <div class="card" id="langHost">
       <h2>🌐 لغة الواجهة</h2>
@@ -356,7 +344,6 @@
 
     <div class="card" id="accessibilityBox"></div>
 
-    <!-- تحميل النصوص الكبيرة باختيار المستخدم لتعمل دون اتصال، بلا أي صوت -->
     <div class="card" id="offlineBox"></div>
 
     <div class="card">
@@ -542,7 +529,6 @@
     </div>
   </section>
 
-  <!-- صفحة الصلاة: المؤقت فوق، وبطاقات المواقيت والأذان والقبلة والمتابعات تحت -->
   <section id="view-prayerpage" class="view">
     <div class="card prayer-hero">
       <p id="prayerPagePlace" class="prayer-place"></p>
@@ -574,7 +560,6 @@
     </div>
   </section>
 
-  <!-- صفحة أنت: الصورة والاسم ولوحة البيانات والإعدادات -->
   <section id="view-you" class="view">
     <div class="card you-profile-card">
       <div class="you-head">
@@ -612,7 +597,6 @@
     </div>
   </section>
 
-  <!-- صفحة الإعدادات: السمات والاسم واللغة وتوفير الطاقة والمزيد كله -->
   <section id="view-settings" class="view">
     <div class="card">
       <h2>⚙️ الإعدادات</h2>
@@ -623,8 +607,6 @@
   </section>
 </main>
 
-
-<!-- لوحة التحكم السفلية: الرئيسية والصلاة وأنت، واللمعة على المفتوح حاليًا -->
 <nav id="bottomNav" class="bottom-nav" aria-label="لوحة التحكم">
   <span id="bottomNavGloss" class="bottom-nav-gloss" aria-hidden="true"></span>
   <button type="button" data-page="home"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/><path d="M9.5 19v-5h5v5"/></svg></span><span>الرئيسية</span></button>
@@ -632,7 +614,7 @@
   <button type="button" data-page="you"><span class="bn-icon bn-avatar" id="bottomNavAvatar"></span><span>أنت</span></button>
 </nav>
 <div id="toast" role="status"></div>
-<!-- رسالة خطأ بسيطة عند أي عطل غير متوقع، بلا تفاصيل تقنية -->
+
 <p id="securityStatus" class="muted small center" role="alert" hidden></p>
 
 <script src="js/security/input-guard.js"></script>
@@ -689,10 +671,10 @@
 <script src="js/ui/router.js"></script>
 <script src="js/core/app.js"></script>
 <script src="js/ui/themes.js"></script>
-<script src="js/ui/i18n-translations.js"></script>
-<script src="js/ui/i18n-new-phrases.js"></script>
-<script src="js/ui/i18n-plus-phrases.js"></script>
-<script src="js/ui/i18n-sync-phrases.js"></script>
+<script src="js/ui/translations.js"></script>
+<script src="js/ui/translations-extra.js"></script>
+<script src="js/ui/translations-tools.js"></script>
+<script src="js/ui/translations-settings.js"></script>
 <script src="js/ui/i18n.js"></script>
 <script src="js/profile/profile.js"></script>
 <script src="js/pages/stats-log.js"></script>
@@ -704,7 +686,6 @@
 <script src="js/pages/pages-init.js"></script>
 <script src="js/worship/rafiq-plus.js"></script>
 
-<!-- بوابة الموقع أولًا في أول فتح: الموقع ثم التسجيل ثم الرئيسية -->
 <section id="locGate" class="profile-page loc-gate" hidden aria-label="تحديد الموقع">
   <div class="profile-card">
     <div class="profile-avatar">📍</div>
@@ -730,7 +711,7 @@
     <div class="row"><button id="locGateLaterBtn" type="button">ليس الآن</button></div>
   </div>
 </section>
-<!-- صفحة التسجيل الأولية بنفس فكرة Tkinter: Label وEntry وButton وBack -->
+
 <section id="profilePage" class="profile-page" hidden aria-label="تسجيل البيانات">
   <div class="profile-card">
     <div id="profileAvatar" class="profile-avatar"></div>
@@ -755,7 +736,7 @@
     <div class="row"><button id="profileDeleteBtn" type="button" hidden>حذف بياناتي من الجهاز</button></div>
   </div>
 </section>
-<!-- Message Box مصممة داخل البرنامج للرسائل التنبيهية -->
+
 <div id="msgBox" class="msgbox-overlay" hidden role="alertdialog" aria-modal="true" aria-labelledby="msgBoxText">
   <div class="msgbox">
     <div class="msgbox-icon">⚠️</div>

@@ -1,35 +1,26 @@
-// البحث الموحد: مكان واحد يبحث في كل البرنامج ويوصلك بضغطة.
-// تشبيه بسيط: «فهرس واحد» بدل ما تدور في كل قسم لوحده.
-// يبحث في: أقسام البرنامج (من شريط الأيقونات نفسه)، السور، الأذكار
-// (نصها وأقسامها ومصادرها)، أسماء الله الحسنى ومعانيها، الأدعية المصنفة،
-// ومصادر الحديث. حدّ صادق: نصوص القرآن الكاملة والأحاديث الكاملة ليست هنا؛
-// لكلٍّ منهما بحثه الخاص داخل قسمه (انظر الملحوظة في الواجهة).
-// النصوص الشرعية المعروضة في النتائج محمية من الترجمة بـ data-no-i18n.
+// البحث الموحد
 (function (root) {
   "use strict";
 
-  var LIMIT_PER_GROUP = 6; // حد لكل مجموعة حتى لا تطغى مجموعة على الباقي
+  var LIMIT_PER_GROUP = 6;
 
-  // تطبيع عربي كامل: «الرحمن» بالتشكيل أو بدونه، و«سورة» بالتاء أو الهاء،
-  // و«١٨» أو «18» — كلها صورة واحدة للمقارنة.
   function norm(t) {
     return String(t == null ? "" : t)
-      // التشكيل وعلامات المصحف والتطويل
+
       .replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, "")
-      // الأرقام العربية والمشرقية إلى أرقام عادية
+
       .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
       .replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); })
-      // الهمزات والألفات صورة واحدة، والهمزة على واو/ياء ترجع لحرفها
+
       .replace(/[ٱإأآ]/g, "ا")
       .replace(/ؤ/g, "و").replace(/ئ/g, "ي")
       .replace(/ى/g, "ي").replace(/ة/g, "ه")
-      // علامات الترقيم والأقواس القرآنية فواصل كلمات لا جزء منها
+
       .replace(/[﴿﴾«»"“”'‘’()[\]{}:؛،.!؟?\-–—/\\|]/g, " ")
       .replace(/\s+/g, " ")
       .trim().toLowerCase();
   }
 
-  // ترتيب النتيجة داخل مجموعتها: يبدأ بالعبارة، ثم يحويها، ثم يحوي كل كلماتها
   function score(query, haystack) {
     var q = norm(query), h = norm(haystack);
     if (!q) return 0;
@@ -39,9 +30,6 @@
     return words.every(function (w) { return h.indexOf(w) >= 0; }) ? 1 : 0;
   }
 
-  // دالة نقية: مدخلات {group,label,hint,search,go} واستعلام،
-  // والمخرجات مجموعات بترتيب أول ظهورها: [{group,total,items}]
-  // total قبل الحد، حتى تعرف الواجهة إن كان هناك المزيد بصدق.
   function searchEntries(entries, query, limitPerGroup) {
     var limit = limitPerGroup > 0 ? limitPerGroup : LIMIT_PER_GROUP;
     if (!norm(query) || !Array.isArray(entries)) return [];
@@ -69,7 +57,6 @@
     });
   }
 
-  // مقتطف مقروء من نص طويل: نقطع عند حد كلمة ونضع «…»
   function snippet(text, max) {
     var t = String(text || "").replace(/\s+/g, " ").trim();
     if (t.length <= max) return t;
@@ -79,18 +66,15 @@
     return cut + "…";
   }
 
-  // ضغط زر الشريط باسمه وقت الضغط نفسه، حتى لو أُعيد بناء الشريط بعد البحث
   function clickTab(label) {
     if (typeof document === "undefined") return;
     var btn = document.querySelector('#tabs button[data-tab-label="' + label + '"]');
     if (btn) btn.click();
   }
 
-  // بناء الفهرس من مصادر البرنامج الحية نفسها كل مرة، فلا يتقادم
   function buildEntries() {
     var entries = [];
 
-    // ١) أقسام البرنامج من شريط الأيقونات
     if (typeof document !== "undefined") {
       document.querySelectorAll("#tabs button[data-tab-label]").forEach(function (btn) {
         var label = btn.getAttribute("data-tab-label");
@@ -103,7 +87,6 @@
       });
     }
 
-    // ٢) السور: الاسم ورقمها وعدد آياتها
     (Array.isArray(root.SURAHS) ? root.SURAHS : []).forEach(function (s) {
       if (!s || !s.name) return;
       entries.push({
@@ -118,7 +101,6 @@
       });
     });
 
-    // ٣) الأذكار: الدمج نفسه الذي يستعمله app.js، والنتيجة مقتطف + اسم القسم
     var azkar = Object.assign({}, root.AZKAR_DATA || {}, root.EXTRA_AZKAR || {});
     Object.keys(azkar).forEach(function (key) {
       var section = azkar[key];
@@ -138,7 +120,6 @@
       });
     });
 
-    // ٤) أسماء الله الحسنى: أزواج [الاسم، المعنى]
     var names = (root.Names99 && Array.isArray(root.Names99.NAMES)) ? root.Names99.NAMES : [];
     names.forEach(function (pair) {
       if (!Array.isArray(pair) || !pair[0]) return;
@@ -150,7 +131,6 @@
       });
     });
 
-    // ٥) الأدعية المصنفة: نص الدعاء وتصنيفه ومصدره
     var categories = (root.TopicDuas && Array.isArray(root.TopicDuas.CATEGORIES))
       ? root.TopicDuas.CATEGORIES : [];
     categories.forEach(function (cat) {
@@ -168,7 +148,6 @@
       });
     });
 
-    // ٦) مصادر الحديث: العنوان والمؤلف، والذهاب لقسم الأحاديث
     var sources = (root.AzkarHadith && Array.isArray(root.AzkarHadith.SOURCES))
       ? root.AzkarHadith.SOURCES : [];
     sources.forEach(function (src) {
@@ -186,7 +165,6 @@
     return entries;
   }
 
-  // ---------- الواجهة ----------
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -261,7 +239,6 @@
     inputEl.setAttribute("aria-label", "البحث الموحد في البرنامج");
     host.appendChild(inputEl);
 
-    // النتائج فيها نصوص شرعية، فلا تترجمها واجهة اللغات
     resultsEl = el("div");
     resultsEl.setAttribute("data-no-i18n", "");
     resultsEl.setAttribute("role", "status");

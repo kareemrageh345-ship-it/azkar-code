@@ -1,14 +1,10 @@
-// حلول مستخدمين: خصوصية واضحة، خط كبير وتباين عالٍ لكبار السن، إرشاد معايرة القبلة،
-// حالة الكاش والأوفلاين، وزر تفعيل واضح للأذان والإشعارات.
-// تشبيه بسيط: «لوحة مساعدة» تجمع ما يحتاجه من يتعثر: يكبّر، يوضّح، ويشرح بصراحة.
-// الهيكل يحفظه Service Worker (sw.js) فيفتح البرنامج دون اتصال بعد أول زيارة؛
-// وإن منعت بيئة العرض العامل، يبقى هذا الحفظ اليدوي وكاش المتصفح بديلًا صادقًا.
+// حلول مستخدمين
 (function (root) {
   "use strict";
 
   var SETTINGS_KEY = "azkar_accessibility_v1";
   var ASSET_CACHE = "azkar-app-assets-v1";
-  // أصول البرنامج نفسها (نسبية لصفحة البرنامج)؛ تُحفظ واحدة واحدة حتى لا يفشل الكل لغياب ملف
+
   var ASSETS = [
     "./", "index.html", "css/base/styles.css", "css/features/features-a.css",
     "css/features/features-b.css", "css/features/features-c.css", "css/features/features-d.css",
@@ -89,7 +85,6 @@
 
   var settings = loadSettings();
 
-  // تطبيق كلاسات على body فقط؛ التنسيق في css/features/features-d.css
   function applySettings(s) {
     settings = normalizeSettings(s || settings);
     if (typeof document !== "undefined" && document.body) {
@@ -108,7 +103,7 @@
     if (!isFinite(deg)) return "";
     return CARDINALS[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
   }
-  // درجة قبلة ثابتة من المكان المحفوظ، بحساب qibla.js نفسه إن وُجد
+
   function fixedQibla() {
     try {
       if (typeof root.PrayerPlace !== "function" || !root.Qibla || !root.Qibla.bearing) return null;
@@ -121,7 +116,6 @@
     } catch (e) { return null; }
   }
 
-  // ---------- الكاش ----------
   function cacheSummary() {
     if (!("caches" in root) || !root.caches) {
       return Promise.resolve({ supported: false, caches: [], totalEntries: 0 });
@@ -139,7 +133,6 @@
     }).catch(function () { return { supported: false, caches: [], totalEntries: 0 }; });
   }
 
-  // حفظ الأصول واحدة واحدة: غياب ملف اختياري لا يُفشل الباقي
   function warmAssetCache(assets) {
     var list = assets || ASSETS;
     if (!("caches" in root) || !root.caches) {
@@ -160,7 +153,6 @@
     });
   }
 
-  // ---------- تفعيل الأذان والإشعارات ----------
   function adhanEnabled() {
     try {
       var box = typeof document !== "undefined" && document.getElementById("adhanEnabled");
@@ -169,7 +161,7 @@
       return !!(s && s.enabled);
     } catch (e) { return false; }
   }
-  // يفعّل عبر خانة الأذان الموجودة نفسها (حدث change) حتى يبقى adhan.js هو المسؤول
+
   function enableAdhan() {
     try {
       var box = typeof document !== "undefined" && document.getElementById("adhanEnabled");
@@ -188,7 +180,7 @@
     } catch (e) { return false; }
   }
   function activateAdhanAndNotifications() {
-    // لمسة المستخدم هنا تفتح قفل الصوت في المتصفح (AudioContext إن وُجد)
+
     try {
       var AC = root.AudioContext || root.webkitAudioContext;
       if (AC) { var ctx = new AC(); if (ctx.resume) ctx.resume(); }
@@ -205,7 +197,6 @@
       .then(function (permission) { return { adhan: adhan, permission: permission }; });
   }
 
-  // ---------- الواجهة ----------
   var els = {};
   var built = false;
   function toast(msg) { if (root.AzkarApp && root.AzkarApp.toast) root.AzkarApp.toast(msg); }
@@ -271,13 +262,11 @@
     container.classList.add("a11y-box");
     container.appendChild(el("h2", null, STRINGS.title));
 
-    // بطاقة الخصوصية
     var privacy = el("div", "a11y-privacy");
     privacy.appendChild(el("h3", null, STRINGS.privacyTitle));
     privacy.appendChild(el("p", null, STRINGS.privacy));
     container.appendChild(privacy);
 
-    // الخط والتباين
     var fontLabel = el("label", null, STRINGS.fontSize);
     var fontSelect = el("select");
     [["normal", STRINGS.fontNormal], ["large", STRINGS.fontLarge], ["xlarge", STRINGS.fontXLarge]]
@@ -303,7 +292,6 @@
     contrastLabel.appendChild(el("span", null, STRINGS.highContrast));
     container.appendChild(contrastLabel);
 
-    // وضع كبار السن: مفتاح واحد يجمع أكبر خط وأوسع أزرار وأعلى تباين
     var seniorsLabel = el("label", "a11y-row");
     var seniors = el("input");
     seniors.type = "checkbox"; seniors.checked = settings.seniors; seniors.style.width = "auto";
@@ -316,7 +304,6 @@
     seniorsLabel.appendChild(el("span", null, STRINGS.seniors));
     container.appendChild(seniorsLabel);
 
-    // القبلة
     container.appendChild(el("h3", null, STRINGS.qiblaTitle));
     container.appendChild(el("p", "muted small", STRINGS.qiblaSteps));
     els.qiblaDeg = el("p", "a11y-qibla-deg center");
@@ -334,7 +321,6 @@
     qRow.appendChild(qRefresh); qRow.appendChild(qOpen);
     container.appendChild(qRow);
 
-    // الكاش والأوفلاين
     container.appendChild(el("h3", null, STRINGS.cacheTitle));
     els.cacheStatus = el("p", "muted small a11y-cache-status");
     els.cacheStatus.setAttribute("role", "status");
@@ -357,7 +343,6 @@
     container.appendChild(cRow);
     container.appendChild(el("p", "muted small", STRINGS.cacheNote));
 
-    // تفعيل الأذان والإشعارات
     container.appendChild(el("h3", null, STRINGS.activateTitle));
     container.appendChild(el("p", "muted small", STRINGS.activateNote));
     var aBtn = el("button", "a11y-activate", STRINGS.activate); aBtn.type = "button";
@@ -379,7 +364,6 @@
     renderActivate();
   }
 
-  // init(containerId?) — بلا حاوية: يبني بطاقته في #accessibilityBox أو قسم «المزيد»
   function init(containerId) {
     settings = loadSettings();
     applySettings(settings);

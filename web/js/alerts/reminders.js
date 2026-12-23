@@ -1,6 +1,4 @@
 // تذكيرات الأذكار عبر Notification API
-// ملحوظة: إشعارات المتصفح تعمل فقط والصفحة مفتوحة (أو كتطبيق ويب مثبت يدعمه المتصفح)،
-// ولا تصل والهاتف مقفل تمامًا مثل التطبيقات الأصلية.
 window.Reminders = (function () {
   const KEY = "azkar_reminders";
   const FIRED = "azkar_reminders_fired";
@@ -17,7 +15,7 @@ window.Reminders = (function () {
       if (!saved || typeof saved !== "object") saved = {};
       Object.keys(DEFAULTS).forEach(function (k) {
         var s = (saved[k] && typeof saved[k] === "object") ? saved[k] : {};
-        // العنوان من الافتراضي دائمًا: قيمة مستوردة لا تحقن HTML ولا تغيّر المعنى
+
         out[k] = { label: DEFAULTS[k].label,
           time: /^([01]\d|2[0-3]):[0-5]\d$/.test(s.time) ? s.time : DEFAULTS[k].time,
           enabled: s.enabled === true };
@@ -36,7 +34,7 @@ window.Reminders = (function () {
   }
 
   function check() {
-    // عدم الإزعاج وقت الصلاة: لا نعلّم التذكير منفذًا حتى يصل بعد النافذة.
+
     if (window.SmartAlerts && window.SmartAlerts.shouldSuppressNotification("azkar-reminder")) return;
     const cfg = load();
     const now = new Date();

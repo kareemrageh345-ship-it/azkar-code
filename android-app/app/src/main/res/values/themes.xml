@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- شاشة بداية أصلية فورية بالأيقونة المعتمدة على الزمردي، ثم شاشة التطبيق الداخلية -->
+
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@drawable/splash_background</item>
         <item name="android:statusBarColor">@color/emerald_dark</item>

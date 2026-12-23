@@ -1,4 +1,4 @@
-// قائمة السور: الاسم وعدد الآيات (من AlQuran Cloud meta، مُضمّنة لتعمل دون اتصال)
+// قائمة السور
 window.SURAHS = [
   { n: 1, name: "ٱلْفَاتِحَةِ", ayahs: 7, type: "Meccan" },
   { n: 2, name: "البَقَرَةِ", ayahs: 286, type: "Medinan" },

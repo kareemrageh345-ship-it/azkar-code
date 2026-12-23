@@ -1,9 +1,7 @@
-// سجل النشاط اليومي لصفحة «أنت»: كل عدّة وكل إنجاز في أي صفحة يتسجل هنا
-// بتاريخه، فتتعد إحصائية اليوم والشهر والسنة وحدها كل يوم.
-// تشبيه بسيط: دفتر صغير يكتب سطرًا لكل يوم، ولا يمس بيانات الأقسام الأصلية.
+// سجل النشاط اليومي لصفحة «أنت»
 window.ActivityLog = (function () {
   "use strict";
-  var KEY = "azkar_activity_log_v1"; // يبدأ بـazkar_ فيمسحه «بدء من جديد»
+  var KEY = "azkar_activity_log_v1";
   var PRAYER_NAMES = { Fajr: "الفجر", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
 
   function todayISO(d) {
@@ -15,8 +13,7 @@ window.ActivityLog = (function () {
     try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
     catch (e) { return fallback; }
   }
-  // السجل في الذاكرة بعد أول قراءة: العدّ السريع لا يقرأ التخزين ولا
-  // يكتبه مع كل عدّة، والحفظ والإشعار مجمّعان ومؤجلان لحظة قصيرة.
+
   var logCache = null, saveTimer = null, notifyRaf = 0;
   function loadLog() {
     if (logCache) return logCache;
@@ -57,7 +54,6 @@ window.ActivityLog = (function () {
     return d;
   }
 
-  // تسجيل نشاط: bump("tasbih") بعد كل عدّة مسبحة، وهكذا.
   function bump(field, amount) {
     var log = loadLog();
     var day = dayOf(log, todayISO());
@@ -68,7 +64,6 @@ window.ActivityLog = (function () {
     notifySoon();
   }
 
-  // صلوات مسجلة في متتبع الصلوات الأصلي خلال فترة، بأسمائها لليوم.
   function prayersIn(prefix) {
     var records = load("azkar_prayer_tracker_v1", {});
     var total = 0, names = [];
@@ -86,7 +81,6 @@ window.ActivityLog = (function () {
     return { total: total, names: names };
   }
 
-  // ملخص فترة: "day" اليوم، "month" الشهر الحالي، "year" السنة الحالية.
   function summary(period) {
     var now = new Date(), iso = todayISO(now);
     var prefix = period === "day" ? iso : period === "month" ? iso.slice(0, 7) : iso.slice(0, 4);
@@ -96,7 +90,7 @@ window.ActivityLog = (function () {
       var d = dayOf(log, date);
       Object.keys(out).forEach(function (k) { out[k] += d[k]; });
     });
-    // أذكار اليوم المكتملة من سجلها الأصلي، حتى لو سُجلت قبل وجود هذا الدفتر.
+
     if (period === "day") {
       var done = load("azkar_done_today", {});
       if (done && done.date === iso && Array.isArray(done.keys)) {
@@ -112,11 +106,6 @@ window.ActivityLog = (function () {
     return out;
   }
 
-  // تصفير فترة بعينها: "day" اليوم فقط، "month" الشهر كله، "year" السنة
-  // كلها، وبلا وسيط الكل. يمسح كل مصدر تقرأ منه إحصائيات الفترة: دفتر
-  // النشاط (وفيه التسبيحات) ومتتبع الصلوات وسلسلة الأيام وإنجاز اليوم،
-  // فتظهر كل الأرقام صفرًا فورًا، ويلغي أي حفظ مؤجل حتى لا تعود القيم
-  // القديمة بعد التصفير أو إعادة الفتح. فترات أخرى لا تُمس.
   function reset(period) {
     var iso = todayISO();
     var prefix = period === "day" ? iso
@@ -127,7 +116,7 @@ window.ActivityLog = (function () {
     Object.keys(log.days).forEach(function (date) {
       if (date.indexOf(prefix) === 0) delete log.days[date];
     });
-    saveLog(log); // كتابة فورية، لا مؤجلة
+    saveLog(log);
     try {
       var prayers = load("azkar_prayer_tracker_v1", {});
       if (prayers && typeof prayers === "object") {
@@ -141,18 +130,13 @@ window.ActivityLog = (function () {
       localStorage.setItem("azkar_stats", JSON.stringify({
         days: days.filter(function (d) { return String(d).indexOf(prefix) !== 0; })
       }));
-      // إنجاز اليوم داخل كل فترة حالية (يوم/شهر/سنة) فيُصفَّر معها.
+
       localStorage.setItem("azkar_done_today",
         JSON.stringify({ date: iso, keys: [] }));
     } catch (e) {}
     document.dispatchEvent(new CustomEvent("azkar:activity"));
   }
 
-  // ربط العدّادات الموجودة بالدفتر: عدّة الذكر وعدّة المسبحة وورد الختمة،
-  // وأي ضغطة إنجاز داخل الورد اليومي ومتتبع الصيام.
-  // العدّ يحدث عند اللمس نفسه لا عند رفع الإصبع، فالإحصائية تلاحق
-  // الضغط السريع ولا تضيع عدّة إن انزلق الإصبع؛ والضغط بلوحة المفاتيح
-  // يأتي click بلا pointerdown سابق فيُحسب أيضًا.
   function countPresses(node, field) {
     if (!node) return;
     var last = 0;

@@ -1,9 +1,4 @@
-// تقويم هجري كامل: سنة هجرية قابلة للتنقل، 12 شهرًا وشبكة أيام لكل شهر،
-// مع المناسبات الكبرى وعدّاداتها.
-// - التحويل أساسًا عبر Intl بتقويم أم القرى (islamic-umalqura) مع تحقق عكسي،
-//   وعند تعذر Intl نستخدم Aladhan hToG لكل شهر مع كاش محلي.
-// - قد تختلف بداية الشهر بيوم حسب رؤية الهلال في بلدك.
-// - الاستخدام: HijriCalendar.init("hijriCalendarBox")
+// تقويم هجري كامل
 window.HijriCalendar = (function () {
   "use strict";
 
@@ -12,7 +7,6 @@ window.HijriCalendar = (function () {
     "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
   var WEEKDAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
-  // المناسبات المطلوبة: شهر/يوم هجري، وبعضها مدى أيام (العشر الأوائل)
   var OCCASIONS = [
     { key: "ashura", name: "عاشوراء (10 محرم)", month: 1, day: 10 },
     { key: "ramadan", name: "بداية رمضان (1 رمضان)", month: 9, day: 1 },
@@ -22,13 +16,12 @@ window.HijriCalendar = (function () {
     { key: "eidAdha", name: "عيد الأضحى (10 ذو الحجة)", month: 12, day: 10 }
   ];
 
-  var YEARS_AHEAD = 100; // تغطية التقويم: السنة الحالية و100 سنة قدام
-  var baseYear = null; // السنة الهجرية الحالية عند فتح التقويم
+  var YEARS_AHEAD = 100;
+  var baseYear = null;
   var root = null, els = {};
-  var view = { year: null, month: null }; // السنة والشهر المعروضان
-  var yearData = null; // {year, months:[{month,startISO,days}], source}
+  var view = { year: null, month: null };
+  var yearData = null;
 
-  // ---------- أدوات التواريخ ----------
   function pad(n) { return String(n).padStart(2, "0"); }
   function isoFromUTC(ms) {
     var d = new Date(ms);
@@ -39,7 +32,7 @@ window.HijriCalendar = (function () {
     return Date.UTC(p[0], p[1] - 1, p[2]);
   }
   function addDaysISO(iso, days) { return isoFromUTC(utcMs(iso) + days * 86400000); }
-  function weekdayOfISO(iso) { return new Date(utcMs(iso)).getUTCDay(); } // 0=الأحد
+  function weekdayOfISO(iso) { return new Date(utcMs(iso)).getUTCDay(); }
   function todayISO() {
     var d = new Date();
     return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -72,16 +65,14 @@ window.HijriCalendar = (function () {
     return node;
   }
 
-  // ---------- التحويل الهجري عبر Intl أم القرى ----------
   var intlFmt = null;
   try {
     intlFmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
       day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC"
     });
-    intlFmt.format(new Date(0)); // اختبار فعلي لدعم التقويم
+    intlFmt.format(new Date(0));
   } catch (e) { intlFmt = null; }
 
-  // هجري اليوم مع ضبط رؤية الهلال (الإزاحة لا تمس تحويلات الشهور نفسها)
   function hijriToday() {
     var iso = todayISO();
     if (window.HijriOffset) iso = window.HijriOffset.shiftISO(iso, window.HijriOffset.get());
@@ -89,33 +80,32 @@ window.HijriCalendar = (function () {
   }
   function hijriOfISO(iso) {
     if (!intlFmt) return null;
-    // منتصف اليوم UTC حتى لا تؤثر المنطقة الزمنية على اليوم
+
     var parts = intlFmt.formatToParts(new Date(utcMs(iso) + 43200000));
     var map = {};
     parts.forEach(function (p) { map[p.type] = p.value; });
     var h = { day: parseInt(map.day, 10), month: parseInt(map.month, 10), year: parseInt(map.year, 10) };
     return (h.day && h.month >= 1 && h.month <= 12 && h.year) ? h : null;
   }
-  // ترتيب خطي تقريبي لليوم الهجري للمقارنة والتصحيح (متوسط الشهر القمري)
+
   function hijriOrdinal(h) {
     return Math.round(((h.year - 1) * 12 + (h.month - 1)) * 29.53059 + (h.day - 1));
   }
-  // إيجاد التاريخ الميلادي لتاريخ هجري: تقدير أولي ثم تصحيح حتى التطابق التام
+
   function hijriToGregISO(year, month, day) {
     if (!intlFmt) return null;
     var target = { year: year, month: month, day: day };
-    // 1 محرم 1 هـ ≈ 16 يوليو 622 م، والتقدير قريب بما يكفي للتصحيح
+
     var guessMs = Date.UTC(622, 6, 16) + hijriOrdinal(target) * 86400000;
     for (var i = 0; i < 8; i++) {
       var iso = isoFromUTC(guessMs);
       var actual = hijriOfISO(iso);
       if (!actual) return null;
-      // تحقق عكسي صريح: اليوم الميلادي يجب أن يعود لنفس التاريخ الهجري
+
       if (actual.year === year && actual.month === month && actual.day === day) return iso;
       var diff = hijriOrdinal(target) - hijriOrdinal(actual);
       if (diff === 0) {
-        // الترتيب التقريبي قد يساوي بين يومين متجاورين (تقريب)، فنخطو يومًا
-        // واحدًا باتجاه الهدف بمقارنة السنة ثم الشهر ثم اليوم
+
         var actualBefore = actual.year < year ||
           (actual.year === year && (actual.month < month ||
             (actual.month === month && actual.day < day)));
@@ -143,7 +133,6 @@ window.HijriCalendar = (function () {
     return { year: year, months: months, source: "تقويم أم القرى (Intl)" };
   }
 
-  // ---------- بديل Aladhan عند تعذر Intl ----------
   function fetchJSON(url) {
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
@@ -172,7 +161,6 @@ window.HijriCalendar = (function () {
     });
   }
 
-  // ---------- الكاش ----------
   function loadCache(year) {
     try {
       var c = JSON.parse(localStorage.getItem(CACHE_PREFIX + year) || "null");
@@ -182,7 +170,7 @@ window.HijriCalendar = (function () {
               /^\d{4}-\d{2}-\d{2}$/.test(m.startISO) &&
               Number(m.days) >= 29 && Number(m.days) <= 30;
           })) return c;
-    } catch (e) { /* كاش تالف يُتجاهل */ }
+    } catch (e) {  }
     return null;
   }
   function saveCache(data) {
@@ -190,11 +178,9 @@ window.HijriCalendar = (function () {
       localStorage.setItem(CACHE_PREFIX + data.year, JSON.stringify({
         year: data.year, months: data.months, source: data.source, fetchedAt: Date.now()
       }));
-    } catch (e) { /* بلا كاش */ }
+    } catch (e) {  }
   }
 
-  // ---------- المناسبات وعدّاداتها ----------
-  // تاريخ مناسبة في سنة معينة من بيانات السنة (بداية الشهر + اليوم - 1)
   function occasionISO(data, occasion) {
     var month = data.months[occasion.month - 1];
     if (!month) return null;
@@ -209,12 +195,12 @@ window.HijriCalendar = (function () {
       };
     });
   }
-  // أقرب حدوث قادم لكل مناسبة (السنة المعروضة أو التي بعدها إن فاتت)
+
   function nextOccasions(data, nextYearData, fromISO) {
     return OCCASIONS.map(function (o) {
       var iso = occasionISO(data, o);
       var year = data.year;
-      // العشر الأوائل «جارية» حتى يومها الأخير، فلا نقفز للسنة التالية أثناءها
+
       var endISO = addDaysISO(iso, (o.untilDay || o.day) - o.day);
       if (endISO < fromISO && nextYearData) {
         iso = occasionISO(nextYearData, o);
@@ -237,7 +223,6 @@ window.HijriCalendar = (function () {
     return found;
   }
 
-  // ---------- بناء الواجهة ----------
   function setStatus(text) { if (els.status) els.status.textContent = text; }
 
   function buildShell() {
@@ -265,8 +250,6 @@ window.HijriCalendar = (function () {
     nav.appendChild(els.todayBtn);
     root.appendChild(nav);
 
-    // اختيار/بحث سريع بالسنة: من السنة الحالية حتى 100 سنة قدام،
-    // والحساب محلي عند الطلب فقط فلا تحميل مسبق ضخم.
     var yearPick = el("div", "fb-actions fb-year-pick");
     yearPick.appendChild(el("label", "fb-year-pick-label", "اذهب إلى سنة:"));
     els.yearSelect = el("select", "fb-year-select");
@@ -287,7 +270,6 @@ window.HijriCalendar = (function () {
     els.months.setAttribute("aria-label", "شهور السنة الهجرية الاثنا عشر");
     root.appendChild(els.months);
 
-    // تنقل سريع بين الشهور، ويعبر نهاية السنة تلقائيًا
     var monthNav = el("div", "fb-actions fb-month-nav");
     els.prevMonthBtn = el("button", "fb-btn fb-btn-small", "الشهر السابق ›");
     els.prevMonthBtn.type = "button";
@@ -358,7 +340,7 @@ window.HijriCalendar = (function () {
     WEEKDAYS.forEach(function (name) {
       els.grid.appendChild(el("div", "fb-cal-head", name));
     });
-    // خلايا فارغة قبل أول يوم حتى يقع تحت يومه الصحيح من الأسبوع
+
     var offset = weekdayOfISO(adjStart);
     for (var i = 0; i < offset; i++) els.grid.appendChild(el("div", "fb-cal-empty"));
     var today = todayISO();
@@ -381,7 +363,7 @@ window.HijriCalendar = (function () {
 
   function renderOccasions() {
     els.occasions.textContent = "";
-    // نحتاج بيانات السنة التالية لمناسبات فاتت في السنة المعروضة
+
     var nextData = yearViaIntl(view.year + 1) || loadCache(view.year + 1);
     var list = nextOccasions(yearData, nextData, todayISO());
     list.forEach(function (o) {
@@ -440,7 +422,6 @@ window.HijriCalendar = (function () {
     if (!view.month) view.month = 1;
     setStatus("جارٍ تجهيز تقويم " + year + " هـ…");
 
-    // 1) Intl أم القرى: فوري وبلا شبكة، مع تحقق عكسي داخل التحويل
     var viaIntl = yearViaIntl(year);
     if (viaIntl) {
       yearData = viaIntl;
@@ -449,7 +430,7 @@ window.HijriCalendar = (function () {
       setStatus("المصدر: " + viaIntl.source + " — الشهور الـ12 كلها ظاهرة، اضغط أي شهر لعرض أيامه.");
       return Promise.resolve(true);
     }
-    // 2) كاش محلي إن وُجد
+
     var cached = loadCache(year);
     if (cached) {
       yearData = cached;
@@ -462,9 +443,9 @@ window.HijriCalendar = (function () {
       setStatus("غير متصل بالإنترنت، والمتصفح لا يدعم التقويم الهجري، ولا توجد نسخة محفوظة لهذه السنة.");
       return Promise.resolve(false);
     }
-    // 3) Aladhan hToG لبدايات الشهور الاثني عشر
+
     return yearViaApi(year).then(function (data) {
-      if (view.year !== year) return true; // المستخدم تنقّل لسنة أخرى أثناء الجلب
+      if (view.year !== year) return true;
       yearData = data;
       saveCache(data);
       renderAll();
@@ -491,7 +472,7 @@ window.HijriCalendar = (function () {
       showYear(h.year, h.month);
       return;
     }
-    // بلا Intl: نعرف السنة الحالية من Aladhan gToH ثم نعرض تقويمها
+
     setStatus("جارٍ معرفة السنة الهجرية الحالية…");
     var now = new Date();
     var dmy = pad(now.getDate()) + "-" + pad(now.getMonth() + 1) + "-" + now.getFullYear();
@@ -508,7 +489,7 @@ window.HijriCalendar = (function () {
 
   return {
     init: init,
-    // منطق نقي للاختبار الآلي دون واجهة
+
     _test: {
       hijriOfISO: hijriOfISO, hijriToGregISO: hijriToGregISO,
       monthLength: monthLength, yearViaIntl: yearViaIntl,

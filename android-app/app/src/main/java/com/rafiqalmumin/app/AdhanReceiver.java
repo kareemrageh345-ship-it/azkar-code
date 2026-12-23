@@ -1,3 +1,4 @@
+// إن منع النظام الخدمة، الإشعار وحده أفضل من لا شيء
 package com.rafiqalmumin.app;
 
 import android.app.Notification;
@@ -9,7 +10,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 
-/** عند دخول وقت الصلاة: إشعار عالٍ + تشغيل الأذان بخدمة أمامية حتى والتطبيق مغلق. */
 public class AdhanReceiver extends BroadcastReceiver {
     static final String CHANNEL_ID = "adhan";
 
@@ -77,7 +77,7 @@ public class AdhanReceiver extends BroadcastReceiver {
                 else context.startService(svc);
                 return;
             } catch (Exception ignored) {
-                // إن منع النظام الخدمة، الإشعار وحده أفضل من لا شيء
+
             }
         }
         NotificationManager nm = (NotificationManager)

@@ -1,28 +1,20 @@
-// عامل الخدمة (Service Worker): يحفظ هيكل البرنامج وكل ملفاته على الجهاز
-// بعد أول زيارة بالإنترنت، فيفتح البرنامج بعدها دون اتصال وتعمل أساسياته كلها.
-// تشبيه بسيط: «نسخة من البرنامج في جيبك» تُحدَّث وحدها عند توفر نسخة جديدة.
-// الصوت لا يُخزَّن هنا أبدًا بطلب كريم: يبقى بثًا من مصدره عند وجود اتصال،
-// حتى لا تكبر مساحة البرنامج. وطلبات الشبكة الخارجية (مواقيت/نصوص/مساجد)
-// لا نعترضها: لكل قسم كاشه الخاص ورسائله الصادقة دون اتصال.
-// حدّ صادق: أول فتح في العمر يحتاج اتصالًا لتحميل البرنامج أصلًا، وبعض
-// بيئات العرض المدمجة قد تمنع Service Worker، فعندها يعتمد البرنامج على
-// كاش المتصفح العادي والتخزين المحلي كما كان.
+// عامل الخدمة (Service Worker)
 "use strict";
 
-var VERSION = "v33";
+var VERSION = "v34";
 var SHELL_CACHE = "azkar-shell-" + VERSION;
-// كل ملفات البرنامج: الصفحة والتنسيقات والسكربتات (البيانات المدمجة داخلها)
+
 var ASSETS = [
   "js/worship/rafiq-plus.js",
-  "css/features/features-plus.css",
+  "css/features/friday-hasanat-adhan.css",
   "./", "index.html", "manifest.json",
   "icons/icon.svg", "icons/logo-small.svg", "icons/icon-192.png",
   "css/base/styles.css", "css/themes/themes.css",
-  "css/features/features-a.css", "css/features/features-b.css",
-  "css/features/features-c.css", "css/features/features-d.css",
-  "css/features/features-e.css", "css/features/features-f.css",
-  "css/features/features-g.css", "css/features/features-h.css",
-  "css/pages/splash-page.css", "css/pages/space-match.css","fonts/AmiriQuran.ttf",
+  "css/features/names-zakat-duas.css", "css/features/ramadan-prayer-calendar.css",
+  "css/features/quran-search-mosques-stories.css", "css/features/alerts-share-accessibility.css",
+  "css/features/wird-fasting-tools.css", "css/features/prayer-settings-search.css",
+  "css/features/profile-header.css", "css/features/bottom-nav-pages.css",
+  "css/pages/splash-page.css", "css/pages/home-layout.css","fonts/AmiriQuran.ttf",
   "js/security/input-guard.js",
   "js/azkar/azkar-data.js", "js/azkar/extra-azkar-data.js",
   "js/quran/surahs-data.js", "js/core/audio.js",
@@ -48,8 +40,8 @@ var ASSETS = [
   "js/quran/juz-nav.js", "js/quran/playback-controls.js",
   "js/quran/reading-modes.js", "js/offline/offline.js",
   "js/ui/router.js", "js/core/app.js", "js/ui/themes.js",
-  "js/ui/i18n-translations.js", "js/ui/i18n-new-phrases.js",
-  "js/ui/i18n-plus-phrases.js", "js/ui/i18n-sync-phrases.js",
+  "js/ui/translations.js", "js/ui/translations-extra.js",
+  "js/ui/translations-tools.js", "js/ui/translations-settings.js",
   "js/ui/i18n.js", "js/profile/profile-boot.js", "js/profile/profile.js",
   "js/pages/stats-log.js", "js/pages/home-page.js", "js/pages/prayer-page.js",
   "js/pages/you-page.js", "js/pages/settings-page.js", "js/pages/bottom-nav.js",
@@ -59,9 +51,9 @@ var ASSETS = [
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(SHELL_CACHE).then(function (cache) {
-      // ملفًا ملفًا: غياب ملف اختياري لا يُسقط حفظ الباقي
+
       return Promise.all(ASSETS.map(function (url) {
-        return cache.add(url).catch(function () { /* يُجلب عند أول طلب له */ });
+        return cache.add(url).catch(function () {  });
       }));
     }).then(function () { return self.skipWaiting(); })
   );
@@ -71,7 +63,7 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (names) {
       return Promise.all(names.map(function (name) {
-        // نحذف هياكل النسخ القديمة فقط؛ كاش الأحاديث والنصوص المحمّلة يبقى
+
         if (name.indexOf("azkar-shell-") === 0 && name !== SHELL_CACHE) {
           return caches.delete(name);
         }
@@ -81,7 +73,6 @@ self.addEventListener("activate", function (event) {
   );
 });
 
-// الصفحة تطلب تفعيل النسخة الجديدة فورًا عند اكتشافها
 self.addEventListener("message", function (event) {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
@@ -91,10 +82,9 @@ self.addEventListener("fetch", function (event) {
   if (req.method !== "GET") return;
   var url;
   try { url = new URL(req.url); } catch (e) { return; }
-  // الخارجي كله (صوت وخدمات) يمر كما هو: لا تخزين صوت ولا اعتراض خدمات
+
   if (url.origin !== self.location.origin) return;
 
-  // فتح الصفحة: الشبكة أولًا لتصل النسخة الجديدة، والكاش عند غياب الاتصال
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req).then(function (res) {
@@ -110,7 +100,6 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  // ملفات البرنامج: الكاش فورًا (فتح سريع ودون اتصال) مع تحديث خلفي عند وجود نت
   event.respondWith(
     caches.match(req).then(function (hit) {
       var network = fetch(req).then(function (res) {
