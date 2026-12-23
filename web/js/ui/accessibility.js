@@ -6,9 +6,9 @@
   var ASSET_CACHE = "azkar-app-assets-v1";
 
   var ASSETS = [
-    "./", "index.html", "css/base/styles.css", "css/features/features-a.css",
-    "css/features/features-b.css", "css/features/features-c.css", "css/features/features-d.css",
-    "css/features/features-e.css", "css/features/features-f.css", "css/features/features-g.css", "css/themes/themes.css",
+    "./", "index.html", "css/base/styles.css", "css/features/names-zakat-duas.css",
+    "css/features/ramadan-prayer-calendar.css", "css/features/quran-search-mosques-stories.css", "css/features/alerts-share-accessibility.css",
+    "css/features/wird-fasting-tools.css", "css/features/prayer-settings-search.css", "css/features/profile-header.css", "css/themes/themes.css",
     "js/alerts/reminders.js", "js/alerts/smart-alerts.js", "js/azkar/azkar-data.js", "js/azkar/extra-azkar-data.js",
     "js/azkar/kids.js", "js/azkar/tasbih-data.js", "js/azkar/tasbih.js", "js/azkar/topic-duas.js",
     "js/calendar/date-converter.js", "js/calendar/hijri-calendar.js", "js/calendar/hijri-date.js", "js/core/app.js", "js/core/audio.js",
@@ -16,8 +16,8 @@
     "js/prayer/monthly-prayer.js", "js/prayer/prayer-tracker.js", "js/prayer/qibla.js", "js/prayer/ramadan.js", "js/quran/hifz.js",
     "js/quran/khatmah.js", "js/quran/quran-reader.js", "js/quran/reading-modes.js", "js/quran/quran-search.js", "js/quran/surahs-data.js",
     "js/quran/tafsir.js", "js/share/share-card.js", "js/share/share-zikr.js", "js/tools/mosques.js",
-    "js/tools/backup.js", "js/tools/names99.js", "js/tools/zakat.js", "js/ui/accessibility.js", "js/ui/i18n-translations.js",
-    "js/ui/i18n.js", "js/ui/i18n-new-phrases.js", "js/ui/i18n-plus-phrases.js", "js/ui/i18n-sync-phrases.js", "js/ui/power-saver.js",
+    "js/tools/backup.js", "js/tools/names99.js", "js/tools/zakat.js", "js/ui/accessibility.js", "js/ui/translations.js",
+    "js/ui/i18n.js", "js/ui/translations-extra.js", "js/ui/translations-tools.js", "js/ui/translations-settings.js", "js/ui/power-saver.js",
     "js/ui/quick-search.js", "js/ui/router.js", "js/ui/scroll-memory.js", "js/ui/themes.js",
     "js/worship/daily-wird.js", "js/worship/fasting-tracker.js", "js/worship/qada-tracker.js",
     "js/calendar/hijri-settings.js", "js/quran/juz-nav.js", "js/quran/playback-controls.js",
