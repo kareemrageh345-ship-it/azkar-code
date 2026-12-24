@@ -48,17 +48,30 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private boolean exactAlarmPrompted;
     private boolean swCleanupReloaded;
+    private BroadcastReceiver pauseWebReceiver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        AdhanReceiver.ensureChannel(this);
-        registerReceiver(new BroadcastReceiver() {
+        try { AdhanReceiver.ensureChannel(this); } catch (Exception ignored) {}
+        // أندرويد 14 يشترط علم التصدير لمستقبلات البث غير النظامية،
+        // وغيابه كان يرمي SecurityException فينهار التطبيق عند الفتح
+        pauseWebReceiver = new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 if (webView != null) webView.evaluateJavascript(
                         "window.__rafiqAudioEl&&window.__rafiqAudioEl.pause();", null);
             }
-        }, new IntentFilter(PlaybackService.ACTION_PAUSE_WEB));
+        };
+        try {
+            IntentFilter filter = new IntentFilter(PlaybackService.ACTION_PAUSE_WEB);
+            if (Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(pauseWebReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                registerReceiver(pauseWebReceiver, filter);
+            }
+        } catch (Exception ignored) {
+            pauseWebReceiver = null;
+        }
 
         webView = new WebView(this);
         webView.setLayoutParams(new ViewGroup.LayoutParams(
@@ -205,8 +218,7 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 i.putExtra("title", json == null ? "رفيق المؤمن" : json);
             }
-            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
-            else startService(i);
+            startPlaybackService(i);
         }
 
         @JavascriptInterface
@@ -219,16 +231,17 @@ public class MainActivity extends Activity {
                 i.putExtra("title", o.optString("title", "رفيق المؤمن"));
                 i.putExtra("artist", o.optString("artist", "القرآن الكريم"));
                 i.putExtra("posMs", (int) Math.round(o.optDouble("pos", 0) * 1000));
-                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
-                else startService(i);
+                startPlaybackService(i);
             } catch (Exception ignored) {}
         }
 
         @JavascriptInterface
         public void playbackStopped() {
-            Intent i = new Intent(MainActivity.this, PlaybackService.class);
-            i.setAction(PlaybackService.ACTION_STOP);
-            startService(i);
+            try {
+                Intent i = new Intent(MainActivity.this, PlaybackService.class);
+                i.setAction(PlaybackService.ACTION_STOP);
+                startService(i);
+            } catch (Exception ignored) {}
         }
 
         @JavascriptInterface
@@ -238,6 +251,24 @@ public class MainActivity extends Activity {
                 maybePromptExactAlarm(json);
             } });
         }
+    }
+
+    private void startPlaybackService(Intent i) {
+        try {
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+            else startService(i);
+        } catch (Exception e) {
+            try { startService(i); } catch (Exception ignored) {}
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (pauseWebReceiver != null) {
+            try { unregisterReceiver(pauseWebReceiver); } catch (Exception ignored) {}
+            pauseWebReceiver = null;
+        }
+        super.onDestroy();
     }
 
     private void maybePromptExactAlarm(String json) {
@@ -514,9 +545,11 @@ public class MainActivity extends Activity {
             injectBridgeShim(webView);
             String state = PlaybackService.consumeStateJson();
             if (state != null && state.length() > 0) {
-                Intent stop = new Intent(this, PlaybackService.class);
-                stop.setAction(PlaybackService.ACTION_STOP);
-                startService(stop);
+                try {
+                    Intent stop = new Intent(this, PlaybackService.class);
+                    stop.setAction(PlaybackService.ACTION_STOP);
+                    startService(stop);
+                } catch (Exception ignored) {}
                 webView.evaluateJavascript(
                         "window.__rafiqRestore&&window.__rafiqRestore(" + state + ");",
                         null);

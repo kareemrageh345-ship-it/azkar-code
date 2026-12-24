@@ -288,7 +288,7 @@ public class PlaybackService extends Service {
         releasePlayer();
         abandonFocus();
         if (session != null) session.setActive(false);
-        stopForeground(true);
+        try { stopForeground(true); } catch (Exception ignored) {}
         stopSelf();
     }
 
@@ -414,11 +414,17 @@ public class PlaybackService extends Service {
         }
         updateSessionState();
         Notification n = b.build();
-        if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(NOTIF_ID, n,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-        } else {
-            startForeground(NOTIF_ID, n);
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                startForeground(NOTIF_ID, n,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            } else {
+                startForeground(NOTIF_ID, n);
+            }
+        } catch (Exception e) {
+            // لا ننهار لو رفض النظام بدء خدمة المقدمة: البطاقة تظهر كإشعار عادي
+            try { if (nm != null) nm.notify(NOTIF_ID, n); }
+            catch (Exception ignored) {}
         }
     }
 
