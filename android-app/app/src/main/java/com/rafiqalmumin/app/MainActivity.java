@@ -5,7 +5,10 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.NotificationManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -50,6 +53,12 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         AdhanReceiver.ensureChannel(this);
+        registerReceiver(new BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent i) {
+                if (webView != null) webView.evaluateJavascript(
+                        "window.__rafiqAudioEl&&window.__rafiqAudioEl.pause();", null);
+            }
+        }, new IntentFilter(PlaybackService.ACTION_PAUSE_WEB));
 
         webView = new WebView(this);
         webView.setLayoutParams(new ViewGroup.LayoutParams(
@@ -182,10 +191,20 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void playbackStarted(final String title) {
+        public void playbackStarted(final String json) {
             Intent i = new Intent(MainActivity.this, PlaybackService.class);
             i.setAction(PlaybackService.ACTION_START);
-            i.putExtra("title", title == null ? "رفيق المؤمن" : title);
+            try {
+                org.json.JSONObject o = new org.json.JSONObject(json);
+                i.putExtra("url", o.optString("url", ""));
+                i.putExtra("title", o.optString("title", "رفيق المؤمن"));
+                i.putExtra("artist", o.optString("artist", "القرآن الكريم"));
+                i.putExtra("posMs", (int) Math.round(o.optDouble("pos", 0) * 1000));
+                i.putExtra("durationMs",
+                        (int) Math.round(o.optDouble("duration", 0) * 1000));
+            } catch (Exception e) {
+                i.putExtra("title", json == null ? "رفيق المؤمن" : json);
+            }
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
             else startService(i);
         }
@@ -516,6 +535,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        if (webView != null && !isFinishing()) {
+            webView.evaluateJavascript(
+                    "window.__rafiqTakeover&&window.__rafiqTakeover();", null);
+        }
         super.onPause();
     }
 }

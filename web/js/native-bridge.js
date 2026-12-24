@@ -108,23 +108,21 @@
   }, 2500);
   setInterval(syncNative, 6 * 60 * 60 * 1000);
 
-  // تشغيل في الخلفية مع إشعار تحكم
+  // بطاقة تحكم أصلية فور بدء التشغيل، وتبقى طول ما الصوت شغال
   document.addEventListener("play", function (e) {
     var el = e.target;
     if (!el || (el.tagName !== "AUDIO" && el.tagName !== "VIDEO")) return;
-    var title = document.title || "رفيق المؤمن";
-    try {
-      if (navigator.mediaSession) {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: title, artist: "رفيق المؤمن"
-        });
-        navigator.mediaSession.setActionHandler("pause", function () { el.pause(); });
-        navigator.mediaSession.setActionHandler("play", function () { el.play(); });
-      }
-    } catch (err) {}
-    if (bridge.playbackStarted) bridge.playbackStarted(title);
+    var md = null;
+    try { md = navigator.mediaSession && navigator.mediaSession.metadata; } catch (err) {}
+    var info = {
+      url: el.currentSrc || el.src || "",
+      title: (md && md.title) || document.title || "رفيق المؤمن",
+      artist: (md && md.artist) || "القرآن الكريم",
+      pos: el.currentTime || 0,
+      duration: isFinite(el.duration) ? el.duration : 0
+    };
+    if (bridge.playbackStarted) bridge.playbackStarted(JSON.stringify(info));
   }, true);
-  document.addEventListener("pause", function () {
-    if (bridge.playbackStopped) bridge.playbackStopped();
-  }, true);
+  // لا نوقف الخدمة عند أي pause: الإيقاف المؤقت داخل التطبيق لا يقتل البطاقة،
+  // والاستلام الأصلي عند الخروج يوقف عنصر الويب نفسه فلا يصح أن يقتل الخدمة.
 })();

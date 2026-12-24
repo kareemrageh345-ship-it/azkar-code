@@ -35,6 +35,7 @@ public class PlaybackService extends Service {
     static final String ACTION_TOGGLE = "com.rafiqalmumin.app.PLAYBACK_TOGGLE";
     static final String ACTION_NEXT = "com.rafiqalmumin.app.PLAYBACK_NEXT";
     static final String ACTION_PREV = "com.rafiqalmumin.app.PLAYBACK_PREV";
+    static final String ACTION_PAUSE_WEB = "com.rafiqalmumin.app.PAUSE_WEB_AUDIO";
     private static final String CHANNEL = "playback";
     private static final int NOTIF_ID = 43;
 
@@ -54,6 +55,10 @@ public class PlaybackService extends Service {
     private boolean prepared;
     private boolean wantPlay = true;
     private int pendingSeekMs;
+    private long durationMs;
+    private boolean mirror;
+    private long mirrorBasePosMs;
+    private long mirrorSinceMs;
 
     static String consumeStateJson() {
         if (!stateActive) return "";
@@ -89,6 +94,12 @@ public class PlaybackService extends Service {
         });
         session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS
                 | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
+        Intent open = new Intent(this, MainActivity.class);
+        open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        int pf = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) pf |= PendingIntent.FLAG_IMMUTABLE;
+        session.setSessionActivity(
+                PendingIntent.getActivity(this, 8, open, pf));
         session.setActive(true);
     }
 
@@ -96,28 +107,49 @@ public class PlaybackService extends Service {
         String action = intent != null ? intent.getAction() : null;
         if (ACTION_STOP.equals(action)) { stopPlayback(); return START_NOT_STICKY; }
         if (ACTION_TOGGLE.equals(action)) {
-            if (player != null && prepared && player.isPlaying()) pause(); else resume();
+            if (mirror) {
+                pendingSeekMs = (int) mirrorPosMs();
+                mirror = false;
+                pauseWeb();
+                wantPlay = false;
+                startPlayer();
+            } else if (player != null && prepared && player.isPlaying()) pause();
+            else resume();
             return START_STICKY;
         }
         if (ACTION_NEXT.equals(action)) { skip(1); return START_STICKY; }
         if (ACTION_PREV.equals(action)) { skip(-1); return START_STICKY; }
         if (ACTION_TAKEOVER.equals(action) || ACTION_START.equals(action)) {
             String newUrl = intent.getStringExtra("url");
-            if (newUrl == null || newUrl.length() == 0) {
-                String t = intent.getStringExtra("title");
-                if (t != null) title = t;
-                showNotification();
-                return START_STICKY;
-            }
-            url = newUrl;
             String t = intent.getStringExtra("title");
             String a = intent.getStringExtra("artist");
             if (t != null && t.length() > 0) title = t;
             if (a != null && a.length() > 0) artist = a;
+            if (newUrl == null || newUrl.length() == 0) {
+                showNotification();
+                return START_STICKY;
+            }
+            url = newUrl;
             pendingSeekMs = intent.getIntExtra("posMs", 0);
+            durationMs = intent.getIntExtra("durationMs", 0);
             wantPlay = true;
             stateStoppedByUser = false;
-            startPlayer();
+            stateActive = true;
+            stateUrl = url;
+            statePlaying = true;
+            if (ACTION_START.equals(action)) {
+                // بطاقة تحكم فورًا أثناء تشغيل الصفحة، بلا صوت مزدوج
+                mirror = true;
+                releasePlayer();
+                mirrorBasePosMs = pendingSeekMs;
+                mirrorSinceMs = System.currentTimeMillis();
+                statePosMs = pendingSeekMs;
+                if (session != null) session.setActive(true);
+                showNotification();
+            } else {
+                mirror = false;
+                startPlayer();
+            }
             return START_STICKY;
         }
         return START_STICKY;
@@ -129,7 +161,7 @@ public class PlaybackService extends Service {
         stateActive = true;
         stateUrl = url;
         statePosMs = pendingSeekMs;
-        statePlaying = true;
+        statePlaying = wantPlay;
         showNotification();
         requestFocus();
         player = new MediaPlayer();
@@ -181,6 +213,7 @@ public class PlaybackService extends Service {
     }
 
     private void resume() {
+        if (mirror) return;
         wantPlay = true;
         stateStoppedByUser = false;
         requestFocus();
@@ -195,14 +228,35 @@ public class PlaybackService extends Service {
     }
 
     private void pause() {
+        if (mirror) {
+            pendingSeekMs = (int) mirrorPosMs();
+            mirror = false;
+            pauseWeb();
+            wantPlay = false;
+            startPlayer();
+            return;
+        }
         wantPlay = false;
         if (player != null && prepared && player.isPlaying()) player.pause();
         updateState();
         showNotification();
     }
 
+    private long mirrorPosMs() {
+        long pos = mirrorBasePosMs + (System.currentTimeMillis() - mirrorSinceMs);
+        if (durationMs > 0) pos = Math.min(pos, durationMs);
+        return Math.max(0, pos);
+    }
+
+    private void pauseWeb() {
+        Intent i = new Intent(ACTION_PAUSE_WEB);
+        i.setPackage(getPackageName());
+        sendBroadcast(i);
+    }
+
     private void skip(int delta) {
         if (url == null) return;
+        if (mirror) { mirror = false; pauseWeb(); }
         String next = shiftedUrl(url, delta);
         if (next == null) {
             if (player != null && prepared) player.seekTo(0);
@@ -258,10 +312,14 @@ public class PlaybackService extends Service {
 
     private void updateSessionState() {
         if (session == null) return;
-        boolean playing = player != null && prepared && player.isPlaying();
-        long pos = 0;
+        boolean playing = mirror
+                || (player != null && prepared && player.isPlaying());
+        long pos = mirror ? mirrorPosMs() : 0;
         if (player != null && prepared) {
-            try { pos = player.getCurrentPosition(); } catch (Exception ignored) {}
+            try {
+                pos = player.getCurrentPosition();
+                if (player.getDuration() > 0) durationMs = player.getDuration();
+            } catch (Exception ignored) {}
         }
         session.setPlaybackState(new PlaybackState.Builder()
                 .setState(playing ? PlaybackState.STATE_PLAYING
@@ -272,11 +330,22 @@ public class PlaybackService extends Service {
                         | PlaybackState.ACTION_SKIP_TO_PREVIOUS
                         | PlaybackState.ACTION_SEEK_TO)
                 .build());
-        session.setMetadata(new MediaMetadata.Builder()
+        MediaMetadata.Builder mb = new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, title)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
+                .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, artist)
                 .putString(MediaMetadata.METADATA_KEY_ALBUM, "رفيق المؤمن")
-                .build());
+                .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs);
+        try {
+            android.graphics.Bitmap art = BitmapFactory.decodeResource(
+                    getResources(), R.drawable.splash_icon);
+            if (art != null) {
+                mb.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art);
+                mb.putBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON, art);
+            }
+        } catch (Exception ignored) {}
+        session.setMetadata(mb.build());
     }
 
     private PendingIntent serviceIntent(String action, int code) {
@@ -297,7 +366,8 @@ public class PlaybackService extends Service {
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             nm.createNotificationChannel(ch);
         }
-        boolean playing = player != null && prepared && player.isPlaying();
+        boolean playing = mirror
+                || (player != null && prepared && player.isPlaying());
         Intent open = new Intent(this, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         int pf = PendingIntent.FLAG_UPDATE_CURRENT;
@@ -310,6 +380,9 @@ public class PlaybackService extends Service {
                 .setContentText(artist)
                 .setContentIntent(PendingIntent.getActivity(this, 9, open, pf))
                 .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setShowWhen(false)
+                .setDeleteIntent(serviceIntent(ACTION_STOP, 55))
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setCategory(Notification.CATEGORY_TRANSPORT)
                 .addAction(new Notification.Action.Builder(
@@ -334,6 +407,10 @@ public class PlaybackService extends Service {
             b.setStyle(new Notification.MediaStyle()
                     .setMediaSession(session.getSessionToken())
                     .setShowActionsInCompactView(0, 1, 2));
+        }
+        if (Build.VERSION.SDK_INT >= 31) {
+            b.setForegroundServiceBehavior(
+                    Notification.FOREGROUND_SERVICE_IMMEDIATE);
         }
         updateSessionState();
         Notification n = b.build();
