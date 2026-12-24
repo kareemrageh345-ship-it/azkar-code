@@ -191,6 +191,21 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void playbackTakeover(String json) {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject(json);
+                Intent i = new Intent(MainActivity.this, PlaybackService.class);
+                i.setAction(PlaybackService.ACTION_TAKEOVER);
+                i.putExtra("url", o.optString("url", ""));
+                i.putExtra("title", o.optString("title", "رفيق المؤمن"));
+                i.putExtra("artist", o.optString("artist", "القرآن الكريم"));
+                i.putExtra("posMs", (int) Math.round(o.optDouble("pos", 0) * 1000));
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+                else startService(i);
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
         public void playbackStopped() {
             Intent i = new Intent(MainActivity.this, PlaybackService.class);
             i.setAction(PlaybackService.ACTION_STOP);
@@ -337,6 +352,22 @@ public class MainActivity extends Activity {
             + "try{navigator.vibrate=function(p){try{var ms=Array.isArray(p)?p[0]:p;"
             + "AndroidBridge.vibrate(Math.round(Number(ms)||10));return true;}"
             + "catch(e){return false;}};}catch(e){}"
+            + "document.addEventListener('play',function(e){var el=e.target;"
+            + "if(el&&(el.tagName==='AUDIO'||el.tagName==='VIDEO'))"
+            + "window.__rafiqAudioEl=el;},true);"
+            + "window.__rafiqTakeover=function(){var el=window.__rafiqAudioEl;"
+            + "if(!el||el.paused||!el.src)return;"
+            + "if(el.src.indexOf('blob:')===0)return;"
+            + "var md=null;try{md=navigator.mediaSession&&navigator.mediaSession.metadata;}catch(e){}"
+            + "try{AndroidBridge.playbackTakeover(JSON.stringify({url:el.src,"
+            + "pos:el.currentTime||0,title:(md&&md.title)||document.title||'رفيق المؤمن',"
+            + "artist:(md&&md.artist)||'القرآن الكريم'}));el.pause();}catch(e){}};"
+            + "window.__rafiqRestore=function(state){var el=window.__rafiqAudioEl;"
+            + "if(!el||!state)return;"
+            + "try{if(state.url&&el.src!==state.url)el.src=state.url;"
+            + "var seek=function(){try{el.currentTime=state.pos||0;}catch(e){}};"
+            + "if(el.readyState>=1)seek();else el.addEventListener('loadedmetadata',seek,{once:true});"
+            + "if(state.playing&&!state.stopped)el.play();else el.pause();}catch(e){}};"
             + "var VOICES={a9:'audio/adhan/a9.mp3',"
             + "a1:'audio/adhan/a1.mp3',"
             + "a2:'audio/adhan/a2.mp3',"
@@ -462,12 +493,29 @@ public class MainActivity extends Activity {
         if (webView != null) {
             webView.onResume();
             injectBridgeShim(webView);
+            String state = PlaybackService.consumeStateJson();
+            if (state != null && state.length() > 0) {
+                Intent stop = new Intent(this, PlaybackService.class);
+                stop.setAction(PlaybackService.ACTION_STOP);
+                startService(stop);
+                webView.evaluateJavascript(
+                        "window.__rafiqRestore&&window.__rafiqRestore(" + state + ");",
+                        null);
+            }
         }
     }
 
     @Override
-    protected void onPause() {
+    protected void onStop() {
+        if (webView != null) {
+            webView.evaluateJavascript(
+                    "window.__rafiqTakeover&&window.__rafiqTakeover();", null);
+        }
+        super.onStop();
+    }
 
+    @Override
+    protected void onPause() {
         super.onPause();
     }
 }
