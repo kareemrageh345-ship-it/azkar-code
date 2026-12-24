@@ -3,50 +3,51 @@
     android:id="@+id/w_root"
     android:layout_width="match_parent" android:layout_height="match_parent">
     <ImageView android:id="@+id/w_bg" android:layout_width="match_parent"
-        android:layout_height="match_parent" android:scaleType="centerCrop"
+        android:layout_height="match_parent" android:scaleType="fitXY"
         android:src="@drawable/widget_scene_15" />
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
-        android:background="@drawable/widget_overlay" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-        android:orientation="vertical" android:padding="14dp">
+        android:orientation="vertical" android:padding="18dp">
         <TextView android:id="@+id/w_hijri" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:gravity="end"
-            android:textColor="#E8C766" android:textSize="13sp" android:textStyle="bold" />
+            android:textColor="#EBCB7A" android:textSize="13.5sp" android:textStyle="bold"
+            android:includeFontPadding="false" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="end" android:text="الصلاة التالية"
-            android:textColor="#FFFFFF" android:textSize="13sp" />
+            android:gravity="end" android:text="الصلاة التالية" android:layout_marginTop="6dp"
+            android:textColor="#DFF3EC" android:textSize="13sp" android:includeFontPadding="false" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:gravity="center_vertical">
             <TextView android:id="@+id/w_next_time" android:layout_width="0dp"
                 android:layout_height="wrap_content" android:layout_weight="1"
-                android:gravity="start" android:textColor="#E8C766"
-                android:textSize="24sp" android:textStyle="bold" />
+                android:gravity="start" android:textColor="#EBCB7A"
+                android:textSize="26sp" android:textStyle="bold" android:includeFontPadding="false" />
             <TextView android:id="@+id/w_next_name" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:gravity="end"
-                android:textColor="#FFFFFF" android:textSize="38sp"
-                android:textStyle="bold" />
+                android:textColor="#FFFFFF" android:textSize="42sp"
+                android:textStyle="bold" android:includeFontPadding="false" />
         </LinearLayout>
         <TextView android:id="@+id/w_count_label" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:gravity="end" android:layout_marginTop="4dp"
+            android:textColor="#DFF3EC" android:textSize="13sp" android:includeFontPadding="false" />
+        <TextView android:id="@+id/w_countdown" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:gravity="end"
-            android:textColor="#FFFFFF" android:textSize="13sp" />
-        <Chronometer android:id="@+id/w_countdown" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:gravity="end"
-            android:textColor="#FFFFFF" android:textSize="34sp"
-            android:textStyle="bold" />
+            android:textColor="#FFFFFF" android:textSize="38sp"
+            android:textStyle="bold" android:includeFontPadding="false"
+            android:fontFamily="sans-serif-medium" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-            android:layout_weight="1" android:orientation="horizontal"
+            android:layout_weight="1" android:orientation="horizontal" android:layout_marginTop="10dp"
             android:layoutDirection="rtl" android:background="@drawable/widget_strip_bg"
-            android:padding="4dp">
+            android:padding="5dp">
         <LinearLayout android:id="@+id/w_cell_0" android:layout_width="0dp"
             android:layout_height="match_parent" android:layout_weight="1"
             android:orientation="vertical" android:gravity="center"
             android:background="@drawable/widget_cell" android:padding="2dp">
             <TextView android:id="@+id/w_name_0" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:textColor="#FFFFFF"
-                android:textSize="12sp" android:textStyle="bold" />
+                android:textSize="12.5sp" android:textStyle="bold" android:includeFontPadding="false" />
             <TextView android:id="@+id/w_time_0" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:textColor="#FFFFFF"
-                android:textSize="11sp" />
+                android:layout_height="wrap_content" android:textColor="#F5E7BC"
+                android:textSize="11.5sp" android:includeFontPadding="false"
+                android:layout_marginTop="3dp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/w_cell_1" android:layout_width="0dp"
             android:layout_height="match_parent" android:layout_weight="1"
@@ -54,10 +55,11 @@
             android:background="@drawable/widget_cell" android:padding="2dp">
             <TextView android:id="@+id/w_name_1" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:textColor="#FFFFFF"
-                android:textSize="12sp" android:textStyle="bold" />
+                android:textSize="12.5sp" android:textStyle="bold" android:includeFontPadding="false" />
             <TextView android:id="@+id/w_time_1" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:textColor="#FFFFFF"
-                android:textSize="11sp" />
+                android:layout_height="wrap_content" android:textColor="#F5E7BC"
+                android:textSize="11.5sp" android:includeFontPadding="false"
+                android:layout_marginTop="3dp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/w_cell_2" android:layout_width="0dp"
             android:layout_height="match_parent" android:layout_weight="1"
@@ -65,10 +67,11 @@
             android:background="@drawable/widget_cell" android:padding="2dp">
             <TextView android:id="@+id/w_name_2" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:textColor="#FFFFFF"
-                android:textSize="12sp" android:textStyle="bold" />
+                android:textSize="12.5sp" android:textStyle="bold" android:includeFontPadding="false" />
             <TextView android:id="@+id/w_time_2" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:textColor="#FFFFFF"
-                android:textSize="11sp" />
+                android:layout_height="wrap_content" android:textColor="#F5E7BC"
+                android:textSize="11.5sp" android:includeFontPadding="false"
+                android:layout_marginTop="3dp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/w_cell_3" android:layout_width="0dp"
             android:layout_height="match_parent" android:layout_weight="1"
@@ -76,10 +79,11 @@
             android:background="@drawable/widget_cell" android:padding="2dp">
             <TextView android:id="@+id/w_name_3" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:textColor="#FFFFFF"
-                android:textSize="12sp" android:textStyle="bold" />
+                android:textSize="12.5sp" android:textStyle="bold" android:includeFontPadding="false" />
             <TextView android:id="@+id/w_time_3" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:textColor="#FFFFFF"
-                android:textSize="11sp" />
+                android:layout_height="wrap_content" android:textColor="#F5E7BC"
+                android:textSize="11.5sp" android:includeFontPadding="false"
+                android:layout_marginTop="3dp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/w_cell_4" android:layout_width="0dp"
             android:layout_height="match_parent" android:layout_weight="1"
@@ -87,10 +91,11 @@
             android:background="@drawable/widget_cell" android:padding="2dp">
             <TextView android:id="@+id/w_name_4" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:textColor="#FFFFFF"
-                android:textSize="12sp" android:textStyle="bold" />
+                android:textSize="12.5sp" android:textStyle="bold" android:includeFontPadding="false" />
             <TextView android:id="@+id/w_time_4" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:textColor="#FFFFFF"
-                android:textSize="11sp" />
+                android:layout_height="wrap_content" android:textColor="#F5E7BC"
+                android:textSize="11.5sp" android:includeFontPadding="false"
+                android:layout_marginTop="3dp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/w_cell_5" android:layout_width="0dp"
             android:layout_height="match_parent" android:layout_weight="1"
@@ -98,10 +103,11 @@
             android:background="@drawable/widget_cell" android:padding="2dp">
             <TextView android:id="@+id/w_name_5" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:textColor="#FFFFFF"
-                android:textSize="12sp" android:textStyle="bold" />
+                android:textSize="12.5sp" android:textStyle="bold" android:includeFontPadding="false" />
             <TextView android:id="@+id/w_time_5" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:textColor="#FFFFFF"
-                android:textSize="11sp" />
+                android:layout_height="wrap_content" android:textColor="#F5E7BC"
+                android:textSize="11.5sp" android:includeFontPadding="false"
+                android:layout_marginTop="3dp" />
         </LinearLayout>
         </LinearLayout>
     </LinearLayout>

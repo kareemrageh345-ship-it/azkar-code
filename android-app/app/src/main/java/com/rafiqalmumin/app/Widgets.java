@@ -87,10 +87,15 @@ public class Widgets {
         if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
         PendingIntent pi = PendingIntent.getBroadcast(ctx, 4242, i, flags);
         long now = System.currentTimeMillis();
-        long nextMinute = (now / 60000L + 1) * 60000L + 500;
+        long next = anyWidget(ctx)
+                ? (now / 1000L + 1) * 1000L + 60
+                : (now / 60000L + 1) * 60000L + 500;
         try {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextMinute, pi);
-        } catch (Exception ignored) {}
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+        } catch (Exception e) {
+            try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi); }
+            catch (Exception ignored) {}
+        }
     }
 
     static JSONObject data(Context ctx) {
@@ -206,13 +211,61 @@ public class Widgets {
         return PendingIntent.getActivity(ctx, 7, i, flags);
     }
 
+    static String countdownText(long targetEpoch) {
+        long diff = Math.max(0, (targetEpoch - System.currentTimeMillis()) / 1000);
+        return String.format(Locale.US, "%d:%02d:%02d",
+                diff / 3600, (diff % 3600) / 60, diff % 60);
+    }
+
     static void setCountdown(RemoteViews rv, int viewId, long targetEpoch) {
-        long base = SystemClock.elapsedRealtime()
-                + (targetEpoch - System.currentTimeMillis());
-        rv.setChronometer(viewId, base, null, true);
-        if (Build.VERSION.SDK_INT >= 24) {
-            rv.setChronometerCountDown(viewId, true);
+        rv.setTextViewText(viewId, countdownText(targetEpoch));
+    }
+
+    // نبضة كل ثانية: تحديث جزئي للعدّاد فقط بأرقام إنجليزية، وكامل كل دقيقة
+    public static void tick(Context ctx) {
+        AppWidgetManager m = AppWidgetManager.getInstance(ctx);
+        JSONObject d = data(ctx);
+        Next next = nextPrayer(d);
+        int[] prayerIds = m.getAppWidgetIds(new ComponentName(ctx, PrayerWidget.class));
+        int[] ramadanIds = m.getAppWidgetIds(new ComponentName(ctx, RamadanWidget.class));
+        boolean minute = Calendar.getInstance().get(Calendar.SECOND) == 0;
+        if (minute || next == null) { updateAll(ctx); scheduleTick(ctx); return; }
+        for (int id : prayerIds) {
+            RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_prayer);
+            rv.setTextViewText(R.id.w_countdown, countdownText(next.epoch));
+            m.partiallyUpdateAppWidget(id, rv);
         }
+        long target = ramadanTarget(d);
+        for (int id : ramadanIds) {
+            RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_ramadan);
+            rv.setTextViewText(R.id.w_countdown, countdownText(target));
+            m.partiallyUpdateAppWidget(id, rv);
+        }
+        scheduleTick(ctx);
+    }
+
+    static long ramadanTarget(JSONObject d) {
+        TimeZone tz = zone(d);
+        Calendar now = Calendar.getInstance(tz);
+        int[] today = dayMinutes(d, now);
+        if (today == null) return System.currentTimeMillis();
+        long nowMs = System.currentTimeMillis();
+        if (nowMs < epochOf(now, today[0])) return epochOf(now, today[0]);
+        if (nowMs < epochOf(now, today[4])) return epochOf(now, today[4]);
+        Calendar tm = (Calendar) now.clone();
+        tm.add(Calendar.DAY_OF_MONTH, 1);
+        int[] t2 = dayMinutes(d, tm);
+        return epochOf(tm, t2 == null ? today[0] : t2[0]);
+    }
+
+    static boolean anyWidget(Context ctx) {
+        AppWidgetManager m = AppWidgetManager.getInstance(ctx);
+        Class<?>[] types = {PrayerWidget.class, QiblaWidget.class,
+                RamadanWidget.class, DhikrWidget.class};
+        for (Class<?> t : types) {
+            if (m.getAppWidgetIds(new ComponentName(ctx, t)).length > 0) return true;
+        }
+        return false;
     }
 
     public static class PrayerWidget extends AppWidgetProvider {

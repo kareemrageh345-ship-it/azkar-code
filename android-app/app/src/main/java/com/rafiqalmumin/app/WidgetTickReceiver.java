@@ -7,7 +7,6 @@ import android.content.Intent;
 
 public class WidgetTickReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context ctx, Intent intent) {
-        Widgets.updateAll(ctx);
-        Widgets.scheduleTick(ctx);
+        Widgets.tick(ctx);
     }
 }
