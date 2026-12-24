@@ -205,6 +205,18 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void playbackStarted(final String json) {
+            // أول تشغيل صوت: اطلب صلاحية الإشعارات بوضوح حتى تظهر بطاقة التحكم
+            runOnUiThread(new Runnable() { public void run() {
+                if (Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                                != PackageManager.PERMISSION_GRANTED) {
+                    try {
+                        requestPermissions(
+                                new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                                REQ_NOTIFICATIONS);
+                    } catch (Exception ignored) {}
+                }
+            } });
             Intent i = new Intent(MainActivity.this, PlaybackService.class);
             i.setAction(PlaybackService.ACTION_START);
             try {
@@ -403,8 +415,16 @@ public class MainActivity extends Activity {
             + "AndroidBridge.vibrate(Math.round(Number(ms)||10));return true;}"
             + "catch(e){return false;}};}catch(e){}"
             + "document.addEventListener('play',function(e){var el=e.target;"
-            + "if(el&&(el.tagName==='AUDIO'||el.tagName==='VIDEO'))"
-            + "window.__rafiqAudioEl=el;},true);"
+            + "if(el&&(el.tagName==='AUDIO'||el.tagName==='VIDEO')){"
+            + "window.__rafiqAudioEl=el;"
+            + "var md=null;try{md=navigator.mediaSession&&navigator.mediaSession.metadata;}catch(err){}"
+            + "try{AndroidBridge.playbackStarted(JSON.stringify({"
+            + "url:el.currentSrc||el.src||'',"
+            + "title:(md&&md.title)||document.title||'رفيق المؤمن',"
+            + "artist:(md&&md.artist)||'القرآن الكريم',"
+            + "pos:el.currentTime||0,"
+            + "duration:isFinite(el.duration)?el.duration:0}));}catch(err){}"
+            + "}},true);"
             + "window.__rafiqTakeover=function(){var el=window.__rafiqAudioEl;"
             + "if(!el||el.paused||!el.src)return;"
             + "if(el.src.indexOf('blob:')===0)return;"

@@ -36,7 +36,7 @@ public class PlaybackService extends Service {
     static final String ACTION_NEXT = "com.rafiqalmumin.app.PLAYBACK_NEXT";
     static final String ACTION_PREV = "com.rafiqalmumin.app.PLAYBACK_PREV";
     static final String ACTION_PAUSE_WEB = "com.rafiqalmumin.app.PAUSE_WEB_AUDIO";
-    private static final String CHANNEL = "playback";
+    private static final String CHANNEL = "playback_v2";
     private static final int NOTIF_ID = 43;
 
     private static volatile String stateUrl;
@@ -362,7 +362,10 @@ public class PlaybackService extends Service {
         if (nm != null && Build.VERSION.SDK_INT >= 26
                 && nm.getNotificationChannel(CHANNEL) == null) {
             NotificationChannel ch = new NotificationChannel(
-                    CHANNEL, "تشغيل القرآن", NotificationManager.IMPORTANCE_LOW);
+                    CHANNEL, "تشغيل القرآن", NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setSound(null, null);
+            ch.enableVibration(false);
+            ch.setShowBadge(false);
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             nm.createNotificationChannel(ch);
         }
