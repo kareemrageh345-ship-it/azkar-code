@@ -10,5 +10,6 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         AlarmScheduler.scheduleFromPrefs(context);
         Widgets.updateAll(context);
+        Widgets.scheduleTick(context);
     }
 }
