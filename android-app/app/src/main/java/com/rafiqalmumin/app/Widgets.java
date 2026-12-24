@@ -87,9 +87,8 @@ public class Widgets {
         if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
         PendingIntent pi = PendingIntent.getBroadcast(ctx, 4242, i, flags);
         long now = System.currentTimeMillis();
-        long next = anyWidget(ctx)
-                ? (now / 1000L + 1) * 1000L + 60
-                : (now / 60000L + 1) * 60000L + 500;
+        // العدّاد نفسه يعد بالثانية داخل اللانشر، فنوقظ التطبيق مرة كل دقيقة فقط
+        long next = (now / 60000L + 1) * 60000L + 400;
         try {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
         } catch (Exception e) {
@@ -217,30 +216,17 @@ public class Widgets {
                 diff / 3600, (diff % 3600) / 60, diff % 60);
     }
 
+    // عدّاد النظام داخل الودجت: اللانشر نفسه ينقّصه ثانية بثانية بلا إيقاظ التطبيق،
+    // وخط العدّاد يرسم الأرقام العربية المشرقية بشكل الأرقام الإنجليزية دائمًا
     static void setCountdown(RemoteViews rv, int viewId, long targetEpoch) {
-        rv.setTextViewText(viewId, countdownText(targetEpoch));
+        long remain = Math.max(0, targetEpoch - System.currentTimeMillis());
+        rv.setChronometer(viewId, SystemClock.elapsedRealtime() + remain, null, true);
+        rv.setChronometerCountDown(viewId, true);
     }
 
-    // نبضة كل ثانية: تحديث جزئي للعدّاد فقط بأرقام إنجليزية، وكامل كل دقيقة
+    // نبضة كل دقيقة: تحديث كامل لتبديل الصلاة التالية والخلفية وإعادة ضبط العدّاد
     public static void tick(Context ctx) {
-        AppWidgetManager m = AppWidgetManager.getInstance(ctx);
-        JSONObject d = data(ctx);
-        Next next = nextPrayer(d);
-        int[] prayerIds = m.getAppWidgetIds(new ComponentName(ctx, PrayerWidget.class));
-        int[] ramadanIds = m.getAppWidgetIds(new ComponentName(ctx, RamadanWidget.class));
-        boolean minute = Calendar.getInstance().get(Calendar.SECOND) == 0;
-        if (minute || next == null) { updateAll(ctx); scheduleTick(ctx); return; }
-        for (int id : prayerIds) {
-            RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_prayer);
-            rv.setTextViewText(R.id.w_countdown, countdownText(next.epoch));
-            m.partiallyUpdateAppWidget(id, rv);
-        }
-        long target = ramadanTarget(d);
-        for (int id : ramadanIds) {
-            RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_ramadan);
-            rv.setTextViewText(R.id.w_countdown, countdownText(target));
-            m.partiallyUpdateAppWidget(id, rv);
-        }
+        updateAll(ctx);
         scheduleTick(ctx);
     }
 

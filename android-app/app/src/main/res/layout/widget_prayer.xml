@@ -28,11 +28,11 @@
         <TextView android:id="@+id/w_count_label" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:gravity="end" android:layout_marginTop="4dp"
             android:textColor="#DFF3EC" android:textSize="13sp" android:includeFontPadding="false" />
-        <TextView android:id="@+id/w_countdown" android:layout_width="match_parent"
+        <Chronometer android:id="@+id/w_countdown" android:countDown="true" android:textLocale="en-US" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:gravity="end"
             android:textColor="#FFFFFF" android:textSize="38sp"
             android:textStyle="bold" android:includeFontPadding="false"
-            android:fontFamily="sans-serif-medium" />
+            android:fontFamily="@font/countdown_digits" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
             android:layout_weight="1" android:orientation="horizontal" android:layout_marginTop="10dp"
             android:layoutDirection="rtl" android:background="@drawable/widget_strip_bg"
