@@ -20,7 +20,9 @@ import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
 
 import org.json.JSONObject;
@@ -57,8 +59,74 @@ public class PlaybackService extends Service {
     private int pendingSeekMs;
     private long durationMs;
     private boolean mirror;
+    private boolean mirrorPlaying;
     private long mirrorBasePosMs;
     private long mirrorSinceMs;
+    private boolean resumeOnFocusGain;
+    private boolean ducked;
+    private final Handler posHandler = new Handler(Looper.getMainLooper());
+    private final Runnable posTicker = new Runnable() {
+        @Override public void run() {
+            // موضع حي كل ثانية: الاستعادة لا تعيد تشغيل موضع قديم
+            if (mirror && mirrorPlaying) {
+                statePosMs = (int) mirrorPosMs();
+                statePlaying = true;
+            } else if (player != null && prepared) {
+                try {
+                    statePosMs = player.getCurrentPosition();
+                    statePlaying = player.isPlaying();
+                } catch (Exception ignored) {}
+            }
+            if ((mirror && mirrorPlaying)
+                    || (player != null && prepared && isPlayerPlaying())) {
+                posHandler.postDelayed(this, 1000);
+            }
+        }
+    };
+
+    private boolean isPlayerPlaying() {
+        try { return player != null && prepared && player.isPlaying(); }
+        catch (Exception e) { return false; }
+    }
+
+    private void startPosTicker() {
+        posHandler.removeCallbacks(posTicker);
+        posHandler.postDelayed(posTicker, 1000);
+    }
+
+    // تركيز الصوت: مكالمة/تطبيق آخر يوقفنا، والتنبيه القصير يخفض الصوت
+    private final AudioManager.OnAudioFocusChangeListener focusListener =
+            new AudioManager.OnAudioFocusChangeListener() {
+        @Override public void onAudioFocusChange(int change) {
+            if (change == AudioManager.AUDIOFOCUS_LOSS) {
+                resumeOnFocusGain = false;
+                if (isPlayingNow()) pause();
+            } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                resumeOnFocusGain = isPlayingNow();
+                if (resumeOnFocusGain) pause();
+            } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
+                ducked = true;
+                if (player != null && prepared) {
+                    try { player.setVolume(0.2f, 0.2f); } catch (Exception ignored) {}
+                }
+            } else if (change == AudioManager.AUDIOFOCUS_GAIN) {
+                if (ducked) {
+                    ducked = false;
+                    if (player != null && prepared) {
+                        try { player.setVolume(1f, 1f); } catch (Exception ignored) {}
+                    }
+                }
+                if (resumeOnFocusGain) {
+                    resumeOnFocusGain = false;
+                    resume();
+                }
+            }
+        }
+    };
+
+    private boolean isPlayingNow() {
+        return (mirror && mirrorPlaying) || isPlayerPlaying();
+    }
 
     static String consumeStateJson() {
         if (!stateActive) return "";
@@ -85,7 +153,12 @@ public class PlaybackService extends Service {
             @Override public void onSkipToNext() { skip(1); }
             @Override public void onSkipToPrevious() { skip(-1); }
             @Override public void onSeekTo(long pos) {
-                if (player != null && prepared) {
+                if (mirror) {
+                    mirrorBasePosMs = Math.max(0, pos);
+                    mirrorSinceMs = System.currentTimeMillis();
+                    statePosMs = (int) mirrorBasePosMs;
+                    showNotification();
+                } else if (player != null && prepared) {
                     player.seekTo((int) pos);
                     updateState();
                     showNotification();
@@ -107,13 +180,8 @@ public class PlaybackService extends Service {
         String action = intent != null ? intent.getAction() : null;
         if (ACTION_STOP.equals(action)) { stopPlayback(); return START_NOT_STICKY; }
         if (ACTION_TOGGLE.equals(action)) {
-            if (mirror) {
-                pendingSeekMs = (int) mirrorPosMs();
-                mirror = false;
-                pauseWeb();
-                wantPlay = false;
-                startPlayer();
-            } else if (player != null && prepared && player.isPlaying()) pause();
+            if (mirror && mirrorPlaying) pause();
+            else if (isPlayerPlaying()) pause();
             else resume();
             return START_STICKY;
         }
@@ -140,14 +208,17 @@ public class PlaybackService extends Service {
             if (ACTION_START.equals(action)) {
                 // بطاقة تحكم فورًا أثناء تشغيل الصفحة، بلا صوت مزدوج
                 mirror = true;
+                mirrorPlaying = true;
                 releasePlayer();
                 mirrorBasePosMs = pendingSeekMs;
                 mirrorSinceMs = System.currentTimeMillis();
                 statePosMs = pendingSeekMs;
                 if (session != null) session.setActive(true);
                 showNotification();
+                startPosTicker();
             } else {
                 mirror = false;
+                mirrorPlaying = false;
                 startPlayer();
             }
             return START_STICKY;
@@ -177,6 +248,7 @@ public class PlaybackService extends Service {
                 if (wantPlay) mp.start();
                 updateState();
                 showNotification();
+                startPosTicker();
             }
         });
         player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
@@ -213,7 +285,17 @@ public class PlaybackService extends Service {
     }
 
     private void resume() {
-        if (mirror) return;
+        if (mirror) {
+            if (mirrorPlaying) return;
+            // الاستيلاء الأصلي تأجل حتى طلب التشغيل: نبدأ من الموضع المجمّد
+            pendingSeekMs = (int) mirrorBasePosMs;
+            mirror = false;
+            mirrorPlaying = false;
+            wantPlay = true;
+            stateStoppedByUser = false;
+            startPlayer();
+            return;
+        }
         wantPlay = true;
         stateStoppedByUser = false;
         requestFocus();
@@ -221,6 +303,7 @@ public class PlaybackService extends Service {
             player.start();
             updateState();
             showNotification();
+            startPosTicker();
         } else if (url != null) {
             pendingSeekMs = statePosMs;
             startPlayer();
@@ -229,11 +312,15 @@ public class PlaybackService extends Service {
 
     private void pause() {
         if (mirror) {
-            pendingSeekMs = (int) mirrorPosMs();
-            mirror = false;
+            // تجميد فقط: لا مشغّل أصلي ولا تحميل شبكة حتى يطلب التشغيل
+            mirrorBasePosMs = mirrorPosMs();
+            mirrorPlaying = false;
             pauseWeb();
             wantPlay = false;
-            startPlayer();
+            statePosMs = (int) mirrorBasePosMs;
+            statePlaying = false;
+            posHandler.removeCallbacks(posTicker);
+            showNotification();
             return;
         }
         wantPlay = false;
@@ -243,6 +330,7 @@ public class PlaybackService extends Service {
     }
 
     private long mirrorPosMs() {
+        if (!mirrorPlaying) return Math.max(0, mirrorBasePosMs);
         long pos = mirrorBasePosMs + (System.currentTimeMillis() - mirrorSinceMs);
         if (durationMs > 0) pos = Math.min(pos, durationMs);
         return Math.max(0, pos);
@@ -254,34 +342,47 @@ public class PlaybackService extends Service {
         sendBroadcast(i);
     }
 
+    // سورة كاملة فقط: .../NNN.mp3 أو .../NNN-001.mp3 برقم 1..114.
+    // روابط الآيات (6 أرقام) والراديو والأذان وغيرها: التالي/السابق معطّل
+    private static final Pattern SURAH_URL =
+            Pattern.compile("/(\\d{3})(-001)?\\.mp3(\\?.*)?$");
+
+    private int surahNumber() {
+        if (url == null) return -1;
+        Matcher m = SURAH_URL.matcher(url);
+        if (!m.find()) return -1;
+        int n;
+        try { n = Integer.parseInt(m.group(1)); } catch (Exception e) { return -1; }
+        return (n >= 1 && n <= 114) ? n : -1;
+    }
+
+    private boolean canSkip(int delta) {
+        int n = surahNumber();
+        return n > 0 && n + delta >= 1 && n + delta <= 114;
+    }
+
     private void skip(int delta) {
-        if (url == null) return;
-        if (mirror) { mirror = false; pauseWeb(); }
-        String next = shiftedUrl(url, delta);
-        if (next == null) {
-            if (player != null && prepared) player.seekTo(0);
-            return;
-        }
-        url = next;
+        if (url == null || !canSkip(delta)) return; // لا رابط مكسور أبدًا
+        int next = surahNumber() + delta;
+        Matcher m = SURAH_URL.matcher(url);
+        if (!m.find()) return;
+        String nextUrl = url.substring(0, m.start(1))
+                + String.format(java.util.Locale.US, "%03d", next)
+                + (m.group(2) == null ? "" : m.group(2)) + ".mp3"
+                + (m.group(3) == null ? "" : m.group(3));
+        if (mirror) { mirror = false; mirrorPlaying = false; pauseWeb(); }
+        url = nextUrl;
+        title = "تلاوة القرآن الكريم — سورة " + next;
+        durationMs = 0;
         pendingSeekMs = 0;
         wantPlay = true;
+        stateStoppedByUser = false;
         startPlayer();
     }
 
-    private String shiftedUrl(String u, int delta) {
-        Matcher m = Pattern.compile("(\\d+)(\\.mp3)(\\?.*)?$").matcher(u);
-        if (!m.find()) return null;
-        String digits = m.group(1);
-        long value;
-        try { value = Long.parseLong(digits); } catch (Exception e) { return null; }
-        long shifted = value + delta;
-        if (shifted < 1) return null;
-        String padded = String.format("%0" + digits.length() + "d", shifted);
-        return u.substring(0, m.start(1)) + padded + m.group(2)
-                + (m.group(3) == null ? "" : m.group(3));
-    }
-
     private void stopPlayback() {
+        posHandler.removeCallbacks(posTicker);
+        resumeOnFocusGain = false;
         stateStoppedByUser = true;
         statePlaying = false;
         stateActive = false;
@@ -303,7 +404,7 @@ public class PlaybackService extends Service {
 
     private void updateState() {
         stateUrl = url;
-        statePlaying = player != null && prepared && player.isPlaying();
+        statePlaying = isPlayingNow();
         if (player != null && prepared) {
             try { statePosMs = player.getCurrentPosition(); } catch (Exception ignored) {}
         }
@@ -312,8 +413,7 @@ public class PlaybackService extends Service {
 
     private void updateSessionState() {
         if (session == null) return;
-        boolean playing = mirror
-                || (player != null && prepared && player.isPlaying());
+        boolean playing = (mirror && mirrorPlaying) || isPlayerPlaying();
         long pos = mirror ? mirrorPosMs() : 0;
         if (player != null && prepared) {
             try {
@@ -321,14 +421,14 @@ public class PlaybackService extends Service {
                 if (player.getDuration() > 0) durationMs = player.getDuration();
             } catch (Exception ignored) {}
         }
+        long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
+                | PlaybackState.ACTION_STOP | PlaybackState.ACTION_SEEK_TO;
+        if (canSkip(1)) actions |= PlaybackState.ACTION_SKIP_TO_NEXT;
+        if (canSkip(-1)) actions |= PlaybackState.ACTION_SKIP_TO_PREVIOUS;
         session.setPlaybackState(new PlaybackState.Builder()
                 .setState(playing ? PlaybackState.STATE_PLAYING
                         : PlaybackState.STATE_PAUSED, pos, playing ? 1f : 0f)
-                .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
-                        | PlaybackState.ACTION_STOP
-                        | PlaybackState.ACTION_SKIP_TO_NEXT
-                        | PlaybackState.ACTION_SKIP_TO_PREVIOUS
-                        | PlaybackState.ACTION_SEEK_TO)
+                .setActions(actions)
                 .build());
         MediaMetadata.Builder mb = new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
@@ -369,8 +469,7 @@ public class PlaybackService extends Service {
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             nm.createNotificationChannel(ch);
         }
-        boolean playing = mirror
-                || (player != null && prepared && player.isPlaying());
+        boolean playing = (mirror && mirrorPlaying) || isPlayerPlaying();
         Intent open = new Intent(this, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         int pf = PendingIntent.FLAG_UPDATE_CURRENT;
@@ -387,29 +486,39 @@ public class PlaybackService extends Service {
                 .setShowWhen(false)
                 .setDeleteIntent(serviceIntent(ACTION_STOP, 55))
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setCategory(Notification.CATEGORY_TRANSPORT)
-                .addAction(new Notification.Action.Builder(
-                        android.R.drawable.ic_media_previous, "السابق",
-                        serviceIntent(ACTION_PREV, 51)).build())
-                .addAction(new Notification.Action.Builder(
-                        playing ? android.R.drawable.ic_media_pause
-                                : android.R.drawable.ic_media_play,
-                        playing ? "إيقاف مؤقت" : "تشغيل",
-                        serviceIntent(ACTION_TOGGLE, 52)).build())
-                .addAction(new Notification.Action.Builder(
-                        android.R.drawable.ic_media_next, "التالي",
-                        serviceIntent(ACTION_NEXT, 53)).build())
-                .addAction(new Notification.Action.Builder(
-                        android.R.drawable.ic_menu_close_clear_cancel, "إيقاف",
-                        serviceIntent(ACTION_STOP, 54)).build());
+                .setCategory(Notification.CATEGORY_TRANSPORT);
+        int actionCount = 0;
+        if (canSkip(-1)) {
+            b.addAction(new Notification.Action.Builder(
+                    android.R.drawable.ic_media_previous, "السابق",
+                    serviceIntent(ACTION_PREV, 51)).build());
+            actionCount++;
+        }
+        b.addAction(new Notification.Action.Builder(
+                playing ? android.R.drawable.ic_media_pause
+                        : android.R.drawable.ic_media_play,
+                playing ? "إيقاف مؤقت" : "تشغيل",
+                serviceIntent(ACTION_TOGGLE, 52)).build());
+        actionCount++;
+        if (canSkip(1)) {
+            b.addAction(new Notification.Action.Builder(
+                    android.R.drawable.ic_media_next, "التالي",
+                    serviceIntent(ACTION_NEXT, 53)).build());
+            actionCount++;
+        }
+        b.addAction(new Notification.Action.Builder(
+                android.R.drawable.ic_menu_close_clear_cancel, "إيقاف",
+                serviceIntent(ACTION_STOP, 54)).build());
         try {
             b.setLargeIcon(BitmapFactory.decodeResource(
                     getResources(), R.drawable.splash_icon));
         } catch (Exception ignored) {}
         if (Build.VERSION.SDK_INT >= 21 && session != null) {
+            int[] compact = new int[Math.min(3, actionCount)];
+            for (int i = 0; i < compact.length; i++) compact[i] = i;
             b.setStyle(new Notification.MediaStyle()
                     .setMediaSession(session.getSessionToken())
-                    .setShowActionsInCompactView(0, 1, 2));
+                    .setShowActionsInCompactView(compact));
         }
         if (Build.VERSION.SDK_INT >= 31) {
             b.setForegroundServiceBehavior(
@@ -441,11 +550,12 @@ public class PlaybackService extends Service {
                                 .setUsage(AudioAttributes.USAGE_MEDIA)
                                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                                 .build())
+                        .setOnAudioFocusChangeListener(focusListener)
                         .build();
             }
             audioManager.requestAudioFocus(focusRequest);
         } else {
-            audioManager.requestAudioFocus(null, AudioManager.STREAM_MUSIC,
+            audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC,
                     AudioManager.AUDIOFOCUS_GAIN);
         }
     }
@@ -455,11 +565,13 @@ public class PlaybackService extends Service {
         if (Build.VERSION.SDK_INT >= 26 && focusRequest != null) {
             audioManager.abandonAudioFocusRequest(focusRequest);
         } else {
-            audioManager.abandonAudioFocus(null);
+            audioManager.abandonAudioFocus(focusListener);
         }
     }
 
     @Override public void onDestroy() {
+        posHandler.removeCallbacks(posTicker);
+        abandonFocus();
         updateState();
         releasePlayer();
         if (session != null) session.release();

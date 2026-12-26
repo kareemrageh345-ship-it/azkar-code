@@ -31,19 +31,30 @@ public class AdhanService extends Service {
         AdhanReceiver.ensureChannel(this);
         android.app.Notification n = AdhanReceiver.buildNotification(
                 this, title == null ? "الأذان" : title, body == null ? "" : body, true);
-        if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(42, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-        } else {
-            startForeground(42, n);
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                startForeground(42, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            } else {
+                startForeground(42, n);
+            }
+        } catch (Exception e) {
+            // رفض النظام خدمة المقدمة لا يُسقط الأذان: إشعار عادي ونكمل التشغيل
+            try {
+                android.app.NotificationManager nm = (android.app.NotificationManager)
+                        getSystemService(NOTIFICATION_SERVICE);
+                if (nm != null) nm.notify(42, n);
+            } catch (Exception ignored) {}
         }
         if (url == null || !(url.startsWith("https://") || url.startsWith("audio/adhan/"))) {
             stopSelfClean();
             return START_NOT_STICKY;
         }
         try {
+            releaseWakeLock(); // أذان سابق لم ينتهِ: لا نراكم أقفالًا
             PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
             if (pm != null) {
                 wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "rafiq:adhan");
+                wakeLock.setReferenceCounted(false);
                 wakeLock.acquire(10 * 60 * 1000L);
             }
             releasePlayer();
@@ -87,19 +98,25 @@ public class AdhanService extends Service {
         }
     }
 
+    private void releaseWakeLock() {
+        if (wakeLock != null) {
+            try { if (wakeLock.isHeld()) wakeLock.release(); }
+            catch (Exception ignored) {}
+            wakeLock = null;
+        }
+    }
+
     private void stopSelfClean() {
         releasePlayer();
-        if (wakeLock != null && wakeLock.isHeld()) {
-            try { wakeLock.release(); } catch (Exception ignored) {}
-        }
-        wakeLock = null;
-        stopForeground(true);
+        releaseWakeLock();
+        try { stopForeground(true); } catch (Exception ignored) {}
         stopSelf();
     }
 
     @Override
     public void onDestroy() {
         releasePlayer();
+        releaseWakeLock();
         super.onDestroy();
     }
 }

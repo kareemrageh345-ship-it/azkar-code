@@ -78,14 +78,26 @@ public class Widgets {
         }
     }
 
-    // تحديث كل دقيقة خارج التطبيق حتى تتبدل الصلاة التالية والخلفية في وقتها
-    public static void scheduleTick(Context ctx) {
-        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        if (am == null) return;
+    private static PendingIntent tickIntent(Context ctx) {
         Intent i = new Intent(ctx, WidgetTickReceiver.class);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
-        PendingIntent pi = PendingIntent.getBroadcast(ctx, 4242, i, flags);
+        return PendingIntent.getBroadcast(ctx, 4242, i, flags);
+    }
+
+    public static void cancelTick(Context ctx) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        try { am.cancel(tickIntent(ctx)); } catch (Exception ignored) {}
+    }
+
+    // تحديث كل دقيقة خارج التطبيق حتى تتبدل الصلاة التالية والخلفية في وقتها —
+    // فقط إن وُجد ودجت فعلًا؛ بلا ودجت لا إيقاظ كل دقيقة للأبد
+    public static void scheduleTick(Context ctx) {
+        if (!anyWidget(ctx)) { cancelTick(ctx); return; }
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        PendingIntent pi = tickIntent(ctx);
         long now = System.currentTimeMillis();
         // العدّاد نفسه يعد بالثانية داخل اللانشر، فنوقظ التطبيق مرة كل دقيقة فقط
         long next = (now / 60000L + 1) * 60000L + 400;
@@ -137,12 +149,32 @@ public class Widgets {
                                 + Integer.parseInt(v.substring(3, 5));
                     } catch (Exception e) { ok = false; break; }
                 }
-                if (ok) return out;
+                if (ok) return applyAdjust(d, out);
             }
         }
         if (!hasPlace(d)) return null;
-        return PrayerCalc.times(d.optDouble("lat"), d.optDouble("lon"),
-                d.optInt("method", 3), d.optInt("school", 0), day, zone(d));
+        return PrayerCalc.timesAdjusted(d.optDouble("lat"), d.optDouble("lon"),
+                d.optInt("method", 3), d.optInt("school", 0), day, zone(d),
+                adjustOf(d));
+    }
+
+    static int[] adjustOf(JSONObject d) {
+        int[] adj = new int[6];
+        JSONObject a = d.optJSONObject("adjust");
+        if (a != null) {
+            for (int i = 0; i < 6; i++) adj[i] = a.optInt(KEYS[i], 0);
+        }
+        return adj;
+    }
+
+    static int[] applyAdjust(JSONObject d, int[] mins) {
+        int[] adj = adjustOf(d);
+        int[] out = new int[6];
+        for (int i = 0; i < 6; i++) {
+            int v = Math.max(-30, Math.min(30, adj[i]));
+            out[i] = ((mins[i] + v) % 1440 + 1440) % 1440;
+        }
+        return out;
     }
 
     static long epochOf(Calendar day, int minutes) {
@@ -152,6 +184,22 @@ public class Widgets {
         c.set(Calendar.SECOND, 0);
         c.set(Calendar.MILLISECOND, 0);
         return c.getTimeInMillis();
+    }
+
+    // أوقات اليوم كطوابع زمنية متصاعدة: مغرب/عشاء خطوط العرض العالية قد
+    // يتجاوزان منتصف الليل فيقعان فعليًا في اليوم التالي
+    static long[] dayEpochs(Calendar day, int[] mins) {
+        long[] out = new long[6];
+        int prev = -1;
+        int extra = 0;
+        for (int i = 0; i < 6; i++) {
+            if (mins[i] < prev) extra++;
+            prev = mins[i];
+            Calendar c = (Calendar) day.clone();
+            c.add(Calendar.DAY_OF_MONTH, extra);
+            out[i] = epochOf(c, mins[i]);
+        }
+        return out;
     }
 
     static class Next {
@@ -166,10 +214,10 @@ public class Widgets {
         Next n = new Next();
         n.today = today;
         long nowMs = System.currentTimeMillis();
+        long[] epochs = dayEpochs(now, today);
         for (int i = 0; i < 6; i++) {
             if (i == 1) continue; // الشروق ليس صلاة
-            long e = epochOf(now, today[i]);
-            if (e > nowMs) { n.index = i; n.epoch = e; return n; }
+            if (epochs[i] > nowMs) { n.index = i; n.epoch = epochs[i]; return n; }
         }
         Calendar tomorrow = (Calendar) now.clone();
         tomorrow.add(Calendar.DAY_OF_MONTH, 1);
@@ -226,8 +274,22 @@ public class Widgets {
 
     // نبضة كل دقيقة: تحديث كامل لتبديل الصلاة التالية والخلفية وإعادة ضبط العدّاد
     public static void tick(Context ctx) {
+        if (!anyWidget(ctx)) { cancelTick(ctx); return; }
         updateAll(ctx);
         scheduleTick(ctx);
+    }
+
+    // حُذف آخر ودجت: أوقف سلسلة النبض (onDeleted قد تسبق تحديث القائمة،
+    // فنطرح المحذوف من العدد)
+    static void onWidgetsRemoved(Context ctx, int removedCount) {
+        AppWidgetManager m = AppWidgetManager.getInstance(ctx);
+        Class<?>[] types = {PrayerWidget.class, QiblaWidget.class,
+                RamadanWidget.class, DhikrWidget.class};
+        int total = 0;
+        for (Class<?> t : types) {
+            total += m.getAppWidgetIds(new ComponentName(ctx, t)).length;
+        }
+        if (total - removedCount <= 0) cancelTick(ctx);
     }
 
     static long ramadanTarget(JSONObject d) {
@@ -236,8 +298,9 @@ public class Widgets {
         int[] today = dayMinutes(d, now);
         if (today == null) return System.currentTimeMillis();
         long nowMs = System.currentTimeMillis();
-        if (nowMs < epochOf(now, today[0])) return epochOf(now, today[0]);
-        if (nowMs < epochOf(now, today[4])) return epochOf(now, today[4]);
+        long[] epochs = dayEpochs(now, today);
+        if (nowMs < epochs[0]) return epochs[0];
+        if (nowMs < epochs[4]) return epochs[4];
         Calendar tm = (Calendar) now.clone();
         tm.add(Calendar.DAY_OF_MONTH, 1);
         int[] t2 = dayMinutes(d, tm);
@@ -294,6 +357,13 @@ public class Widgets {
             scheduleTick(ctx);
         }
 
+        @Override public void onDeleted(Context ctx, int[] ids) {
+            onWidgetsRemoved(ctx, ids == null ? 0 : ids.length);
+        }
+        @Override public void onDisabled(Context ctx) {
+            if (!anyWidget(ctx)) cancelTick(ctx);
+        }
+
         private int minutesOf(JSONObject d, Next next) {
             Calendar c = Calendar.getInstance(zone(d));
             c.setTimeInMillis(next.epoch);
@@ -320,6 +390,12 @@ public class Widgets {
                 m.updateAppWidget(id, rv);
             }
             scheduleTick(ctx);
+        }
+        @Override public void onDeleted(Context ctx, int[] ids) {
+            onWidgetsRemoved(ctx, ids == null ? 0 : ids.length);
+        }
+        @Override public void onDisabled(Context ctx) {
+            if (!anyWidget(ctx)) cancelTick(ctx);
         }
     }
 
@@ -384,8 +460,9 @@ public class Widgets {
                 if (today == null) {
                     rv.setTextViewText(R.id.w_body, "افتح التطبيق مرة لتحديد موقعك");
                 } else {
-                    long fajr = epochOf(now, today[0]);
-                    long maghrib = epochOf(now, today[4]);
+                    long[] epochs = dayEpochs(now, today);
+                    long fajr = epochs[0];
+                    long maghrib = epochs[4];
                     long nowMs = System.currentTimeMillis();
                     String label;
                     long target;
@@ -408,6 +485,12 @@ public class Widgets {
             }
             scheduleTick(ctx);
         }
+        @Override public void onDeleted(Context ctx, int[] ids) {
+            onWidgetsRemoved(ctx, ids == null ? 0 : ids.length);
+        }
+        @Override public void onDisabled(Context ctx) {
+            if (!anyWidget(ctx)) cancelTick(ctx);
+        }
     }
 
     public static class DhikrWidget extends AppWidgetProvider {
@@ -423,6 +506,12 @@ public class Widgets {
                 m.updateAppWidget(id, rv);
             }
             scheduleTick(ctx);
+        }
+        @Override public void onDeleted(Context ctx, int[] ids) {
+            onWidgetsRemoved(ctx, ids == null ? 0 : ids.length);
+        }
+        @Override public void onDisabled(Context ctx) {
+            if (!anyWidget(ctx)) cancelTick(ctx);
         }
     }
 }

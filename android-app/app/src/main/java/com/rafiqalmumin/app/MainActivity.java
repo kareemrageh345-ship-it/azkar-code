@@ -19,6 +19,7 @@ import android.provider.Settings;
 import android.graphics.Color;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -48,6 +49,8 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private boolean exactAlarmPrompted;
     private boolean swCleanupReloaded;
+    private boolean takeoverSent;
+    private boolean expectingReturn; // منتقي ملفات/صلاحية/إعدادات: لا استيلاء
     private BroadcastReceiver pauseWebReceiver;
 
     @Override
@@ -77,6 +80,27 @@ public class MainActivity extends Activity {
         webView.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(webView);
+        // أندرويد 15 (targetSdk 35) يفرض Edge-to-Edge: المحتوى يمتد تحت
+        // شريطي الحالة والتنقل، فنضيف حشوًا بمقدارهما حتى لا يختفي
+        // أعلى الصفحة أو الشريط السفلي تحتهما
+        webView.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                int left, top, right, bottom;
+                if (Build.VERSION.SDK_INT >= 30) {
+                    android.graphics.Insets bars =
+                            insets.getInsets(WindowInsets.Type.systemBars());
+                    left = bars.left; top = bars.top;
+                    right = bars.right; bottom = bars.bottom;
+                } else {
+                    left = insets.getSystemWindowInsetLeft();
+                    top = insets.getSystemWindowInsetTop();
+                    right = insets.getSystemWindowInsetRight();
+                    bottom = insets.getSystemWindowInsetBottom();
+                }
+                v.setPadding(left, top, right, bottom);
+                return insets;
+            }
+        });
 
         webView.setBackgroundColor(Color.parseColor("#E9F0EC"));
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
@@ -111,7 +135,6 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         if (Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(true);
 
-        webView.clearCache(true);
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
         webView.setWebViewClient(new Client());
         webView.setWebChromeClient(new Chrome());
@@ -139,6 +162,7 @@ public class MainActivity extends Activity {
                                 != PackageManager.PERMISSION_GRANTED) {
                     getSharedPreferences("rafiq", MODE_PRIVATE)
                             .edit().putBoolean("notif_asked", true).apply();
+                    expectingReturn = true;
                     requestPermissions(
                             new String[]{Manifest.permission.POST_NOTIFICATIONS},
                             REQ_NOTIFICATIONS);
@@ -187,18 +211,6 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void requestGallery() {
-            runOnUiThread(new Runnable() { public void run() {
-                String perm = Build.VERSION.SDK_INT >= 33
-                        ? Manifest.permission.READ_MEDIA_IMAGES
-                        : Manifest.permission.READ_EXTERNAL_STORAGE;
-                if (checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) {
-                    requestPermissions(new String[]{perm}, 104);
-                }
-            } });
-        }
-
-        @JavascriptInterface
         public void updateWidgets(final String json) {
             Widgets.save(MainActivity.this, json);
         }
@@ -211,6 +223,7 @@ public class MainActivity extends Activity {
                         && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                                 != PackageManager.PERMISSION_GRANTED) {
                     try {
+                        expectingReturn = true;
                         requestPermissions(
                                 new String[]{Manifest.permission.POST_NOTIFICATIONS},
                                 REQ_NOTIFICATIONS);
@@ -263,6 +276,15 @@ public class MainActivity extends Activity {
                 maybePromptExactAlarm(json);
             } });
         }
+
+        // إعدادات كاملة: أندرويد يولّد 8 أيام ويعيد التسليح دون فتح التطبيق
+        @JavascriptInterface
+        public void scheduleAdhanConfig(final String json) {
+            AlarmScheduler.saveConfigAndSchedule(MainActivity.this, json);
+            runOnUiThread(new Runnable() { public void run() {
+                maybePromptExactAlarm(json);
+            } });
+        }
     }
 
     private void startPlaybackService(Intent i) {
@@ -286,6 +308,7 @@ public class MainActivity extends Activity {
     private void maybePromptExactAlarm(String json) {
         if (exactAlarmPrompted || Build.VERSION.SDK_INT < 31) return;
         if (json == null || json.length() < 10) return;
+        if (json.contains("\"enabled\":false") && !json.contains("\"enabled\":true")) return;
         AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
         if (am == null || am.canScheduleExactAlarms()) return;
         exactAlarmPrompted = true;
@@ -295,6 +318,7 @@ public class MainActivity extends Activity {
         try {
             Intent i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                     Uri.parse("package:" + getPackageName()));
+            expectingReturn = true;
             startActivity(i);
         } catch (Exception ignored) {}
     }
@@ -438,30 +462,21 @@ public class MainActivity extends Activity {
             + "var seek=function(){try{el.currentTime=state.pos||0;}catch(e){}};"
             + "if(el.readyState>=1)seek();else el.addEventListener('loadedmetadata',seek,{once:true});"
             + "if(state.playing&&!state.stopped)el.play();else el.pause();}catch(e){}};"
-            + "var VOICES={a9:'audio/adhan/a9.mp3',"
-            + "a1:'audio/adhan/a1.mp3',"
-            + "a2:'audio/adhan/a2.mp3',"
-            + "a3:'audio/adhan/a3.mp3',"
-            + "a4:'audio/adhan/a4.mp3'};"
             + "function sync(){try{"
             + "var cfg={};try{cfg=JSON.parse(localStorage.getItem('azkar_adhan')||'{}');}catch(e){}"
-            + "if(!cfg||!cfg.enabled){AndroidBridge.scheduleAdhan('[]');return;}"
-            + "if(typeof window.PrayerSchedule!=='function')return;"
-            + "var rows=window.PrayerSchedule()||[];var now=Date.now();var out=[];"
-            + "rows.forEach(function(p){if(!p||!p.key||typeof p.epoch!=='number')return;"
-            + "var per=(cfg.perPrayer&&cfg.perPrayer[p.key])||{};"
-            + "if(per.enabled===false)return;"
-            + "var sound=(per.sound&&per.sound!=='default')?per.sound:(cfg.sound||'a9');"
-            + "var pre=(per.pre!==undefined&&per.pre!=='default')?Number(per.pre)"
-            + ":Number(cfg.pre===undefined?15:cfg.pre);"
-            + "if(p.epoch>now)out.push({at:p.epoch,kind:'adhan',"
-            + "title:'حان وقت صلاة '+(p.name||''),"
-            + "body:'الله أكبر، الله أكبر — حان الآن وقت صلاة '+(p.name||''),"
-            + "url:VOICES[sound]||VOICES.a9});"
-            + "if(pre>0&&p.epoch-pre*60000>now)out.push({at:p.epoch-pre*60000,kind:'pre',"
-            + "title:'تنبيه قبل الصلاة',"
-            + "body:'بقي نحو '+pre+' دقيقة على صلاة '+(p.name||''),url:''});});"
-            + "AndroidBridge.scheduleAdhan(JSON.stringify(out));"
+            + "if(!cfg||!cfg.enabled){AndroidBridge.scheduleAdhanConfig("
+            + "JSON.stringify({adhan:{enabled:false}}));return;}"
+            + "var info=(typeof window.PrayerInfo==='function')?window.PrayerInfo():null;"
+            + "var coords=(typeof window.PrayerPlace==='function')?window.PrayerPlace():null;"
+            + "if(!info||!coords){"
+            + "if(!localStorage.getItem('azkar_prayer_place'))"
+            + "AndroidBridge.scheduleAdhanConfig(JSON.stringify({adhan:{enabled:false}}));"
+            + "return;}"
+            + "AndroidBridge.scheduleAdhanConfig(JSON.stringify({"
+            + "lat:coords.lat,lon:coords.lon,"
+            + "method:(info.method===null||info.method===undefined)?3:Number(info.method),"
+            + "school:Number(info.school)||0,timezone:info.timezone||'',"
+            + "adjust:info.adjust||{},adhan:cfg}));"
             + "}catch(e){}}"
             + "function syncWidgets(){try{"
             + "var info=(typeof window.PrayerInfo==='function')?window.PrayerInfo():null;"
@@ -471,7 +486,8 @@ public class MainActivity extends Activity {
             + "var dateISO=rows.length?rows[0].dateISO:'';"
             + "AndroidBridge.updateWidgets(JSON.stringify({"
             + "place:info.label||'',lat:coords.lat,lon:coords.lon,"
-            + "method:Number(info.method)||3,school:Number(info.school)||0,"
+            + "method:(info.method===null||info.method===undefined)?3:Number(info.method),"
+            + "school:Number(info.school)||0,adjust:info.adjust||{},"
             + "timezone:info.timezone||'',dateISO:dateISO,times:info.timings||{}}));"
             + "}catch(e){}}"
             + "setTimeout(syncWidgets,4500);setInterval(syncWidgets,60000);"
@@ -497,6 +513,7 @@ public class MainActivity extends Activity {
             }
             geoCallback = callback;
             geoOrigin = origin;
+            expectingReturn = true;
             requestPermissions(new String[]{
                     Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
@@ -511,6 +528,7 @@ public class MainActivity extends Activity {
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("image/*");
             try {
+                expectingReturn = true;
                 startActivityForResult(
                         Intent.createChooser(intent, "اختر صورة"), REQ_FILE);
                 return true;
@@ -525,6 +543,7 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions,
                                            int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        expectingReturn = false;
         boolean granted = grantResults.length > 0
                 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
         if (requestCode == REQ_LOCATION && geoCallback != null) {
@@ -537,6 +556,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        expectingReturn = false;
         if (requestCode == REQ_FILE && fileCallback != null) {
             Uri[] result = null;
             if (resultCode == RESULT_OK && data != null && data.getData() != null) {
@@ -560,6 +580,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        takeoverSent = false;
+        expectingReturn = false;
         if (webView != null) {
             webView.onResume();
             injectBridgeShim(webView);
@@ -577,21 +599,24 @@ public class MainActivity extends Activity {
         }
     }
 
+    // الاستيلاء مرة واحدة فقط (onPause ثم onStop لا يكررانه)، ولا استيلاء
+    // عند الخروج المؤقت لمنتقي ملفات/صلاحية حتى نعود لنفس الموضع
+    private void takeoverOnce() {
+        if (webView == null || takeoverSent || expectingReturn) return;
+        takeoverSent = true;
+        webView.evaluateJavascript(
+                "window.__rafiqTakeover&&window.__rafiqTakeover();", null);
+    }
+
     @Override
     protected void onStop() {
-        if (webView != null) {
-            webView.evaluateJavascript(
-                    "window.__rafiqTakeover&&window.__rafiqTakeover();", null);
-        }
+        takeoverOnce();
         super.onStop();
     }
 
     @Override
     protected void onPause() {
-        if (webView != null && !isFinishing()) {
-            webView.evaluateJavascript(
-                    "window.__rafiqTakeover&&window.__rafiqTakeover();", null);
-        }
+        if (!isFinishing()) takeoverOnce();
         super.onPause();
     }
 }

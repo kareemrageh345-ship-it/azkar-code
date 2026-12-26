@@ -60,6 +60,10 @@ public class AdhanReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         ensureChannel(context);
+        // إعادة تسليح نافذة 8 أيام: إن تغيّر اليوم أو الإعدادات تتجدد المنبهات
+        // وحدها دون فتح التطبيق، وإن لم يتغير شيء فهي عملية فارغة بالبصمة
+        try { AlarmScheduler.scheduleFromPrefs(context, false); }
+        catch (Exception ignored) {}
         String title = intent.getStringExtra("title");
         String body = intent.getStringExtra("body");
         String url = intent.getStringExtra("url");

@@ -1,6 +1,6 @@
 # سياسة خصوصية «رفيق المؤمن» — Privacy Policy
 
-آخر تحديث: 21 ديسمبر 2026 — Last updated: 21 December 2026
+آخر تحديث: 26 ديسمبر 2026 (إصدار التطبيق 2.3.1) — Last updated: 26 December 2026 (app version 2.3.1)
 
 صاحب التطبيق ومطوّره: **Karim Rageh (كريم راجح)**
 سنة إنشاء التطبيق وبداية تطويره: **2026** (بدأ التطوير في ديسمبر 2026)
@@ -65,18 +65,31 @@ Phone / WhatsApp: **+971 50 755 7140**
 - **Aladhan** (api.aladhan.com وcdn.aladhan.com): جلب مواقيت الصلاة
   والتقويم الهجري وأصوات الأذان. تُرسل إحداثيات مكانك المختار أو
   اسم مدينتك لحساب المواقيت.
-- **Photon / OpenStreetMap** (photon.komoot.io) و**Nominatim /
-  OpenStreetMap** و**BigDataCloud**: معرفة اسم مدينتك ودولتك من
-  الإحداثيات عند تحديد الموقع، ونتائج بحثك اليدوي عن مدينة (يُرسل
-  اسم المدينة الذي كتبته).
+- **Photon / OpenStreetMap** (photon.komoot.io): معرفة اسم مدينتك
+  ودولتك من الإحداثيات عند تحديد الموقع، ونتائج بحثك اليدوي عن
+  مدينة (يُرسل اسم المدينة الذي كتبته).
 - **Overpass / OpenStreetMap**: بحث أقرب مسجد فقط، عند ضغطك زره،
   وتُرسل إحداثياتك وقتها لعرض المساجد القريبة.
 - **AlQuran Cloud** (api.alquran.cloud وcdn.islamic.network): نص
-  المصحف العثماني والتفسير عند تحميلهما.
+  المصحف العثماني والتفسير احتياطيًا عند عدم توفر النسخة
+  المدمجة على الجهاز (المدمجة تُستخدم أولًا في نسخة الأندرويد).
 - **everyayah.com**: بث تلاوة القرآن بأصوات القراء.
 - **hisnmuslim.com**: تسجيلات أذكار حصن المسلم.
 - **hadith-api عبر jsDelivr** (cdn.jsdelivr.net) و**islamic.app**
   (api.islamic.app): نصوص كتب الأحاديث ورياض الصالحين عند تحميلها.
+- **mp3quran.net** (www.mp3quran.net وcdn.mp3quran.net): قائمة
+  القراء وبث تلاوة القرآن بأصواتهم عند الاستماع أو التحميل.
+- **media.way2quran.com**: بث تلاوات قراء آخرين عند الاستماع.
+- **archive.org** (ومراياه الفرعية): بث تسجيلات تلاوة وأذكار
+  محفوظة هناك عند تشغيلها.
+- **backup.qurango.net**: بث إذاعات القرآن عند تشغيلها.
+- **stream.radiojar.com**: بث إذاعات القرآن عبر RadioJar عند
+  تشغيلها.
+- **cdn-globecast.akamaized.net**: بث الحرمين الشريفين (مكة
+  والمدينة) صوتًا عند تشغيله.
+- **Google Fonts** (fonts.googleapis.com وfonts.gstatic.com):
+  خطوط احتياطية في نسخة الويب فقط عند غياب الخط المحلي؛ نسخة
+  الأندرويد تحمل خطوطها داخل التطبيق.
 
 أزرار المشاركة (واتساب وغيره) لا تعمل إلا بضغطك، وتفتح التطبيق الذي
 اخترته أنت بالنص الذي اخترت مشاركته، ولا يُرسل شيء تلقائيًا.
@@ -158,20 +171,36 @@ policies:
 - **Aladhan** (api.aladhan.com, cdn.aladhan.com): prayer times,
   Hijri calendar and adhan audio. Your chosen place coordinates or
   city name are sent to calculate times.
-- **Photon / OpenStreetMap** (photon.komoot.io), **Nominatim /
-  OpenStreetMap** and **BigDataCloud**: naming your city and country
-  from coordinates when locating, and manual city search results
-  (the city name you typed is sent).
+- **Photon / OpenStreetMap** (photon.komoot.io): naming your city
+  and country from coordinates when locating, and manual city search
+  results (the city name you typed is sent).
 - **Overpass / OpenStreetMap**: nearest-mosque search only, when you
   tap its button; your coordinates are sent then to show nearby
   mosques.
 - **AlQuran Cloud** (api.alquran.cloud, cdn.islamic.network):
-  Uthmani Quran text and tafsir when downloaded.
+  Uthmani Quran text and tafsir as a fallback when the bundled
+  on-device copy is unavailable (the bundled copy is used first
+  in the Android app).
 - **everyayah.com**: streaming Quran recitation by the reciters.
 - **hisnmuslim.com**: Hisn al-Muslim adhkar recordings.
 - **hadith-api via jsDelivr** (cdn.jsdelivr.net) and **islamic.app**
   (api.islamic.app): hadith book texts and Riyad as-Salihin when
   downloaded.
+- **mp3quran.net** (www.mp3quran.net, cdn.mp3quran.net): reciter
+  list and streaming Quran recitation when you listen or download.
+- **media.way2quran.com**: streaming recitations by other reciters
+  when you listen.
+- **archive.org** (and its subdomains): streaming archived
+  recitation and adhkar recordings when you play them.
+- **backup.qurango.net**: streaming Quran radio stations when you
+  play them.
+- **stream.radiojar.com**: streaming Quran radio stations via
+  RadioJar when you play them.
+- **cdn-globecast.akamaized.net**: streaming the Haramain (Makkah
+  and Madinah) audio when you play it.
+- **Google Fonts** (fonts.googleapis.com, fonts.gstatic.com):
+  fallback fonts in the web version only when a local font is
+  missing; the Android app carries its fonts inside the app.
 
 Share buttons (WhatsApp and others) work only when you tap them and
 open the app you chose with the text you chose to share; nothing is
