@@ -1,6 +1,0 @@
-/* نصوص شرحية محذوفة: لا مساحة فارغة مكانها */
-.sr-text small:empty,.se-text small:empty,p.sub:empty,p.muted:empty,
-.lux-continue-meta:empty{display:none}
-/* أقسام تحت أول شاشة لا تُخطَّط ولا تُرسم حتى تقترب من الظهور */
-#view-home>*:not(.lux-hero),#view-prayer>*:not(.prayer-hero){
-  content-visibility:auto;contain-intrinsic-size:auto 300px}
