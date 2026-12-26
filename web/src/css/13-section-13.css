@@ -1,0 +1,21 @@
+
+/* ===== سرعة وسلاسة: رسم أخف على الفون =====
+   بلور أخف بلا تشبيع على الثابت/اللاصق فوق السكرول، وتخطي تخطيط
+   ورسم الصفوف واللوحات خارج الشاشة في القوائم الطويلة، وحركة ضغط
+   قصيرة على الأزرار فقط. الشكل كما هو، والثقل أقل. */
+.bottom-nav,.page-bar,.glass-panel,.you-head,.profile-chip,
+.home-search-btn,.home-bell-btn,.lux-hero .home-place,
+#prayerHero .home-prayers,.rp-adhan-btn{
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.reciter-row{content-visibility:auto;contain-intrinsic-size:auto 64px}
+#list>.item{content-visibility:auto;contain-intrinsic-size:auto 56px}
+#view-quran>.panel,#view-prayer>.panel,#view-home>.panel,
+#view-tasbeeh>.panel,#view-hadith>.panel,#view-kids>.panel,
+#view-you>.panel,#view-more>.panel{
+  content-visibility:auto;contain-intrinsic-size:auto 420px}
+#view-quran>.panel:first-child,#view-prayer>.panel:first-child,
+#view-home>.panel:first-of-type{content-visibility:visible}
+button{transition:transform .09s ease,background-color .12s ease}
+.tap{transition:transform .07s ease}
+.kids-card{transition:transform .07s ease}
+.rl-list,.tb-list,#list{overscroll-behavior:contain}

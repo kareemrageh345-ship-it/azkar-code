@@ -1,0 +1,260 @@
+
+/* ===== صندوق المصحف الموحّد + ربط كل التطبيق بالسمات =====
+   قصص الأنبياء رجعت تحت مع الحرمين والتجويد وكل الحاجات اللي تحتها
+   (إضافات المصحف وأدوات القرآن) في مستطيل زجاجي واحد طويل بنفس هوية
+   بوابة القصص: عمق من لون السمة، إطار وميداليات من معدنها، وكل صف
+   كبير وواضح. وتحت الصندوق طبقة ربط عامة: أي لون ثابت قديم (زمردي أو
+   ذهبي مكتوب بالحرف) بقى مشتق من متغيرات السمة، فالسمة تتغير وكل
+   حاجة تتغير معاها: البداية، الراديو، أزرار التشغيل، الشريط اللي تحت،
+   النوافذ، الإذاعات، الحسنات، القبلة... الاستثناء الوحيد المقصود:
+   ألوان أحكام التجويد (هي الشفرة نفسها)، وأحمر الخطر/البث المباشر،
+   ومعاينات السمات وثيمات القارئ الاختيارية لأنها اختيارات بحد ذاتها. */
+body{
+  --deep:color-mix(in srgb,var(--accent) 58%,#000);
+  --deep-2:color-mix(in srgb,var(--accent) 38%,#000);
+  --deep-3:color-mix(in srgb,var(--accent) 22%,#000);
+  --metal-hi:color-mix(in srgb,var(--gold) 42%,#fff);
+  --metal-ink:color-mix(in srgb,var(--gold) 30%,#000);
+  --metal-grad:linear-gradient(145deg,var(--metal-hi),var(--gold) 62%,
+    color-mix(in srgb,var(--gold) 68%,#000));
+  --accent-grad:linear-gradient(165deg,color-mix(in srgb,var(--accent) 82%,#fff),
+    var(--accent) 55%,var(--deep));
+  --danger:#b3261e;
+  --danger-soft:color-mix(in srgb,var(--danger) 12%,var(--card));
+  --danger-ink:color-mix(in srgb,var(--danger) 72%,var(--ink));
+}
+
+/* --- الصندوق الواحد الطويل --- */
+#view-quran>.panel.qx-box{
+  --pr-gold-hi:var(--metal-hi);
+  position:relative;overflow:hidden;color:#fff;
+  padding:26px 18px 20px;border-radius:30px;
+  border:1px solid color-mix(in srgb,var(--gold) 68%,transparent);
+  background:
+    radial-gradient(120% 60% at 88% -10%,rgba(255,255,255,.30),transparent 55%),
+    radial-gradient(circle,color-mix(in srgb,var(--gold) 20%,transparent) 1.2px,transparent 1.4px),
+    linear-gradient(165deg,color-mix(in srgb,var(--accent) 68%,#000),var(--deep) 46%,var(--deep-3));
+  background-size:auto,22px 22px,auto;
+  box-shadow:0 20px 42px color-mix(in srgb,var(--accent) 36%,transparent),
+    inset 0 1px 0 rgba(255,255,255,.38),inset 0 -24px 38px rgba(0,0,0,.22);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qx-box::before{content:"";position:absolute;inset:9px;pointer-events:none;
+  border:1px solid color-mix(in srgb,var(--gold) 52%,transparent);border-radius:23px}
+.qx-box::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.13) 50%,transparent 58%);
+  background-size:250% 100%;background-position:125% 0;
+  animation:prGateSheen 2.4s ease-in-out 1}
+.qx-box .pr-corner{background:var(--metal-grad)}
+.qx-head{position:relative;z-index:1;text-align:center;margin:2px 8px 18px}
+.qx-head-kicker{display:block;color:var(--metal-hi);font-size:13.5px;
+  font-weight:800;line-height:1.9}
+.qx-head h2{margin:2px 0 4px;font-family:"Amiri",serif;font-size:31px;
+  font-weight:700;line-height:1.5;color:#fff}
+.qx-head p{margin:0 auto;max-width:520px;color:rgba(255,255,255,.88);
+  font-size:14.5px;line-height:1.95}
+.qx-list{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
+.qx-item{display:flex;align-items:center;gap:15px;width:100%;min-width:0;text-align:start;
+  font:inherit;color:#fff;cursor:pointer;border-radius:22px;padding:15px 16px;
+  border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
+  background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.06));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.20);
+  transition:transform var(--motion-press) var(--ease),background-color var(--motion-fast) var(--ease)}
+.qx-item:active{transform:scale(.982)}
+.qx-item:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.qx-medal{flex:none;width:55px;height:64px;display:grid;place-items:center;
+  border-radius:28px 28px 18px 18px;color:var(--metal-ink);
+  background:var(--metal-grad);
+  border:1px solid color-mix(in srgb,var(--gold) 75%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 4px rgba(0,0,0,.08),
+    0 10px 20px rgba(0,0,0,.28)}
+.qx-medal svg{width:29px;height:29px}
+.qx-text{flex:1;min-width:0;display:block}
+.qx-text b{display:block;font-size:19px;font-weight:800;line-height:1.55;color:#fff}
+.qx-text small{display:block;color:rgba(255,255,255,.84);font-size:13.5px;line-height:1.8}
+.qx-go{flex:none;width:39px;height:39px;border-radius:50%;display:grid;place-items:center;
+  color:var(--metal-hi);background:rgba(255,255,255,.12);
+  border:1px solid color-mix(in srgb,var(--gold) 58%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.qx-go svg{width:19px;height:19px}
+html[dir="ltr"] .qx-go svg{transform:scaleX(-1)}
+/* قصص الأنبياء: الصف المميز الأول، أكبر وبنفس حضور بوابتها القديمة */
+.qx-item.qx-featured{padding:20px 18px;border-radius:24px;
+  border-color:color-mix(in srgb,var(--gold) 80%,transparent);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 36%,transparent),
+    rgba(255,255,255,.10) 62%)}
+.qx-featured .qx-medal{width:64px;height:75px;border-radius:32px 32px 20px 20px}
+.qx-featured .qx-medal svg{width:35px;height:35px}
+.qx-kicker{display:block;color:var(--metal-hi);font-size:13px;font-weight:800;line-height:1.9}
+.qx-featured .qx-text b{font-family:"Amiri",serif;font-size:28px;font-weight:700;line-height:1.45}
+.qx-names{display:block;font-family:"Amiri",serif;font-size:15.5px;line-height:1.85;
+  color:color-mix(in srgb,var(--gold) 58%,#fff);
+  max-width:100%}
+.qx-featured .qx-go{width:45px;height:45px;color:var(--metal-ink);background:var(--metal-grad);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 18px rgba(0,0,0,.30)}
+@media (max-width:420px){
+  #view-quran>.panel.qx-box{padding:22px 14px 17px}
+  .qx-head h2{font-size:26.5px}
+  .qx-item{gap:12px;padding:13px 13px}
+  .qx-medal{width:49px;height:57px;border-radius:25px 25px 16px 16px}
+  .qx-medal svg{width:26px;height:26px}
+  .qx-text b{font-size:17.5px}
+  .qx-featured .qx-medal{width:57px;height:67px}
+  .qx-featured .qx-text b{font-size:24.5px}
+  .qx-names{font-size:13.5px}
+  .qx-go{width:35px;height:35px}
+}
+body.senior .qx-text b{font-size:21px}
+body.senior .qx-text small{font-size:15px}
+body.senior .qx-featured .qx-text b{font-size:31px}
+@media (prefers-reduced-motion:reduce){
+  .qx-box::after{animation:none}
+  .qx-item{transition:none}
+  .qx-item:active{transform:none}
+}
+
+/* --- ربط عام: كل حاجة في التطبيق من متغيرات السمة --- */
+::selection{background:var(--accent);color:var(--accent-ink)}
+html{scrollbar-color:color-mix(in srgb,var(--accent) 55%,transparent) transparent}
+a{color:var(--accent)}
+input[type="range"],input[type="checkbox"],input[type="radio"]{accent-color:var(--accent)}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 26%,transparent)}
+.panel,.card{border-color:color-mix(in srgb,var(--line) 72%,var(--gold) 28%)}
+.bottom-nav{border-color:color-mix(in srgb,var(--gold) 38%,var(--glass-border));
+  box-shadow:0 14px 32px color-mix(in srgb,var(--accent) 28%,transparent),
+    inset 0 1px 0 rgba(255,255,255,.35)}
+.bn-gloss{box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 42%,transparent),
+  inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(0,0,0,.12)}
+.page-bar{border-color:color-mix(in srgb,var(--gold) 38%,var(--glass-border))}
+.theme-option.active{border-color:var(--gold);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent),var(--shadow)}
+.toast span{border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);
+  box-shadow:0 14px 30px color-mix(in srgb,var(--accent) 40%,transparent)}
+.msgbox-backdrop{background:color-mix(in srgb,var(--deep-3) 58%,transparent)}
+
+/* شاشة البداية بلون السمة المحفوظة من أول رسم */
+.splash-screen{color:#fff;background:
+  radial-gradient(520px 360px at 50% 30%,color-mix(in srgb,var(--gold) 26%,transparent),transparent 65%),
+  radial-gradient(640px 460px at 85% -80px,color-mix(in srgb,var(--accent) 44%,transparent),transparent 65%),
+  radial-gradient(560px 420px at 0% 105%,color-mix(in srgb,var(--gold) 18%,transparent),transparent 60%),
+  linear-gradient(180deg,var(--deep),var(--deep-3))}
+.splash-icon{background:var(--deep-2);
+  box-shadow:0 24px 54px rgba(0,0,0,.38),
+    0 0 0 1px color-mix(in srgb,var(--gold) 60%,transparent),
+    inset 0 1px 0 rgba(255,255,255,.28)}
+.splash-name{color:color-mix(in srgb,var(--gold) 30%,#fff)}
+.splash-tagline{color:color-mix(in srgb,var(--accent-soft) 55%,#fff)}
+.splash-line{background:color-mix(in srgb,var(--gold) 34%,transparent)}
+.splash-line i{background:linear-gradient(90deg,var(--gold),var(--metal-hi))}
+
+/* المعدن (ذهبي السمة) في كل الشارات والأزرار المميزة */
+.pr-num,.pr-hero-num,.pr-sec-num,.surah-fold-arrow,.rl-btn.gold,
+.reciter-row.top .reciter-rank,.pp-times div.next{
+  background:var(--metal-grad);color:var(--metal-ink)}
+.pr-gate-cta{background:var(--metal-grad);color:var(--metal-ink)}
+.rp-points,.rp-task-check{color:var(--gold)}
+.rp-bubble{border-color:var(--gold);color:var(--metal-ink);
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),var(--gold))}
+.rp-shahada-card{border-color:var(--gold);
+  background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--gold) 34%,transparent),
+    color-mix(in srgb,var(--accent) 40%,transparent))}
+.rp-adhan-time{color:var(--metal-hi)}
+.rp-adhan-btn.primary,.rp-theme-dot.active,.rp2-chip.active{
+  background:var(--metal-grad);color:var(--metal-ink);border-color:var(--gold)}
+.rp2-swatch.active{border-color:var(--gold);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 48%,transparent)}
+.rp-qibla-dial{border-color:var(--gold)}
+.rp-tick.major{background:var(--gold)}
+.rp-needle-arrow{color:var(--gold);text-shadow:0 0 12px var(--gold)}
+.rp-qibla-fix input[type="range"]{accent-color:var(--gold)}
+.rp-dir.north{color:color-mix(in srgb,var(--danger) 55%,var(--gold))}
+
+/* لون السمة الأساسي في التشغيل والتقدم والأزرار الرئيسية */
+.lux-play,.lux-continue-btn,.surah-play-btn,.qp-station .qp-play,
+.rp-collect-all,.rp-checkin,.pp-btn.primary{
+  background:var(--accent-grad);color:var(--accent-ink);
+  box-shadow:0 10px 22px color-mix(in srgb,var(--accent) 38%,transparent),
+    inset 0 1px 0 rgba(255,255,255,.4),
+    inset 0 0 0 1px color-mix(in srgb,var(--gold) 50%,transparent)}
+.rl-selected{color:#fff;
+  background:linear-gradient(160deg,var(--accent),var(--deep) 80%);
+  box-shadow:0 16px 34px color-mix(in srgb,var(--accent) 36%,transparent),
+    inset 0 1px 0 rgba(255,255,255,.35),
+    inset 0 0 0 1px color-mix(in srgb,var(--gold) 45%,transparent)}
+.rl-selected .rl-sel-label{color:var(--metal-hi)}
+.rl-sel-actions select{background:var(--card);color:var(--ink)}
+.lux-progress i,.rl-progress i,.rp-bar-fill{
+  background:linear-gradient(90deg,var(--accent),var(--gold))}
+.lux-continue-art{background:linear-gradient(170deg,var(--accent-soft),var(--card2))}
+.rp2-switch[aria-checked="true"]{background:var(--accent)}
+.pc-net-dot{background:var(--done);
+  box-shadow:0 0 0 2px var(--card),0 0 8px color-mix(in srgb,var(--done) 75%,transparent)}
+.pc-net-dot.offline{background:var(--danger);
+  box-shadow:0 0 0 2px var(--card),0 0 8px color-mix(in srgb,var(--danger) 75%,transparent)}
+
+/* حالة التشغيل الجارية بالمعدن في كل المشغلات */
+.pp-btn.is-playing,.pp-btn.is-loading,.surah-play-btn.is-playing,
+.surah-play-btn.is-loading,#speakBtn.is-playing,#speakBtn.is-loading,
+.qp-station.playing .qp-play,.qp-haram-btns button.is-playing,
+.radio-chip.active,.radio-chip[aria-pressed="true"]{
+  background:var(--metal-grad)!important;color:var(--metal-ink)!important;
+  border-color:var(--gold)!important;
+  box-shadow:0 10px 22px color-mix(in srgb,var(--gold) 42%,transparent),
+    inset 0 1px 0 rgba(255,255,255,.6)}
+.pp-btn.is-playing .pp-ico,.pp-btn.is-loading .pp-ico,
+#speakBtn.is-playing .pp-ico,#speakBtn.is-loading .pp-ico{
+  background:var(--deep);color:#fff;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
+
+/* الحرمين والأدلة والإذاعات */
+.qp-haram-card{background:var(--deep-2);
+  border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.qp-haram-card img,.qp-guide-hero img{filter:var(--art-filter)}
+.qp-haram-shade{background:linear-gradient(180deg,transparent 30%,
+  color-mix(in srgb,var(--deep-3) 90%,transparent))}
+.qp-guide-hero{border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.qp-guide-hero figcaption{background:linear-gradient(180deg,transparent,
+  color-mix(in srgb,var(--deep-3) 88%,transparent))}
+.qp-haram-btns button.primary{background:var(--metal-grad);
+  border-color:var(--gold);color:var(--metal-ink)}
+.qp-live-stage,.qp-live-stage video{background:var(--deep-3)}
+.qp-mini{color:#fff;border-color:color-mix(in srgb,var(--gold) 58%,transparent);
+  background:linear-gradient(160deg,var(--deep),var(--deep-3));
+  box-shadow:0 14px 34px color-mix(in srgb,var(--accent) 36%,transparent)}
+
+/* الراديو: متغيراته كلها مشتقة من السمة الحالية */
+.radio-unit{
+  --radio-deep:var(--deep-3);--radio-accent:var(--accent);
+  --radio-play-ink:var(--accent-ink);
+  --radio-metal:var(--gold);--radio-metal-hi:var(--metal-hi);
+  --radio-metal-ink:var(--metal-ink);
+  --radio-dial:color-mix(in srgb,var(--gold-soft) 42%,#fff);
+  --radio-dial-ink:var(--deep-2);
+  --radio-needle:color-mix(in srgb,var(--accent) 45%,var(--danger));
+  --radio-glow:color-mix(in srgb,var(--gold) 50%,transparent)}
+.radio-set>span{color:var(--metal-hi)}
+.radio-set select{background:var(--card);color:var(--ink)}
+
+/* الخطر يفضل أحمر بمعناه، لكن خلفيته ونصه يتناغموا مع السمة والليلي */
+.btn.reset-confirm,.msgbox .mb-actions button.danger{
+  background:var(--danger);border-color:var(--danger);color:#fff}
+.location-help,.location-gate-status.error,.msgbox .mb-icon,.rl-btn.danger{
+  background:var(--danger-soft);color:var(--danger-ink);
+  border-color:color-mix(in srgb,var(--danger) 42%,var(--line))}
+.pf-error,.pf-delete,.msgbox.error p{color:var(--danger-ink)}
+.pf-field input.invalid{border-color:var(--danger);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 20%,transparent)}
+.pp-state.off{background:var(--danger-soft);color:var(--danger-ink)}
+
+/* تحميل القرآن آخر حاجة جوه الصندوق نفسه بنفس شكله */
+.qx-download{min-width:0;border-radius:22px;padding:15px 16px;color:#fff;
+  border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
+  background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.06));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.20)}
+.qx-dl-head{display:flex;align-items:center;gap:15px}
+.qx-dl-btn{flex:1;width:100%;min-height:52px;font-size:16px}
+.qx-download .rl-download,.qx-download .dl-summary{
+  background:var(--card);color:var(--ink);
+  border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line))}
+.qx-download .dl-summary{margin-top:14px;border-radius:24px;padding:17px 18px}

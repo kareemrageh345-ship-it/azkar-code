@@ -1,0 +1,37 @@
+
+  /* ===== إصلاحات: تنبيه صغير فوق لوحة التحكم، نقطة اتصال، أكورديون الإعدادات ===== */
+  .toast{
+    left:50%;right:auto;transform:translate(-50%,6px) scale(.98);
+    width:max-content;max-width:calc(100% - 32px);pointer-events:none;
+    bottom:calc(94px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:65;
+  }
+  .toast.show{transform:translate(-50%,0) scale(1)}
+  .toast span{
+    font-size:13px;font-weight:700;line-height:1.5;padding:8px 16px;
+    border-radius:99px;box-shadow:0 8px 22px rgba(10,40,30,.25);
+    white-space:normal;text-align:center;
+  }
+  /* خانة الصورة والاسم في أقصى اليمين أعلى، ونقطة الاتصال يمين الصورة */
+  .profile-chip{justify-self:start;margin-inline-start:0}
+  .profile-chip .pc-name{flex:none;overflow:visible}
+  .pc-net-dot{
+    flex:none;width:10px;height:10px;border-radius:50%;
+    background:#22c55e;box-shadow:0 0 0 2px var(--card),0 0 8px rgba(34,197,94,.8);
+  }
+  .pc-net-dot.offline{background:#e53935;box-shadow:0 0 0 2px var(--card),0 0 8px rgba(229,57,53,.8)}
+  /* أكورديون الإعدادات */
+  .acc-body{margin:2px 0 10px}
+  .acc-body[hidden]{display:none!important}
+  .acc-body>.panel,.acc-body>.theme-picker{margin-top:0}
+  .settings-row .sr-arrow{transition:transform .18s var(--ease)}
+  .settings-row[aria-expanded="true"] .sr-arrow{transform:rotate(-90deg)}
+  .settings-row[aria-expanded="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .acc-sub-rows{display:flex;flex-direction:column;gap:9px}
+  .acc-profile-box{border:1px solid var(--line);border-radius:19px;background:var(--card2);padding:16px}
+  .acc-profile-box p{margin:0 0 12px;color:var(--muted);line-height:1.8;font-size:14px}
+  /* جدول الشهر على الفون: خط أصغر حتى يظهر كاملًا بلا قص */
+  @media (max-width:560px){
+    .monthly-table{font-size:11.5px}
+    .monthly-table th,.monthly-table td{padding:6px 2px;white-space:nowrap}
+  }

@@ -1,0 +1,29 @@
+
+/* ===== بطلب كريم: العدّاد شمال شوية + خلفيات الرئيسية تتبدل =====
+   العدّاد: مسافة أمان من حافة الشاشة اليمنى تنقله شمال، وحجم
+   يتسع دائمًا جنب كبسولة المكان فلا يخرج رقم الثواني بره الشاشة.
+   الخلفية: ١٥ مشهدًا بنفس الأسلوب السايح يتبدل كل فتح للتطبيق
+   بلا تكرار متتالٍ، وحجاب النص أقوى قليلًا حتى يفضل العنوان
+   والحديث والعدّاد مقروءين فوق كل مشهد. */
+.lux-count-block{padding-inline-start:16px}
+.lux-hero .home-countdown{letter-spacing:0;
+  font-size:clamp(36px,10.8vw,54px)}
+@media (max-width:600px){
+  .lux-bottom{gap:10px}
+  .lux-hero .home-countdown{font-size:clamp(32px,10.6vw,46px)}
+  .lux-hero .home-place{max-width:38%}
+}
+body.senior .lux-hero .home-countdown{font-size:clamp(38px,12vw,58px)}
+.lux-hero::after{background:
+  linear-gradient(to left,color-mix(in srgb,var(--bg) 74%,transparent) 0%,
+    color-mix(in srgb,var(--bg) 38%,transparent) 46%,transparent 74%),
+  radial-gradient(620px 380px at 88% -60px,
+    color-mix(in srgb,var(--accent) 20%,transparent),transparent 65%),
+  linear-gradient(180deg,color-mix(in srgb,var(--bg) 22%,transparent),
+    transparent 30%,color-mix(in srgb,var(--bg) 52%,transparent) 80%,
+    var(--bg) 99%)}
+.lux-scene img{transition:opacity .6s ease,filter .5s ease}
+@media (prefers-reduced-motion:reduce){
+  .lux-scene img{transition:none}
+}
+@media print{.lux-scene{display:none!important}}
